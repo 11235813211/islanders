@@ -3,7 +3,9 @@ import { ROAD_INSET } from '../../art';
 
 /**
  * One rhythm for every target. SMIL animations run on the SVG's own clock, so a target added
- * later joins in step, and nothing ever pauses them (hover shows a separate still circle).
+ * later joins in step, and nothing ever pauses them (hover shows a separate still circle). They
+ * change fill and stroke opacity, not opacity: Chrome gives an opacity animation a layer of its own
+ * and splits the map drawn over it into more layers, which blink while it zooms.
  */
 export const PULSE = {
   dur: '2.2s',
@@ -24,7 +26,9 @@ export function CornerMark() {
         {!stillMotion() && (
           <>
             <animate attributeName="r" values="6.2;10.8;6.2" {...PULSE} />
-            <animate attributeName="opacity" values="0.75;1;0.75" {...PULSE} />
+            {/* 0.75 to 1 of the circle's own fill opacity (0.55, Board.css) and stroke. */}
+            <animate attributeName="fill-opacity" values="0.41;0.55;0.41" {...PULSE} />
+            <animate attributeName="stroke-opacity" values="0.75;1;0.75" {...PULSE} />
           </>
         )}
       </circle>
@@ -60,7 +64,7 @@ export function EdgeMark({
         strokeDasharray={dash}
         strokeLinecap="round"
       >
-        {!stillMotion() && !still && <animate attributeName="opacity" values="0.45;1;0.45" {...PULSE} />}
+        {!stillMotion() && !still && <animate attributeName="stroke-opacity" values="0.45;1;0.45" {...PULSE} />}
       </line>
     </>
   );

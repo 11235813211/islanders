@@ -339,7 +339,7 @@
   background: #e6a823;
 }
 .board-road-target:hover .board-target-mark {
-  opacity: 1;
+  stroke-opacity: 1;
 }
 .map-confirm {
   cursor: pointer;

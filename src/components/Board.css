@@ -33,8 +33,7 @@
   transition:
     stroke 0.16s ease,
     fill 0.16s ease,
-    stroke-width 0.16s ease,
-    opacity 0.16s ease;
+    stroke-width 0.16s ease;
 }
 
 .board-target .board-target-mark,
@@ -151,17 +150,20 @@
   }
 }
 
-/* Sea maps. Gold sparkles twinkle slowly, out of step (each has its own delay). */
+/* Sea maps. Gold sparkles twinkle slowly, out of step (each has its own delay). Animations inside a
+   map that run for good change fill or stroke opacity, not opacity: Chrome gives an opacity animation a
+   layer of its own and splits whatever is drawn over it into more layers, which blink while the map
+   zooms (tests/pan-zoom.spec.ts). */
 .gold-sparkle {
   animation: gold-twinkle 3.4s ease-in-out infinite;
 }
 @keyframes gold-twinkle {
   0%,
   100% {
-    opacity: 0.3;
+    stroke-opacity: 0.3;
   }
   50% {
-    opacity: 1;
+    stroke-opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -189,7 +191,7 @@
 
 /* An iceberg that drifted slides from its old tile to its new one; its die shows, then fades. */
 .iceberg-drift {
-  animation: iceberg-drift 1.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation: iceberg-drift 1.8s cubic-bezier(0.45, 0, 0.25, 1) backwards;
 }
 @keyframes iceberg-drift {
   0%,
@@ -271,10 +273,10 @@
   fill: #18303c;
 }
 .board-dice.rolling {
-  animation: dice-roll 2.6s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+  animation: dice-roll 2.6s cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
 }
 .board-dice.rolling .board-die {
-  animation: die-spin 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: die-spin 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 @keyframes dice-roll {
   0% {
@@ -441,7 +443,7 @@
 }
 /* A city the lava reduced comes back up as a settlement. */
 .eruption-rise {
-  animation: eruption-rise 0.9s ease-out both;
+  animation: eruption-rise 0.9s ease-out backwards;
 }
 @keyframes eruption-rise {
   from {
@@ -476,9 +478,11 @@
   }
 }
 
-/* The robber or pirate drops onto its new tile. */
+/* The robber or pirate drops onto its new tile. Animations that end where the piece rests fill
+   backwards, not both: one that holds its last frame keeps a layer of its own, and the map drawn over
+   it is split into more layers, which blink while it zooms. */
 .piece-drop {
-  animation: piece-drop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: piece-drop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
 @keyframes piece-drop {
   from {
