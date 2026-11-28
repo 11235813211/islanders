@@ -310,20 +310,9 @@
   overflow: hidden;
   border-radius: 0;
 }
-/* During a gesture the drawing is moved by a transform (see previewCamera); painting past the SVG's
-   box keeps the board's edges filled in while it is dragged. The frame still clips it. Only during a
-   gesture is the SVG its own layer: a permanent layer is painted as low-resolution tiles first and
-   can stay blurry after a zoom. */
-.board-viewport .board-svg {
-  overflow: visible;
-  transform-origin: 50% 50%;
-}
-.board-viewport.board-moving .board-svg {
-  will-change: transform;
-}
-/* A moving animation inside the board repaints the whole moving layer every frame (very slow on
-   iPads), so they hold still while the board is dragged or pinched. */
-.board-viewport.board-moving :is(.gold-sparkle, .volcano-rumble, .volcano-quake, .xmas-active *, .group-glow-set) {
+/* The board is redrawn each frame while it is dragged or pinched (see usePanZoom), so its
+   animations hold still meanwhile and each frame only redraws the map. */
+.pan-moving :is(.gold-sparkle, .volcano-rumble, .volcano-quake, .xmas-active *, .group-glow-set) {
   animation-play-state: paused;
 }
 .terrain-art {

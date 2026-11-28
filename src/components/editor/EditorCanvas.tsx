@@ -1,5 +1,13 @@
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { type PointerEvent as ReactPointerEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { HEX_RADIUS, hexCenter } from '../../../shared/board';
 import { type BoardDesign, type DesignKind, tileKey } from '../../../shared/maps';
 import { candyExtensions, candyStepAt, extendCandyRoute } from '../../../shared/maps/candy-train';
@@ -322,6 +330,39 @@ export default function EditorCanvas({
     click(current.start, current.tool);
   }
 
+  // The tiles re-render only when the board or tool changes, not on every pan or pinch frame.
+  const defs = useMemo(
+    () => (
+      <defs>
+        <ArtDefs uid={uid} />
+        <SEA.Defs uid={uid} />
+      </defs>
+    ),
+    [uid],
+  );
+  const layer = useMemo(
+    () => (
+      <EditorLayer
+        uid={uid}
+        trainPaused={train.paused}
+        design={design}
+        routeFocus={tool === 'route' ? routeTarget.route : undefined}
+        selection={selection}
+        select={select}
+        pickHarbor={
+          tool === 'link'
+            ? harbor => edit(d => applyLink(d, [], [harbor], linkChoice(harbor) === linkLetter ? null : linkLetter))
+            : undefined
+        }
+        stepNumber={(q, r, delta) =>
+          edit(d =>
+            updateTile(d, q, r, { number: stepNumber(d.tiles.find(t => t.q === q && t.r === r)?.number, delta) }),
+          )
+        }
+      />
+    ),
+    [uid, train.paused, design, tool, routeTarget, selection, select, edit, linkLetter],
+  );
   const w = size.width / view.scale;
   const h = size.height / view.scale;
   const occupied = new Set(design.tiles.map(t => tileKey(t.q, t.r)));
@@ -338,28 +379,8 @@ export default function EditorCanvas({
       onContextMenu={event => event.preventDefault()}
     >
       <svg viewBox={`${view.cx - w / 2} ${view.cy - h / 2} ${w} ${h}`} role="img" aria-label="Board being edited">
-        <defs>
-          <ArtDefs uid={uid} />
-          <SEA.Defs uid={uid} />
-        </defs>
-        <EditorLayer
-          uid={uid}
-          trainPaused={train.paused}
-          design={design}
-          routeFocus={tool === 'route' ? routeTarget.route : undefined}
-          selection={selection}
-          select={select}
-          pickHarbor={
-            tool === 'link'
-              ? harbor => edit(d => applyLink(d, [], [harbor], linkChoice(harbor) === linkLetter ? null : linkLetter))
-              : undefined
-          }
-          stepNumber={(q, r, delta) =>
-            edit(d =>
-              updateTile(d, q, r, { number: stepNumber(d.tiles.find(t => t.q === q && t.r === r)?.number, delta) }),
-            )
-          }
-        />
+        {defs}
+        {layer}
         {tool === 'train' && (
           <CandyTrainTargets
             design={design}

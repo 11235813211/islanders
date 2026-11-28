@@ -51,6 +51,9 @@ export function settled(count = 3, lobby = makeLobby(count)) {
       TEST_NOW,
     );
   }
+  // Tests start play from here, so the last setup step is not left to take back.
+  game.undo = null;
+  game.undoHistory = [];
   return game;
 }
 /** A Cities & Knights game after setup (each player has a settlement and a city), p0 to roll. */

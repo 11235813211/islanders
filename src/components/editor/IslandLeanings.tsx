@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { HEX_RADIUS, hexCenter } from '../../../shared/board';
 import type { BoardDesign, FillKind, NumberLevels } from '../../../shared/maps';
 import { fogIslandsOf, islandLevels, islandsOf, randomTerrains } from '../../../shared/maps/numbers';
@@ -56,9 +57,11 @@ export default function IslandLeanings({
   size: { width: number; height: number };
 }) {
   const noEnds = !!design.noTwoTwelve;
+  // Worked out per board, not per pan or pinch frame.
+  const labels = useMemo(() => leanings(design), [design]);
   return (
     <div className="island-leanings" aria-hidden="true">
-      {leanings(design).map(({ key, x, y, lines }) => (
+      {labels.map(({ key, x, y, lines }) => (
         <div
           key={key}
           className="island-leaning"
