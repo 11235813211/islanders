@@ -66,10 +66,25 @@ export function bestSequences(econ: Economy, count = 1): Sequence[] {
   const ownRates = harborRates(econ, econ.view.selfId);
   // With the economy tail, an order is its steps' own points plus what the economy it leaves
   // earns over the rounds after it (doing nothing is the current economy for every round).
+  // Spots we already reach and an order leaves unsettled still count, as if settled right after
+  // it at the odds of arriving that late: an order that defers them pays for the delay and the race.
+  const reached = candidates.filter(p => p.kind === 'settlement');
+  const leftover = (state: SimState) => {
+    if (econ.knobs.sequenceLeftover < 0.5 || state.settlements <= 0) return 0;
+    let best = 0;
+    for (const plan of reached) {
+      if (!fits(econ, state, plan)) continue;
+      const wait = paceWithTrades(state.hand, state.production, state.choice, plan.cost, rates, rolls, state.flex);
+      if (state.t + wait >= rounds) continue;
+      best = Math.max(best, step(econ, state, plan, wait, rounds, weights).value - state.value);
+    }
+    return best;
+  };
   const worth = (state: SimState) =>
-    tail
+    leftover(state) +
+    (tail
       ? state.value + pointRate(econ, paceFrom(econ, state.production, state.choice, ownRates)) * (rounds - state.t)
-      : state.value;
+      : state.value);
   const extend = (state: SimState) => {
     if (state.used.length) found.push({ plans: state.used, value: worth(state) });
     if (state.used.length >= depth) return;

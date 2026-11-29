@@ -1,0 +1,72 @@
+# Trade-aware waits, plan sequences, and trading toward the next road
+
+**Question.** FJORD64 ([diagnosis](2026-11-29-fjord64-diagnosis.md)) traced the bots' slow expansion
+to how they cost time: the wait for a plan was its slowest missing resource ÷ that resource's
+income (floored at 0.08 a round), so a seat that made no sheep waited 12.5 rounds for every plan
+that needed a settlement, 4 cards or 26. Does an honest wait make the bot stronger, and does
+ordering plans (settle near, then launch the far route) add to it?
+
+**Sources.** `select --field shipped --baseline shipped`, paired and rotated; commits `32150fe`,
+`0e4aae5` (branch `bot-bentobox`). Logs in `training/data/sel/bento/` (not committed). The person's
+moves: `person-rank` on records 45, 46, 49, 50 (192 builds; 45–49 exported on their own engines
+with `positions-at.ts`).
+
+## Changes (behind knobs)
+
+- `tradePace`: rounds to afford = the first round at which hand + income covers the cost with the
+  surplus traded in at our rates as it arrives (`paceWithTrades` in `pace.ts`, on the forecast's
+  `roundsToAfford`, one solver for both). Cards in hand still trade only in whole lots.
+- `sequencePlan` n (`sequence.ts`): orders of up to n of the best plans played forward on expected
+  income, each step's production speeding the next; take the first step of the best order.
+  `sequenceTail` 1 values what an order leaves by its economy's `pointRate` instead of card counts.
+- `tradeStep`: bank trades work toward a route's next piece, not its whole cost.
+
+## Results (checked)
+
+| Candidate                                          | The Expedition (pp)                  | Elsewhere                                |
+| -------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
+| `tradePace=1`                                      | +5.83 ±1.77, +5.79 ±1.76 (11600000)  | full mix **+4.41 ±0.94** (600, 11800000) |
+| `tradePace=1`, fresh seeds                         | **+4.75 ±1.87** (200, 11700000)      |                                          |
+| + sequences, first version (settle-first rule off) | depth 2 −9.04 ±1.73, depth 3 −4.00   |                                          |
+| sequences without tradePace                        | depth 3 −13.42 ±1.70                 |                                          |
+| + sequences, settle-first rule back                | depth 2 −0.08 ±2.00; 3 + tail 0.00   |                                          |
+| + sequences only from plans the ranking allows     | depth 2 +2.21 ±1.93; 3 + tail +0.75  |                                          |
+| + `tradeStep`                                      | +2.04 ±1.81 (vs +5.79 for tradePace) |                                          |
+| + `tradeStep` + sequences depth 2                  | +1.00 ±1.78                          |                                          |
+
+Protected games, `tradePace=1` vs shipped, 200 seeds from 12000000: base 2p +8.25 ±2.12, 3p +4.33
+±1.74, 4p +4.00 ±1.48, 5p +4.40 ±1.22, 6p +5.50 ±1.12, The Channel +6.43 ±1.45 (rest: see the end).
+
+Plays like the person (top-3 share of the person's 192 builds, `person-rank`): shipped 55%,
+tradePace 56%, + sequences depth 2 68% (moves no plan explains 25% → 10%).
+
+## What each result says
+
+- **The honest wait is a large, general gain.** It fires on nearly every decision of a seat short
+  of a resource. Biggest at 2 players (+8.25), where a seat's income is narrow and trades matter most.
+- **Sequences agree with the person more but lose games.** Traced (`sim-trace --seed 11600003`):
+  re-planning a two-step order every decision always found "one more route, then another" better
+  than settling a spot already reached, so reached spots waited for a "later" that never came
+  (31 roads a seat vs 25, fewer settlements and cities). Restoring the settle-first rule and only
+  starting orders with plans the ranking allows brought it to about +2, still below tradePace alone.
+  Inferred: an order that ends after 2–3 steps values unsettled reached spots at nothing, so the
+  receding horizon keeps deferring them. A version that counts reached-but-unbuilt spots in what an
+  order leaves (and commits to an order until its first step is done) is the next design; kept off.
+- **Trading for the next road loses ~3.7 pp.** Inferred: it spends sheep and wheat the route's
+  settlement needs. A version that keeps the settlement's cards while trading for roads is untested.
+
+## Verdict
+
+Ship `tradePace=1` (after the remaining protected games). Keep `sequencePlan`, `sequenceTail`,
+`tradeStep` in the code, off: sequences are the owner's "plan from the start" idea and should pay
+once the order's ending values reached spots (tandem with tradePace).
+
+**Reproduce.**
+
+    node training/run.mjs select --field shipped --baseline shipped --maps new-base-board-6kj9 \
+      --games 200 --seed 11700000 --candidates 'knobs:tradePace=1'
+    node training/run.mjs select --field shipped --baseline shipped --games 600 --seed 11800000 \
+      --by-map --candidates 'knobs:tradePace=1'
+    node training/run.mjs protected --dir training/data/protected-cff452d --seed 12000000 --candidates 'knobs:tradePace=1'
+    node training/run.mjs sim-trace --seed 11600003 --maps new-base-board-6kj9 --hero 'knobs:tradePace=1;sequencePlan=2'
+    node training/run.mjs person-rank --positions pos-45.json,pos-46.json,pos-49.json,pos-50.json --knobs '{"tradePace":1}'

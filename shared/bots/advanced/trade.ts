@@ -81,6 +81,9 @@ export function respond(econ: Economy, offer: TradeOffer): GameAction {
  */
 function counteredLately(econ: Economy): boolean {
   const { view } = econ;
+  // The log keeps only its last 60 entries, so an older counter may be gone from it: each seat also
+  // counters only in every other round (seats alternate, so half the table can answer any offer).
+  if ((Math.floor(view.turn / view.players.length) + econ.seat) % 2 === 1) return true;
   const since = view.turn - COUNTER_ROUNDS * view.players.length;
   return view.log.some(e => (e.turn ?? 0) > since && e.event?.kind === 'counter' && e.event.playerId === view.selfId);
 }

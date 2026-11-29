@@ -74,6 +74,8 @@ export const KNOBS = {
    * trades counted) over the rounds after it, so ore and grain that make cities count for more.
    */
   sequenceTail: [0, 0, 1],
+  /** 1: an order also counts the best reached spot it leaves unsettled, built after it at later odds. */
+  sequenceLeftover: [0, 0, 1],
   /** Scale on exploring fog's estimated return (planner 1). */
   exploreValue: [1, 0, 2],
   /** Rounds the game lasts per point the leader still needs. */
