@@ -1,6 +1,9 @@
 {
   "source": "r1",
   "knobs": {
+    "routeReach": 14,
+    "routeMargin": 2,
+    "pieceScarcity": 1,
     "setupForecast": 0.25,
     "roadRace": 1,
     "overLimitTrade": 1,

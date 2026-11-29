@@ -31,6 +31,11 @@ export const KNOBS = {
   selectorMargin: [0.02, 0, 0.2],
   /** Setup: weight of the strategy's preferred starting resources and reach (strategy.ts). */
   setupLean: [5, 0, 15],
+  /**
+   * Setup: extra weight on starting grain and ore when the target is high (none at 10 points, full
+   * at 18). Settlements top out at five, so the rest of a long race comes from cities and cards.
+   */
+  cityTarget: [0, 0, 3],
 
   // Plans (plans.ts)
   /** 0: the fixed-order planner; 1: plans weighed by payoff per turn. */
@@ -41,6 +46,10 @@ export const KNOBS = {
   cityOption: [0, 0, 1],
   /** Share of the best spot a settlement opens beyond it (two or three pieces on) counted in its return. */
   frontierOption: [0, 0, 1],
+  /** With few settlements left, share of a spot's shortfall from the best reachable spot charged to it. */
+  pieceScarcity: [0, 0, 2],
+  /** A route beats settling a spot we already reach when it scores this many times more (0: never). */
+  routeMargin: [0, 0, 4],
   /** Scale on exploring fog's estimated return (planner 1). */
   exploreValue: [1, 0, 2],
   /** Rounds the game lasts per point the leader still needs. */
@@ -62,6 +71,8 @@ export const KNOBS = {
   // Expansion
   /** How much an opponent being closer to a spot cuts its value (0: ignore races). */
   racePenalty: [0.6, 0, 1],
+  /** Longest route (roads; ships get two more) planned to an open corner. Far land needs more. */
+  routeReach: [5, 3, 14],
   /** Distance discount for spots: value / (1 + distanceCost * d^1.5). */
   distanceCost: [0.35, 0.1, 1],
   /** Victory points from an island bonus, in spot-value units per point. */
@@ -95,6 +106,8 @@ export const KNOBS = {
   roadFrom: [15, 5, 25],
   /** Road race: how much it may also change which routes and settlements we pick (0: spare roads only). */
   roadRoute: [0, 0, 1],
+  /** Road race: share of what settling a corner on a rival's trail cuts from their chance at the award. */
+  roadBlock: [0, 0, 2],
   /** Road race: share of our income we would really put into roads when going for the award. */
   roadCommit: [0.7, 0.3, 1],
 
