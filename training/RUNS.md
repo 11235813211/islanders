@@ -6,7 +6,17 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 
 ## Running
 
-_Nothing running._
+### 2026-11-29 afternoon: trade-aware waits (`tradePace`), then plan sequences
+
+- **Why:** FJORD64 ([diagnosis](analysis/2026-11-29-fjord64-diagnosis.md)): blue made no sheep, so
+  every plan needing a settlement waited the same 12.5 rounds and the biggest (a 13-road route) won;
+  it settled nothing for 55 turns. `tradePace` counts surplus traded in as it arrives.
+- **Pilot (12:35, 200 seeds from 11600000, The Expedition, field and baseline shipped):** `tradePace=1`
+  +5.83 ±1.77 pp. Sequences (`sequencePlan`, first version): with tradePace depth 2 −9.04 ±1.73, depth 3
+  −4.00 ±1.67; without tradePace depth 3 −13.42 ±1.70 (they overbuild roads: 31 vs 25 a seat, more dead routes).
+- **Validation queued (13:00):** `tradePace=1` on 200 fresh Expedition seeds (11700000), the full mix
+  (600 from 11800000, `--by-map`), and the protected games (200 from 12000000, new baselines in
+  `training/data/protected-cff452d`). Logs in `training/data/sel/bento/`. ETA about 60 minutes.
 
 ## Finished
 

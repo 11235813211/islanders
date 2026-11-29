@@ -204,11 +204,15 @@ function arrivalOdds(econ: Economy, plan: Plan, t: number): number {
 export function sequenceFirst(econ: Economy, ranked: Plan[]): Plan[] {
   const lead = ranked[0];
   if (!lead || lead.kind === 'road' || lead.kind === 'explore') return ranked;
-  // Every plan a top order starts with, best order first, then the best order's next step (its road
-  // can go down with spare cards while we save for the first, e.g. toward a spot a city will free a
-  // piece for), then the rest by score.
-  const orders = bestSequences(econ, 3);
+  // Every plan a top order starts with, best order first, then the rest by score. (Also putting the
+  // best order's second step in front built its roads with spare cards: more dead routes.)
+  // Orders only start with a plan the ranking allows: a route doesn't start while a reached spot is
+  // open unless it is worth `routeMargin` times more. Unconstrained, every order put one more route
+  // before the reached spot, so the spot waited for a "later" that never came.
+  const orders = bestSequences(econ, 12)
+    .filter(s => ranked.includes(s.plans[0]!))
+    .slice(0, 3);
   if (!orders.length) return ranked;
-  const front = [...new Set([...orders.map(s => s.plans[0]!), ...orders[0]!.plans.slice(1, 2)])];
+  const front = [...new Set(orders.map(s => s.plans[0]!))];
   return [...front, ...ranked.filter(p => !front.includes(p))];
 }

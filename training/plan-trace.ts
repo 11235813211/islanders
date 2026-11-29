@@ -42,7 +42,7 @@ export function planTrace(record: GameRecord, seat: string, top = 4, knobs: Part
 }
 
 /** Where the new piece went: a corner (with its pips) or an edge. */
-function newPiece(before: GameState, after: GameState): string {
+export function newPiece(before: GameState, after: GameState): string {
   const vertex = Object.keys(after.buildings).find(id => after.buildings[id]!.kind !== before.buildings[id]?.kind);
   if (vertex) return `${vertex} ${corner(after, vertex)}`;
   const edge = [...Object.keys(after.roads), ...Object.keys(after.ships ?? {})].find(
@@ -51,7 +51,8 @@ function newPiece(before: GameState, after: GameState): string {
   return edge ?? '';
 }
 
-function describePlan(g: GameState, econ: Economy, plan: Plan): string {
+/** One plan on a line: kind, corner, route, cost, wait, payoff, score. */
+export function describePlan(g: GameState, econ: Economy, plan: Plan): string {
   const cards = TILE_RESOURCES.reduce((n, r) => n + plan.cost[r], 0);
   const where = plan.vertexId ? `${plan.vertexId} ${corner(g, plan.vertexId)}` : '';
   const route = plan.path ? ` d${plan.path.distance} via ${plan.path.firstEdge}` : '';
@@ -60,7 +61,7 @@ function describePlan(g: GameState, econ: Economy, plan: Plan): string {
 }
 
 /** A plan in a few words: "route v137 14p (d12)". */
-function shortPlan(g: GameState, plan: Plan): string {
+export function shortPlan(g: GameState, plan: Plan): string {
   const where = plan.vertexId ? ` ${plan.vertexId} ${corner(g, plan.vertexId).split(' ')[0]}` : '';
   return `${plan.kind}${where}${plan.path ? ` d${plan.path.distance}` : ''}`;
 }

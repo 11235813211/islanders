@@ -60,6 +60,8 @@ export const KNOBS = {
    * size matters and a resource we don't make no longer caps every plan at the same wait.
    */
   tradePace: [0, 0, 1],
+  /** 1: bank trades work toward the build phase's best plan, a route's next piece for a route. */
+  tradeStep: [0, 0, 1],
   /**
    * Plan sequences (sequence.ts): 0 off; n weighs orders of up to n plans by points at the horizon,
    * each step's income paying for the next (settle near, then the far route), and takes the first

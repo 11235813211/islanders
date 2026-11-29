@@ -1,6 +1,6 @@
 import { emptyBag } from '../../engine/core';
 import { longestRoad } from '../../rules';
-import { type DevelopmentCard, type GameAction, type Resource, TILE_RESOURCES } from '../../types';
+import { type DevelopmentCard, type GameAction, type Resource, type ResourceBag, TILE_RESOURCES } from '../../types';
 import { bagValue, COSTS, canPay, linkAction, resourceWeights } from '../analysis';
 import type { TurnOptions } from '../types';
 import { choices, type Economy } from './economy';
@@ -72,11 +72,10 @@ export function developmentPlay(econ: Economy): GameAction | null {
 }
 
 /** Bank or harbor trade that makes the goal affordable this turn, giving up the least useful cards. */
-export function bankTrade(econ: Economy): GameAction | null {
+export function bankTrade(econ: Economy, target?: ResourceBag): GameAction | null {
   const { view } = econ;
-  const goal = econ.bestGoal();
-  if (!goal) return null;
-  const cost = goal.cost;
+  const cost = target ?? econ.bestGoal()?.cost;
+  if (!cost) return null;
   const missing = TILE_RESOURCES.filter(r => view.hand[r] < cost[r] && econ.bankHas(r));
   if (!missing.length || missing.length < TILE_RESOURCES.filter(r => view.hand[r] < cost[r]).length) return null;
   const shortfall = TILE_RESOURCES.reduce((n, r) => n + Math.max(0, cost[r] - view.hand[r]), 0);

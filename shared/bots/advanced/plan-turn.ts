@@ -21,20 +21,18 @@ export function planStep(econ: Economy, { builds = 0, allowOffers = true }: Turn
   if (play) return play;
   // With a spot already in reach, settle it before starting a route anywhere else (roads
   // toward a second spot leave the first one open, and then both may go to someone else).
-  const sequenced = econ.knobs.sequencePlan >= 1;
   const ranked = orderedPlans(econ);
   const best = ranked[0];
   if (!best) return { type: 'end-turn' };
   // A settlement we can build now beats the first piece of a route to a better one (the rollout
   // comparisons: settling now wins); the cards would be gone and the far spot may be taken.
-  // A sequence has already weighed that order.
-  if (!sequenced && (best.kind === 'route' || best.kind === 'explore')) {
+  if (best.kind === 'route' || best.kind === 'explore') {
     const settle = ranked.find(p => p.kind === 'settlement' && nextStep(econ, p));
     if (settle && !outweighs(econ, best, settle)) return nextStep(econ, settle)!.action;
   }
   const now = nextStep(econ, best);
   if (now) return now.action;
-  const trade = bankTrade(econ);
+  const trade = bankTrade(econ, tradeTarget(econ, best));
   if (trade) return trade;
   if (allowOffers) {
     const offer = nextOffer(econ);
@@ -105,6 +103,17 @@ const isRoute = (plan: Plan) => plan.kind === 'route' || plan.kind === 'explore'
 function outweighs(econ: Economy, route: Plan, settle: Plan): boolean {
   const margin = econ.knobs.routeMargin;
   return margin > 0 && planScore(econ, route) > margin * planScore(econ, settle);
+}
+
+/**
+ * What a bank trade works toward: the whole plan, or with `tradeStep` the next piece of a route.
+ * A route costs 20 cards or more, which a hand never covers at once, so a bot heading for far land
+ * never traded; a person trades for the next road, and the wait (`tradePace`) assumes it.
+ */
+function tradeTarget(econ: Economy, best: Plan): ResourceBag | undefined {
+  if (econ.knobs.tradeStep < 0.5) return undefined;
+  if (best.kind !== 'route' && best.kind !== 'explore') return best.cost;
+  return best.path?.firstKind === 'ship' ? BUILD_COSTS.ship : COSTS.road;
 }
 
 /** Whether the plan's next move can be made right now. */

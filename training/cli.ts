@@ -45,6 +45,7 @@ import type { BenchJob, BenchPosition, BenchResult, PositionsJob } from './score
 import { boardScarcity, seatStudy, setupWhy } from './seat-study';
 import { fitSelector } from './selector-fit';
 import { playGame } from './sim';
+import { simTrace } from './sim-trace';
 import { reportStrategyChoices } from './strategy-search';
 import { eventCollector, studyDumps, writeDump } from './study';
 import { triggerRate } from './trigger-rate';
@@ -234,6 +235,18 @@ Object.assign(COMMANDS, {
       flags.knobs ? JSON.parse(flags.knobs) : {},
     );
     console.log(personRankReport(moves, flags.verbose === '1'));
+  },
+  /** plan-trace for one bot game: sim-trace --seed n --hero 'knobs:a=1' [--field shipped --maps id --top 4]. */
+  'sim-trace'() {
+    console.log(
+      simTrace(
+        Number(flags.seed ?? 11_600_000),
+        withKnobs(seatFor(flags.hero ?? 'shipped')),
+        seatFor(flags.field ?? 'shipped'),
+        filterFromFlags() ?? {},
+        Number(flags.top ?? 4),
+      ),
+    );
   },
   /** The Advanced bot's best starting corners at each bot pick of a saved game: setup-why --file f [--game i]. */
   'setup-why'() {
