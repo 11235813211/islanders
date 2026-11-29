@@ -2,12 +2,15 @@ import { DurableObject } from 'cloudflare:workers';
 import {
   type BoardCategory,
   type BoardDesign,
+  type BoardLabel,
   type BoardLibrary,
   DESIGN_LIMITS,
   DesignError,
   mergeLibrary,
   parseCategories,
   parseDesign,
+  parseLabelIds,
+  parseLabelList,
   publicLibrary,
   type StoredLibrary,
   upgradeDesign,
@@ -18,6 +21,7 @@ import { ProtocolError, record } from './protocol';
 /** The library's table of contents. Each board is stored under its own key (`board:<id>`). */
 interface LibraryIndex {
   categories: BoardCategory[];
+  labels?: BoardLabel[];
   order: string[];
   knownBuiltins: string[];
 }
@@ -65,6 +69,7 @@ export class BoardLibraryStore extends DurableObject<Env> {
     const boards = await this.ctx.storage.get<BoardDesign>(index.order.map(boardKey));
     return {
       categories: index.categories,
+      labels: index.labels ?? [],
       boards: index.order
         .map(id => boards.get(boardKey(id)))
         .filter((b): b is BoardDesign => !!b)
@@ -78,6 +83,7 @@ export class BoardLibraryStore extends DurableObject<Env> {
     const missing = next.boards.filter(b => changed.includes(b.id) || !stored?.boards.some(o => o.id === b.id));
     const index: LibraryIndex = {
       categories: next.categories,
+      labels: next.labels ?? [],
       order: next.boards.map(b => b.id),
       knownBuiltins: next.knownBuiltins,
     };
@@ -118,8 +124,8 @@ export class BoardLibraryStore extends DurableObject<Env> {
   /** The library; non-admins (`admin` false) don't see admin-only categories or their boards. */
   async library(admin: boolean): Promise<BoardLibrary> {
     return this.serial(async () => {
-      const { categories, boards } = mergeLibrary(await this.stored());
-      return admin ? { categories, boards } : publicLibrary({ categories, boards });
+      const { categories, boards, labels } = mergeLibrary(await this.stored());
+      return admin ? { categories, boards, labels } : publicLibrary({ categories, boards, labels });
     });
   }
 
@@ -143,6 +149,8 @@ export class BoardLibraryStore extends DurableObject<Env> {
           library.categories.map(c => c.id),
         );
         design.updatedAt = Date.now();
+        design.labels = knownLabels(design.labels, library.labels);
+        if (!design.labels) delete design.labels;
         const at = library.boards.findIndex(b => b.id === design.id);
         if (at < 0 && library.boards.length >= DESIGN_LIMITS.boards)
           throw new ProtocolError(`The library holds at most ${DESIGN_LIMITS.boards} boards.`);
@@ -169,7 +177,7 @@ export class BoardLibraryStore extends DurableObject<Env> {
     );
   }
 
-  /** Replace the category list and the order (and category) of every board. */
+  /** Replace the category and label lists, and the order, category and labels of every board. */
   async saveLayout(raw: unknown): Promise<LibraryResult<BoardLibrary>> {
     return this.serial(() =>
       attempt(async () => {
@@ -177,7 +185,8 @@ export class BoardLibraryStore extends DurableObject<Env> {
         const library = mergeLibrary(stored);
         if (!record(raw) || !Array.isArray(raw.order)) throw new ProtocolError('Invalid layout.');
         const categories = parseCategories(raw.categories);
-        const order = raw.order as { id?: unknown; categoryId?: unknown }[];
+        const labels = raw.labels === undefined ? (library.labels ?? []) : parseLabelList(raw.labels);
+        const order = raw.order as { id?: unknown; categoryId?: unknown; labels?: unknown }[];
         const ids = order.map(entry => entry?.id);
         if (ids.length !== library.boards.length || !library.boards.every(b => ids.includes(b.id)))
           throw new ProtocolError('The layout must list every board once.');
@@ -185,12 +194,23 @@ export class BoardLibraryStore extends DurableObject<Env> {
           const board = library.boards.find(b => b.id === entry.id)!;
           if (!categories.some(c => c.id === entry.categoryId))
             throw new ProtocolError('Every board needs a category that exists.');
-          return board.categoryId === entry.categoryId ? board : { ...board, categoryId: entry.categoryId as string };
+          const ids = knownLabels(entry.labels === undefined ? board.labels : parseLabelIds(entry.labels), labels);
+          if (board.categoryId === entry.categoryId && sameLabels(board.labels, ids)) return board;
+          const { labels: _old, ...rest } = board;
+          return { ...rest, categoryId: entry.categoryId as string, ...(ids ? { labels: ids } : {}) };
         });
         const changed = boards.filter(b => !library.boards.includes(b)).map(b => b.id);
-        await this.write(stored, { ...library, categories, boards }, changed);
-        return { categories, boards };
+        await this.write(stored, { ...library, categories, labels, boards }, changed);
+        return { categories, boards, labels };
       }),
     );
   }
 }
+
+/** The ids the library defines, in order; undefined when none are left. */
+function knownLabels(ids: string[] | undefined, labels: BoardLabel[] | undefined): string[] | undefined {
+  const kept = (ids ?? []).filter(id => labels?.some(l => l.id === id));
+  return kept.length ? kept : undefined;
+}
+
+const sameLabels = (a: string[] | undefined, b: string[] | undefined) => (a ?? []).join('\n') === (b ?? []).join('\n');

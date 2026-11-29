@@ -11,6 +11,7 @@ import {
   mergeLibrary,
   parseCategories,
   parseDesign,
+  parseLabelList,
   publicLibrary,
 } from '../shared/maps';
 import { apportion, balancedNumbers, pips } from '../shared/maps/balance';
@@ -235,25 +236,43 @@ describe('library', () => {
 });
 
 describe('board labels', () => {
-  it('keeps labels trimmed and distinct, and drops an empty list', () => {
+  it('keeps label ids distinct, and drops an empty list', () => {
     const base = design(['w6 s8']);
-    expect(parseDesign({ ...base, labels: [' Test ', 'Test', 'Long games'] }, ['seafaring']).labels).toEqual([
-      'Test',
-      'Long games',
-    ]);
+    expect(parseDesign({ ...base, labels: [' a ', 'a', 'b'] }, ['seafaring']).labels).toEqual(['a', 'b']);
     expect(parseDesign({ ...base, labels: [] }, ['seafaring'])).not.toHaveProperty('labels');
-    expect(() => parseDesign({ ...base, labels: ['x'.repeat(21)] }, ['seafaring'])).toThrow();
     expect(() =>
       parseDesign({ ...base, labels: Array.from({ length: 7 }, (_, i) => `l${i}`) }, ['seafaring']),
     ).toThrow();
   });
 
+  it('checks the library list: names, distinct ids, #rrggbb fills', () => {
+    expect(parseLabelList([{ id: 'label-1', name: ' Test ', color: '#C4572B' }])).toEqual([
+      { id: 'label-1', name: 'Test', color: '#c4572b' },
+    ]);
+    expect(() => parseLabelList([{ id: 'a', name: '', color: '#000000' }])).toThrow();
+    expect(() => parseLabelList([{ id: 'a', name: 'x', color: 'red' }])).toThrow();
+    expect(() =>
+      parseLabelList([
+        { id: 'a', name: 'x', color: '#000000' },
+        { id: 'a', name: 'y', color: '#000000' },
+      ]),
+    ).toThrow();
+  });
+
   it('hides a labeled board from the picker until one of its labels is ticked', () => {
     const plain = design(['w6']);
-    const tagged = design(['w6'], { id: 'tagged', labels: ['Test', 'Draft'] });
-    expect(libraryLabels({ categories: [], boards: [plain, tagged] })).toEqual(['Test', 'Draft']);
+    const tagged = design(['w6'], { id: 'tagged', labels: ['label-1', 'Old name'] });
+    const labels = libraryLabels({
+      boards: [plain, tagged],
+      labels: [{ id: 'label-1', name: 'Test', color: '#c4572b' }],
+    });
+    // A label a board carries by name (before labels had colors) gets a definition of its own.
+    expect(labels.map(l => [l.id, l.name])).toEqual([
+      ['label-1', 'Test'],
+      ['Old name', 'Old name'],
+    ]);
     expect(labelShown(plain, [])).toBe(true);
     expect(labelShown(tagged, [])).toBe(false);
-    expect(labelShown(tagged, ['Draft'])).toBe(true);
+    expect(labelShown(tagged, ['Old name'])).toBe(true);
   });
 });

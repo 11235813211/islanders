@@ -10,7 +10,8 @@ import {
 } from '../../../shared/maps';
 import { MAX_PLAYERS } from '../../../shared/settings';
 import CategoryHeader from './CategoryHeader';
-import LabelFilter, { LabelTags } from './LabelFilter';
+import LabelFilter, { CardLabels } from './LabelFilter';
+import { BoardLabelPicker, LabelManager } from './LabelManager';
 import MapDetail, { ExpansionTags } from './MapDetail';
 import MapThumbnail from './MapThumbnail';
 import { BASE_GAME, BASE_MAP_ID, baseCategoryId, moveBoard, playersLabel, playersMismatch } from './mapInfo';
@@ -179,6 +180,7 @@ export default function MapBrowser({
           {!library && !error && <p className="muted">Loading maps…</p>}
           {error && <p className="inline-alert">{error}</p>}
           {library && !editing && <LabelFilter labels={libraryLabels(library)} ticked={ticked} toggle={toggleLabel} />}
+          {library && editing && <LabelManager library={library} layout={layout} />}
           {library?.categories.map((category, index) => {
             const boards = boardsIn(category.id);
             if (!boards.length && !editing) return null;
@@ -235,6 +237,7 @@ export default function MapBrowser({
                         onDragOver={event => editing && event.preventDefault()}
                         onDrop={event => editing && drop(event, category.id, board.id)}
                       >
+                        <CardLabels ids={board.labels} labels={library.labels ?? []} />
                         <button
                           type="button"
                           className="map-card-open"
@@ -247,7 +250,6 @@ export default function MapBrowser({
                           <span className="map-card-name">{board.name}</span>
                           <ExpansionTags design={board} />
                           <SpecialTags design={board} />
-                          <LabelTags labels={board.labels} />
                           <span className="map-card-meta">
                             <span>{playersLabel(board)} players</span>
                             <span>{board.victoryPoints} points</span>
@@ -264,6 +266,7 @@ export default function MapBrowser({
                             // The unedited base game is not in the library: nothing to copy or delete.
                             board !== BASE_GAME && (
                               <>
+                                <BoardLabelPicker board={board} library={library} layout={layout} />
                                 <button
                                   type="button"
                                   className="icon-button"

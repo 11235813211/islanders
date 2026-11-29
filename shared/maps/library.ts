@@ -1,4 +1,5 @@
 import { BUILTIN_BOARDS, BUILTIN_CATEGORIES } from './builtin';
+import { libraryLabels } from './labels';
 import type { BoardDesign, BoardLibrary } from './types';
 
 /** What the board library stores once an editor changes anything. */
@@ -16,6 +17,7 @@ export function mergeLibrary(stored: StoredLibrary | undefined): StoredLibrary {
     return {
       categories: structuredClone(BUILTIN_CATEGORIES),
       boards: structuredClone(BUILTIN_BOARDS),
+      labels: [],
       knownBuiltins: BUILTIN_BOARDS.map(b => b.id),
     };
   const categories = [...stored.categories];
@@ -28,7 +30,12 @@ export function mergeLibrary(stored: StoredLibrary | undefined): StoredLibrary {
     }
     boards.push(structuredClone(board));
   }
-  return { categories, boards, knownBuiltins: [...new Set([...stored.knownBuiltins, ...fresh.map(b => b.id)])] };
+  return {
+    categories,
+    boards,
+    labels: libraryLabels({ boards, labels: stored.labels }),
+    knownBuiltins: [...new Set([...stored.knownBuiltins, ...fresh.map(b => b.id)])],
+  };
 }
 
 /** A board by id from the merged library. */
@@ -47,5 +54,6 @@ export function publicLibrary(library: BoardLibrary): BoardLibrary {
   return {
     categories: library.categories.filter(c => !hidden.has(c.id)),
     boards: library.boards.filter(b => !hidden.has(b.categoryId)),
+    labels: library.labels ?? [],
   };
 }

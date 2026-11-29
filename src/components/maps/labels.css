@@ -1,4 +1,4 @@
-/* Label chips above the map picker's categories, and label tags on cards. */
+/* Label chips above the map picker's categories, and the label tabs hanging from cards. */
 .label-filter {
   display: flex;
   flex-wrap: wrap;
@@ -26,7 +26,7 @@
   max-width: 200px;
   height: 30px;
   padding: 0 11px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--label);
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
@@ -40,24 +40,34 @@
   text-overflow: ellipsis;
 }
 .label-chip[aria-pressed="true"] {
-  border-color: var(--cyan);
-  background: var(--cyan);
-  color: #fff;
+  background: var(--label);
+  color: var(--label-ink);
 }
-.label-tags {
+.map-card {
+  position: relative;
+}
+.card-labels {
+  position: absolute;
+  z-index: 2;
+  top: -4px;
+  right: 10px;
+  left: 10px;
   display: flex;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
-}
-.label-tag {
-  max-width: 100%;
   overflow: hidden;
-  padding: 1px 7px;
-  border: 1px dashed #9db4bd;
-  border-radius: 999px;
-  color: #3d5c66;
+  pointer-events: none;
+}
+.card-label {
+  min-width: 0;
+  overflow: hidden;
+  padding: 3px 8px 4px;
+  border-radius: 0 0 7px 7px;
+  background: var(--label);
+  box-shadow: 0 2px 4px #173e5030;
+  color: var(--label-ink);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

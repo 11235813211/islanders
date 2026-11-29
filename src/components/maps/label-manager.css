@@ -1,0 +1,107 @@
+/* The editor's label list (top of the board library) and each card's label picker. */
+.label-manager {
+  margin-bottom: 26px;
+}
+.label-manager h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.label-manager > p {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.label-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 2px 0 4px;
+  border-radius: 8px;
+  background: var(--label);
+}
+.label-row input[type="color"] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--label-ink);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.label-row .label-name {
+  box-sizing: border-box;
+  width: 140px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--label-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+.label-row .label-name:hover,
+.label-row .label-name:focus {
+  border-color: var(--label-ink);
+}
+.label-row .icon-button {
+  color: var(--label-ink);
+}
+/* The list opens over the card it belongs to (the card is its anchor), so it never leaves the screen. */
+.board-label-picker {
+  position: static;
+}
+.board-label-list {
+  position: absolute;
+  z-index: 30;
+  right: 8px;
+  bottom: 48px;
+  left: 8px;
+  display: grid;
+  gap: 4px;
+  max-height: 60%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px #173e5030;
+}
+.board-label-list .muted {
+  margin: 0;
+  font-size: 13px;
+}
+.board-label-list .check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+.label-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--label);
+}
+.board-label-list .label-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

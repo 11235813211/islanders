@@ -13,7 +13,7 @@ export const saveBoard = (account: AccountSession | null, design: BoardDesign) =
 export const deleteBoard = (account: AccountSession | null, id: string) =>
   apiRequest<{ ok: true }>(`/api/boards/${encodeURIComponent(id)}`, { method: 'DELETE' }, account);
 
-/** Save categories and the order and category of every board. */
+/** Save categories and labels, and the order, category and labels of every board. */
 export const saveLayout = (account: AccountSession | null, library: BoardLibrary) =>
   apiRequest<BoardLibrary>(
     '/api/boards',
@@ -21,7 +21,8 @@ export const saveLayout = (account: AccountSession | null, library: BoardLibrary
       method: 'PUT',
       body: JSON.stringify({
         categories: library.categories,
-        order: library.boards.map(b => ({ id: b.id, categoryId: b.categoryId })),
+        labels: library.labels ?? [],
+        order: library.boards.map(b => ({ id: b.id, categoryId: b.categoryId, labels: b.labels ?? [] })),
       }),
     },
     account,

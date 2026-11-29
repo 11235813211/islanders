@@ -594,45 +594,58 @@ test('the base game can be edited after a confirm, with layouts for 2–4, 5–6
   await expect(page.getByRole('button', { name: 'Not saved', exact: true })).toBeDisabled();
 });
 
-test('a labeled board is listed in the editor, and in the map picker only once its label is ticked', async ({
+test('labels are made and given colors in the board list; a labeled board shows in the picker once its label is ticked', async ({
   page,
 }) => {
   const headers = await signIn(page);
-  const named = async (name: string) =>
-    ((await (await page.request.get(`${server}/api/boards`)).json()) as BoardLibrary).boards.filter(
-      b => b.name === name,
-    );
-  for (const board of await named('Labeled board'))
-    await page.request.delete(`${server}/api/boards/${board.id}`, { headers });
+  // A run that stopped halfway leaves its label behind: take it out first.
+  const before = (await (await page.request.get(`${server}/api/boards`, { headers })).json()) as BoardLibrary;
+  await page.request.put(`${server}/api/boards`, {
+    headers,
+    data: {
+      categories: before.categories,
+      labels: (before.labels ?? []).filter(l => l.name !== 'Playtest only'),
+      order: before.boards.map(b => ({ id: b.id, categoryId: b.categoryId })),
+    },
+  });
+  const id = 'labeled-board-test';
+  const design = { ...structuredClone(BUILTIN_BOARDS[0]!), id, name: 'Labeled board' };
+  delete design.labels;
+  expect((await page.request.put(`${server}/api/boards/${id}`, { headers, data: design })).ok()).toBe(true);
   await page.goto('/#editor');
   const library = page.getByRole('dialog', { name: 'Boards' });
-  await library.getByRole('button', { name: 'New base board' }).first().click();
-  await page.getByLabel('Board name').fill('Labeled board');
-  const menu = page.locator('.labels-menu');
-  await menu.getByRole('button', { name: /^Labels/ }).click();
-  await menu.getByLabel('New label').fill('Playtest only');
-  await menu.getByRole('button', { name: 'Add label' }).click();
-  const button = menu.getByRole('button', { name: 'Labels: Playtest only' });
-  await expect(button).toBeVisible();
+  const manager = library.getByRole('region', { name: 'Labels' });
+  await manager.getByRole('button', { name: 'Add label' }).click();
+  const name = manager.getByLabel('Label name').last();
+  await name.fill('Playtest only');
+  await name.press('Enter');
+  await manager.getByLabel('Playtest only color').fill('#3b8442');
+  const card = library.locator('.map-card', { hasText: 'Labeled board' });
+  await card.getByRole('button', { name: 'Labels for Labeled board' }).click();
+  const list = card.getByRole('group', { name: 'Labels for Labeled board' });
+  await list.getByLabel('Playtest only').check();
+  for (const width of [1600, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(list);
+    const box = (await list.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+  await card.getByRole('button', { name: 'Labels for Labeled board' }).click();
+  await expect(list).toBeHidden();
+  // The label hangs from the card's top edge, filled with its color.
+  const tab = card.locator('.card-label', { hasText: 'Playtest only' });
+  await expect(tab).toHaveCSS('background-color', 'rgb(59, 132, 66)');
+  const [tabBox, cardBox] = [(await tab.boundingBox())!, (await card.boundingBox())!];
+  expect(Math.abs(tabBox.y - cardBox.y)).toBeLessThan(6);
   for (const width of [1600, 1280, 1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await expectNoSpill(menu.getByRole('group', { name: 'Labels' }));
-    const list = (await menu.getByRole('group', { name: 'Labels' }).boundingBox())!;
-    expect(list.x + list.width).toBeLessThanOrEqual(width);
+    await expectNoSpill(manager);
+    await expectNoSpill(card);
   }
-  await page.locator('.board-fields').screenshot({ path: 'test-results/editor-labels.png' });
-  await button.click();
-  for (const width of [1600, 1280, 1024, 820, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expectNoSpill(page.locator('.board-fields'));
-  }
-  // On a phone, Labels shares the second line with Needs and Pieces: the top bar is no taller.
-  const pieces = (await page.getByRole('button', { name: /^Starting pieces/ }).boundingBox())!;
-  expect(Math.abs((await button.boundingBox())!.y - pieces.y)).toBeLessThan(4);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'All boards' }).click();
-  await expect(library.getByRole('button', { name: 'Edit Labeled board' })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await card.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/editor-labels.png' });
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Create room' }).click();
@@ -643,12 +656,19 @@ test('a labeled board is listed in the editor, and in the map picker only once i
   const chip = picker.getByRole('button', { name: 'Playtest only' });
   await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip).toHaveCSS('background-color', 'rgb(59, 132, 66)');
   await expect(picker.getByRole('button', { name: 'View Labeled board' })).toBeVisible();
   for (const width of [1600, 1280, 1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoSpill(picker.locator('.label-filter'));
   }
-  await picker.locator('.label-filter').screenshot({ path: 'test-results/map-labels.png' });
-  for (const board of await named('Labeled board'))
-    await page.request.delete(`${server}/api/boards/${board.id}`, { headers });
+  await picker.locator('.map-card', { hasText: 'Labeled board' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/map-labels.png' });
+
+  // Deleting the label takes it off its boards too.
+  await page.goto('about:blank');
+  await page.goto('/#editor');
+  await manager.getByRole('button', { name: 'Delete Playtest only' }).click();
+  await expect(card.locator('.card-label')).toHaveCount(0);
+  await page.request.delete(`${server}/api/boards/${id}`, { headers });
 });

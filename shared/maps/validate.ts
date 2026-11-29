@@ -14,6 +14,7 @@ import { keptSplit } from './split';
 import {
   type BoardCategory,
   type BoardDesign,
+  type BoardLabel,
   type BoardVersion,
   type DesignHarbor,
   type DesignKind,
@@ -42,6 +43,7 @@ export const DESIGN_LIMITS = {
   categories: 24,
   boards: 120,
   labels: 6,
+  libraryLabels: 24,
 } as const;
 /** Most of the sea that random icebergs may cover. */
 export const ICEBERG_MAX_PERCENT = 50;
@@ -248,12 +250,16 @@ export function parseDesign(value: unknown, categoryIds: string[]): BoardDesign 
   };
 }
 
-/** A board's labels: trimmed, distinct, at most `DESIGN_LIMITS.labels` of up to 20 characters. */
-function parseLabels(value: unknown): Pick<BoardDesign, 'labels'> {
-  if (value === undefined) return {};
+/** A board's label ids: distinct, at most `DESIGN_LIMITS.labels`. Which exist is the library's to check. */
+export function parseLabelIds(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > DESIGN_LIMITS.labels)
     fail(`A board has at most ${DESIGN_LIMITS.labels} labels.`);
-  const labels = [...new Set((value as unknown[]).map(v => text(v, 20, 'A label')).filter(Boolean))];
+  return [...new Set((value as unknown[]).map(v => text(v, 40, 'A label')).filter(Boolean))];
+}
+
+function parseLabels(value: unknown): Pick<BoardDesign, 'labels'> {
+  if (value === undefined) return {};
+  const labels = parseLabelIds(value);
   return labels.length ? { labels } : {};
 }
 
@@ -418,6 +424,23 @@ export function parseCategories(value: unknown): BoardCategory[] {
     if (!name) fail('Name every category.');
     if (typeof item.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.color)) fail('Category colors are #rrggbb.');
     return { id: item.id, name, color: (item.color as string).toLowerCase() };
+  });
+}
+
+/** The library's labels: distinct ids, a name, and a #rrggbb fill each. */
+export function parseLabelList(value: unknown): BoardLabel[] {
+  if (!Array.isArray(value) || value.length > DESIGN_LIMITS.libraryLabels)
+    fail(`Use at most ${DESIGN_LIMITS.libraryLabels} labels.`);
+  const ids = new Set<string>();
+  return (value as unknown[]).map(item => {
+    if (!record(item)) return fail('Invalid label.');
+    const id = text(item.id, 40, 'A label id');
+    if (!id || ids.has(id)) fail('Invalid label id.');
+    ids.add(id);
+    const name = text(item.name, 20, 'A label name');
+    if (!name) fail('Name every label.');
+    if (typeof item.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.color)) fail('Label colors are #rrggbb.');
+    return { id, name, color: (item.color as string).toLowerCase() };
   });
 }
 

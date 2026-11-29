@@ -168,7 +168,7 @@ export interface BoardDesign {
   categoryId: string;
   /** One line shown under the name in the map picker. */
   description: string;
-  /** Custom labels. A labeled board shows in the map picker only when one of its labels is ticked. */
+  /** Ids of the library's labels it carries. A labeled board shows in the map picker only once one is ticked. */
   labels?: string[];
   players: { min: number; max: number };
   victoryPoints: number;
@@ -328,10 +328,20 @@ export interface BoardCategory {
   color: string;
 }
 
+/** A custom label boards can carry, shown as a filled tab on their cards. */
+export interface BoardLabel {
+  id: string;
+  name: string;
+  /** Fill color, #rrggbb. */
+  color: string;
+}
+
 /** Everything the map picker and editor show. Boards are listed in array order. */
 export interface BoardLibrary {
   categories: BoardCategory[];
   boards: BoardDesign[];
+  /** Custom labels (absent: none). */
+  labels?: BoardLabel[];
 }
 
 /** The base game's terrain mix (19 tiles). Random land uses it unless a design changes it. */

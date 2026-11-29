@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Eye, FlaskConical, LayoutGrid, Lock, Redo2, Save, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type BoardDesign, type BoardLibrary, type DesignKind, libraryLabels } from '../../../shared/maps';
+import type { BoardDesign, BoardLibrary, DesignKind } from '../../../shared/maps';
 import { BASE_BOARD_ID, baseGameDesign, newDesign, paint, stepNumber, updateTile } from '../../../shared/maps/edit';
 import type { RouteTarget } from '../../../shared/maps/special-edit';
 import type { AccountSession } from '../../../shared/types';
@@ -384,9 +384,7 @@ export default function BoardEditor({
             </button>
           </div>
         </div>
-        {library && shown && (
-          <BoardFields design={shown} categories={library.categories} labels={libraryLabels(library)} edit={edit} />
-        )}
+        {library && shown && <BoardFields design={shown} categories={library.categories} edit={edit} />}
         <EditorToolbar
           design={shown!}
           tool={tool}

@@ -10,7 +10,6 @@ import {
 import { MAX_PLAYERS, VICTORY_POINT_RANGE } from '../../../shared/settings';
 
 import { useDismiss } from '../../hooks/useDismiss';
-import LabelsMenu from './LabelsMenu';
 import PiecesMenu from './PiecesMenu';
 
 /** Player counts a board can be made for. */
@@ -70,17 +69,14 @@ export function BoardName({ design, edit }: { design: BoardDesign; edit: Edit })
   );
 }
 
-/** The board's category, players, points to win, needed expansions, pieces and labels, in one row above the tools. */
+/** The board's category, players, points to win, needed expansions, and pieces, in one row above the tools. */
 export default function BoardFields({
   design,
   categories,
-  labels,
   edit,
 }: {
   design: BoardDesign;
   categories: BoardCategory[];
-  /** Labels used anywhere in the library. */
-  labels: string[];
   edit: Edit;
 }) {
   const set = (patch: Partial<BoardDesign>) => edit(d => ({ ...d, ...patch }));
@@ -135,7 +131,6 @@ export default function BoardFields({
       </label>
       <ExpansionsMenu design={design} set={set} />
       <PiecesMenu design={design} edit={edit} />
-      <LabelsMenu design={design} known={labels} set={set} />
     </div>
   );
 }
