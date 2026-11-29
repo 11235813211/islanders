@@ -51,26 +51,18 @@ test('candy routes draw, animate, pause, undo and persist through save and reope
   expect(errors).toEqual([]);
 });
 
-test('the candy preview fits, its look persists, and pure Christmas remains available', { tag: '@local' }, async ({
-  page,
-}) => {
+test('the candy preview fits and the editor keeps the plain art', { tag: '@local' }, async ({ page }) => {
   await openCandyEditor(page);
+  await expect(page.locator('.editor-canvas [data-candy-terrain]')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveClass(/theme-christmas/);
   await page.getByRole('button', { name: 'Candy art', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Christmas Candy art' });
   await expect(dialog.locator('[data-candy-terrain]')).toHaveCount(5);
-  await dialog.getByRole('button', { name: 'Christmas', exact: true }).click();
-  await expect(page.locator('.editor-canvas [data-candy-terrain]')).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Christmas Candy', exact: true }).click();
-  await expect(page.locator('.editor-canvas [data-candy-terrain="ore"]').first()).toBeVisible();
   for (const width of [1600, 1280, 1024, 820, 390]) {
     await page.setViewportSize({ width, height: 1000 });
     await expectNoSpill(dialog);
     await dialog.screenshot({ path: `test-results/candy-options-${width}.png` });
   }
-  await dialog.getByRole('button', { name: 'Close candy art' }).click();
-  await page.reload();
-  await page.getByRole('button', { name: 'Edit Candy test', exact: true }).click();
-  await expect(page.locator('.editor-canvas [data-candy-terrain="ore"]').first()).toBeVisible();
 });
 
 test('reduced motion parks the candy train', { tag: '@local' }, async ({ page }) => {

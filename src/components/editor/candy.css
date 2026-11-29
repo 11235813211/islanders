@@ -34,25 +34,16 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.candy-look-buttons,
 .candy-train-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
-.candy-look-buttons {
-  margin-top: 14px;
-}
-.candy-look-buttons button,
 .candy-train-row button {
   box-sizing: border-box;
   min-height: 36px;
   padding: 6px 10px;
-}
-.candy-look-buttons button[aria-pressed="true"] {
-  background: #285f4e;
-  color: white;
 }
 .candy-art-grid {
   margin-top: 14px;
@@ -162,13 +153,7 @@
   flex-wrap: wrap;
 }
 
-.candy-look-buttons {
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.candy-train-row button,
-.candy-look-buttons button {
+.candy-train-row button {
   border: 1px solid #a2bdb5;
   border-radius: 7px;
   background: #f1f7ef;
@@ -179,8 +164,7 @@
   opacity: 0.5;
   cursor: default;
 }
-.candy-train-row button[aria-pressed="true"],
-.candy-look-buttons button[aria-pressed="true"] {
+.candy-train-row button[aria-pressed="true"] {
   background: #285f4e;
   color: #fff;
 }

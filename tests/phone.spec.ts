@@ -413,11 +413,7 @@ test('Christmas Candy: preview the tiles and draw a train route by touch', async
   await openCandyEditor(page);
   await page.getByRole('button', { name: 'Candy art', exact: true }).tap();
   const dialog = page.getByRole('dialog', { name: 'Christmas Candy art' });
-  await dialog.getByRole('button', { name: 'Christmas Candy', exact: true }).tap();
-  await expect(dialog.getByRole('button', { name: 'Christmas Candy', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(dialog.locator('[data-candy-terrain]')).toHaveCount(5);
   await expectNoSpill(dialog);
   await dialog.getByRole('button', { name: 'Close candy art' }).tap();
   await page.getByRole('button', { name: 'Train', exact: true }).tap();
@@ -443,4 +439,41 @@ test('Christmas Candy: game tiles switch without changing pure Christmas', async
   await expect(page.locator('[data-candy-terrain]')).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass(/theme-christmas/);
   expect(mounted.errors).toEqual([]);
+});
+
+test('a busy hand with both awards keeps every badge apart', async ({ page }) => {
+  const g = richGame();
+  const kinds = ['knight', 'knight', 'road-building', 'year-of-plenty', 'monopoly', 'victory-point', 'victory-point'];
+  g.players[0]!.development = kinds.map((kind, i) => ({ id: `dev-${i}`, kind, boughtTurn: 0 }) as never);
+  g.players[0]!.knights = 3;
+  g.players[1]!.knights = 1;
+  g.longestRoadId = 'p0';
+  g.largestArmyId = 'p0';
+  const game = await mountGame(page, g);
+  await page.screenshot({ path: 'test-results/phone-busy-hand.png' });
+  await expectNoSpill(page.locator('.table-toolbar'));
+  const solo = (await page.locator('.solo-compact').boundingBox())!;
+  const tools = (await page.locator('.table-tools').boundingBox())!;
+  expect(solo.x + solo.width).toBeLessThanOrEqual(tools.x);
+  await page.getByRole('button', { name: /^Road Building/ }).tap();
+  await page.screenshot({ path: 'test-results/phone-busy-dev.png' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Fold the scoreboard' }).tap();
+  await page.screenshot({ path: 'test-results/phone-busy-collapsed.png' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.screenshot({ path: 'test-results/phone-busy-landscape.png' });
+  // No count badge touches another, in either orientation.
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    const boxes = await page
+      .locator('.table-hand .cards-count')
+      .evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON() as DOMRect));
+    const overlap = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+  }
+  expect(game.errors).toEqual([]);
 });

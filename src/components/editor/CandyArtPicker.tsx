@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ClassicResource } from '../../../shared/types';
 import { ArtDefs, CandyTile, NumberToken } from '../../art';
-import { useCandyOptions } from '../../art/candy-options';
 import './candy.css';
 
 const TILES: { resource: ClassicResource; name: string }[] = [
@@ -14,11 +13,10 @@ const TILES: { resource: ClassicResource; name: string }[] = [
   { resource: 'wheat', name: 'Wheat · gumdrops' },
 ];
 
-/** Preview the five candy tiles and switch the editor between the Christmas and Christmas Candy looks. */
+/** Preview the five Christmas Candy tiles; the editor itself always shows the plain art. */
 export default function CandyArtPicker() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const options = useCandyOptions();
   const uid = useId().replace(/:/g, '');
   useEffect(() => {
     if (open) dialog.current?.showModal();
@@ -48,18 +46,6 @@ export default function CandyArtPicker() {
                 <X size={20} />
               </button>
             </header>
-            <fieldset className="candy-look-buttons" aria-label="Preview look">
-              <button
-                type="button"
-                aria-pressed={options.look === 'christmas'}
-                onClick={() => options.setLook('christmas')}
-              >
-                Christmas
-              </button>
-              <button type="button" aria-pressed={options.look === 'candy'} onClick={() => options.setLook('candy')}>
-                Christmas Candy
-              </button>
-            </fieldset>
             <div className="candy-art-grid">
               {TILES.map(({ resource, name }) => (
                 <figure key={resource} className="candy-choice">

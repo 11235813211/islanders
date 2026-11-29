@@ -185,15 +185,6 @@
   color: var(--muted);
 }
 
-/* Counter-offers inside a trade notice */
-.offer-counter {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px dashed #c8d6d3;
-}
-.offer-counter .accept-trade {
-  margin-left: auto;
-}
 .trade-recipients {
   display: flex;
   flex-wrap: wrap;

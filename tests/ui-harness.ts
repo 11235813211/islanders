@@ -178,14 +178,13 @@ export async function expectDecorClear(page: Page, selectors: string): Promise<v
   expect(problems).toEqual([]);
 }
 
-/** A small fixed board keeps the preview readable and saves confined to this test. */
+/** A small fixed board keeps the preview readable and saves confined to this test; the player last played in the Christmas look, which the editor must not wear. */
 export async function openCandyEditor(page: Page) {
   const board = newDesign('base', 'candy-editor-test', 'candy', 'Candy test');
   const kinds = ['wood', 'brick', 'sheep', 'wheat', 'ore'] as const;
   board.tiles = board.tiles.map((t, i) => (t.kind === 'land' ? { ...t, kind: kinds[i % 5]!, number: 8 } : t));
   await page.addInitScript(() => {
-    if (!localStorage.getItem('islanders.candy-art'))
-      localStorage.setItem('islanders.candy-art', JSON.stringify({ look: 'candy', votes: {} }));
+    localStorage.setItem('islanders.christmasLook', '1');
   });
   return openEditorWith(page, board, ['candy']);
 }

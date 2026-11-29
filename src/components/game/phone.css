@@ -80,8 +80,19 @@
   .table-toolbar:has(.toolbar-sign-in) .table-code {
     display: none;
   }
+  /* The seat picker takes whatever the tools leave (its name may cut off) rather than covering them. */
+  .solo-compact {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
   .solo-compact select {
-    min-width: 96px;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .solo-compact label {
+    flex: none;
   }
 }
 
@@ -350,5 +361,74 @@
   }
   .bank-counts.two-rows .bank-break {
     display: none;
+  }
+}
+
+/*
+ * Phones: one card per stack and no corner icon. A fanned stack and a corner icon repeat the
+ * card's symbol and count, and at this size the copies run into the next stack and its badge.
+ */
+@media (max-width: 720px) and (orientation: portrait), (orientation: landscape) and (max-height: 600px) {
+  .cards-resource-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    margin: 0 2px;
+    transform: none;
+  }
+  /* Card-shaped (not a sliver) when the row is tall and narrow, as in landscape. */
+  .cards-stack {
+    width: 90%;
+    height: auto;
+    max-height: calc(100% - 13px);
+    aspect-ratio: 5 / 7;
+    margin: 0 auto 13px;
+  }
+  .cards-resource-group:hover:not(:disabled) {
+    transform: translateY(-4px);
+  }
+  .cards-physical {
+    transform: none;
+  }
+  .cards-physical:not(:last-child) {
+    visibility: hidden;
+  }
+  .cards-corner {
+    display: none;
+  }
+  .cards-count {
+    transform: translateX(-50%);
+    min-width: 18px;
+    padding: 0 3px;
+    font-size: 13px;
+    line-height: 17px;
+  }
+}
+
+/*
+ * Landscape phones: the hand is a narrow column. It takes the column's full width, and once it
+ * holds more than six stacks its row grows so they wrap into two rows of whole cards instead of
+ * squeezing into slivers.
+ */
+@media (orientation: landscape) and (max-height: 600px) {
+  .table-hand .cards-hand {
+    max-width: none;
+  }
+  .table-hand .cards-resource-groups {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 3px;
+  }
+  .table-hand .cards-resource-group {
+    flex: 0 0 30px;
+    height: 44px;
+    margin: 0 2px;
+  }
+  .table-hand .cards-stack {
+    width: 26px;
+    max-width: none;
+  }
+  .game-table:has(.table-hand .cards-resource-group:nth-child(7)) {
+    grid-template-rows: 26px auto minmax(0, 1fr) 102px 35px;
   }
 }

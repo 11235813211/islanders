@@ -1,23 +1,37 @@
 /* Trade offers: each side from the viewer's view (green: you get, red: you give), one colored
    square per recipient's answer, and the yes / no / counter buttons (yes carries the time left). */
-/* Rows: terms and their buttons; everyone's answers; notes; counters (each its own row). */
-.trade-notice {
+/* Rows: who offers with everyone's answers beside it, then the terms, with the buttons to their
+   right; notes; counters (each a smaller copy of the same layout). */
+.trade-notice,
+.offer-counter {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 16px;
-  padding: 10px 12px;
+  gap: 8px 14px;
 }
-.trade-notice > .offer-answers,
+.trade-notice {
+  padding: 8px 12px;
+}
 .trade-notice > .offer-note,
 .trade-notice > .offer-counter {
   grid-column: 1 / -1;
 }
+.offer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.offer-head > .offer-from {
+  min-width: 0;
+  margin: 0;
+}
 .offer-exchange {
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  margin-top: 6px;
+  gap: 6px 14px;
+  margin-top: 4px;
 }
 .offer-side {
   display: inline-flex;
@@ -31,7 +45,7 @@
   font-weight: 700;
 }
 .offer-counter {
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid #779caa55;
 }
 .offer-arrow {
@@ -60,17 +74,17 @@
 .offer-answers {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
-  padding: 3px;
+  padding: 2px;
   border: 0;
 }
 .offer-answer {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 30px;
-  height: 24px;
+  width: 28px;
+  height: 22px;
   padding: 0;
   border: 2px solid #10202a33;
   border-radius: 12px;
@@ -138,12 +152,6 @@
     0 0 0 2px #fff,
     0 0 0 4px #163c50;
 }
-.offer-counter .offer-exchange {
-  align-items: center;
-}
-.offer-counter .answer-button {
-  margin-left: auto;
-}
 .discovery-count {
   cursor: pointer;
 }
@@ -154,12 +162,15 @@
   margin-right: auto;
 }
 @media (max-width: 720px), (max-height: 600px) {
+  .trade-notice,
+  .offer-counter {
+    gap: 6px 10px;
+  }
   .trade-notice {
-    gap: 8px 12px;
-    padding: 8px 10px;
+    padding: 7px 9px;
   }
   .offer-exchange {
-    gap: 6px 12px;
+    gap: 5px 10px;
   }
   .offer-actions {
     gap: 6px;
@@ -172,8 +183,8 @@
     height: 34px;
   }
   .offer-answer {
-    width: 26px;
-    height: 21px;
+    width: 24px;
+    height: 20px;
   }
 }
 .trade-card > strong.bank-badge {

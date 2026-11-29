@@ -2,7 +2,6 @@ import { ArrowLeft, LoaderCircle, LogIn, LogOut, Sailboat, UserRound, X } from '
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { isBotGame, nameTaken } from '../shared/settings';
 import type { AccountSession, GameAction, Session } from '../shared/types';
-import { useCandyOptions } from './art/candy-options';
 import { AccountDialog, RecoveryCodeDialog, SignInDialog } from './components/AccountDialogs';
 import ChristmasLook from './components/christmas/ChristmasLook';
 import ChristmasTree from './components/christmas/ChristmasTree';
@@ -30,12 +29,7 @@ function App() {
   const room = useRoom(session, Boolean(account.account));
   const view = room.view;
   const christmas = useChristmasLook(view, account);
-  const candyOptions = useCandyOptions();
-  const inGame = !!view && view.phase !== 'lobby';
-  const candyLook = inGame
-    ? view.settings.christmasCandy
-    : !!view?.settings.christmasCandy || candyOptions.look === 'candy';
-  const winterLook = christmas.on || (!inGame && candyOptions.look !== 'default');
+  const candyLook = !!view?.settings.christmasCandy;
   const [name, setName] = useState('');
   const [code, setCode] = useState(roomFromLocation);
   const [inviteCode, setInviteCode] = useState(roomFromLocation);
@@ -55,6 +49,9 @@ function App() {
   const hasGame = Boolean(view && view.phase !== 'lobby');
   // Solo test rooms are a developer tool: local dev, or accounts listed in PLAYTEST_USERS.
   const canPlaytest = import.meta.env.DEV || account.playtest;
+  // The board editor always shows the plain art, so a map is edited as most players will see it.
+  const inEditor = !session && editing && canPlaytest;
+  const winterLook = !inEditor && christmas.on;
 
   useEffect(() => {
     const change = () => {
@@ -270,7 +267,7 @@ function App() {
         </button>
       </main>
     );
-  else if (!session && editing && canPlaytest)
+  else if (inEditor)
     screen = (
       <BoardEditor
         account={account.account}
@@ -342,7 +339,7 @@ function App() {
   return (
     <div className={`app ${hasGame ? 'app-game' : ''}`}>
       {header}
-      <ChristmasLook on={winterLook} candy={candyLook}>
+      <ChristmasLook on={winterLook} candy={winterLook && candyLook}>
         {screen}
       </ChristmasLook>
       {(message || notice) && (

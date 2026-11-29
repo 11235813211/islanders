@@ -118,7 +118,7 @@ function Answers({
   );
 }
 
-/** Yes (its pie shows the time left), no, and counter: three matching buttons. */
+/** Yes (its pie shows the time left), no, and (not on a counter-offer) counter. */
 function AnswerButtons({
   view,
   offer,
@@ -126,6 +126,7 @@ function AnswerButtons({
   disabled,
   send,
   counter,
+  what = 'trade',
 }: {
   view: GameView;
   offer: TradeOffer;
@@ -133,6 +134,8 @@ function AnswerButtons({
   disabled: boolean;
   send: (a: GameAction) => void;
   counter: (offer: TradeOffer) => void;
+  /** Names the offer in the buttons' labels, e.g. "Player 1's counter-offer". */
+  what?: string;
 }) {
   const answer = answerOf(offer, view.selfId);
   const affordable = ITEMS.every(r => held(view, r) >= bagHas(offer.want, r));
@@ -142,7 +145,7 @@ function AnswerButtons({
         type="button"
         className="answer-button yes"
         style={{ '--progress': `${progress * 360}deg` } as CSSProperties}
-        aria-label="Accept trade"
+        aria-label={`Accept ${what}`}
         aria-pressed={answer === 'yes'}
         data-tip={affordable ? 'Accept' : 'Not enough cards'}
         disabled={disabled || !affordable}
@@ -153,7 +156,7 @@ function AnswerButtons({
       <button
         type="button"
         className="answer-button no"
-        aria-label="Decline trade"
+        aria-label={`Decline ${what}`}
         aria-pressed={answer === 'no'}
         data-tip="Decline"
         disabled={disabled}
@@ -179,50 +182,98 @@ function AnswerButtons({
   );
 }
 
-/** A counter-offer, shown to everyone: from your side if it involves you, otherwise as "gives … for …". */
+/**
+ * A counter-offer, shown once, under the offer it answers. Its author sees it from their side and
+ * confirms with whoever said yes; the original offerer accepts it with one button; anyone else it
+ * went to answers yes or no right here. Everyone sees everyone's answers.
+ */
 function CounterRow({
   view,
   offer,
   counter,
-  canAccept,
+  open,
+  now,
+  disabled,
   send,
 }: {
   view: GameView;
   offer: TradeOffer;
   counter: TradeCounter;
-  canAccept: boolean;
+  /** The counter as an offer of its own to the other players, while it is open. */
+  open: TradeOffer | undefined;
+  now: number;
+  disabled: boolean;
   send: (a: GameAction) => void;
 }) {
-  const name = view.players.find(p => p.id === counter.fromId)?.name ?? 'Someone';
+  const name = playerName(view, counter.fromId);
   const mine = offer.fromId === view.selfId;
   const own = counter.fromId === view.selfId;
+  const asked = !!open && open.to.includes(view.selfId) && view.role !== 'spectator';
   return (
     <div className="offer-counter">
-      <span className="offer-from">{own ? 'Your counter' : `${name} counters`}</span>
-      <div className="offer-exchange">
-        {mine || own ? (
-          <>
-            <Side bag={mine ? counter.give : counter.want} side="get" />
-            <Side bag={mine ? counter.want : counter.give} side="give" />
-          </>
-        ) : (
-          <NeutralTerms give={counter.give} want={counter.want} />
-        )}
-        {mine && (
+      <div className="offer-content">
+        <div className="offer-head">
+          <span className="offer-from">{own ? 'Your counter' : `${name} counters`}</span>
+          {open && <Answers view={view} offer={open} canConfirm={own && !disabled} send={send} />}
+        </div>
+        <div className="offer-exchange">
+          {mine || own || asked ? (
+            <>
+              <Side bag={own ? counter.want : counter.give} side="get" />
+              <Side bag={own ? counter.give : counter.want} side="give" />
+            </>
+          ) : (
+            <NeutralTerms give={counter.give} want={counter.want} />
+          )}
+        </div>
+      </div>
+      {mine ? (
+        <div className="offer-actions">
           <button
             type="button"
             className="answer-button yes tip-end"
             aria-label={`Accept ${name}'s counter-offer`}
             data-tip="Accept this counter-offer"
-            disabled={!canAccept}
+            disabled={disabled}
             onClick={() => send({ type: 'accept-counter', offerId: offer.id, counterId: counter.id })}
           >
             <Check size={19} strokeWidth={3} />
           </button>
-        )}
-      </div>
+        </div>
+      ) : asked ? (
+        <AnswerButtons
+          view={view}
+          offer={open}
+          progress={timeLeft(view, open, now)}
+          disabled={disabled}
+          send={send}
+          counter={() => {}}
+          what={`${name}'s counter-offer`}
+        />
+      ) : own && open ? (
+        <div className="offer-actions">
+          <button
+            type="button"
+            className="answer-button no tip-end"
+            aria-label="Withdraw counter-offer"
+            data-tip="Withdraw"
+            disabled={disabled}
+            onClick={() => send({ type: 'cancel-trade', offerId: open.id })}
+          >
+            <X size={19} strokeWidth={3} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
+}
+
+const playerName = (view: GameView, id: string) => view.players.find(p => p.id === id)?.name ?? 'Someone';
+
+/** The share of an offer's time still left, 0 to 1 (frozen while the game is paused). */
+function timeLeft(view: GameView, offer: TradeOffer, now: number): number {
+  const clock = view.pausedAt ?? now;
+  return Math.max(0, Math.min(1, (offer.expiresAt - clock) / (offer.expiresAt - offer.createdAt)));
 }
 
 /** Terms between two other players: what the proposer gives, then what they ask for. */
@@ -249,7 +300,7 @@ function offerTitle(view: GameView, offer: TradeOffer, asked: boolean): string {
   return offer.fromId === view.selfId ? `Your offer${recipients}` : `${name(offer.fromId)} offers${recipients}`;
 }
 
-/** Every open offer, oldest first, one below another. */
+/** Every open offer, oldest first, one below another, each with its counters inside. */
 export function TradeNotice(props: {
   view: GameView;
   busy: boolean;
@@ -257,9 +308,15 @@ export function TradeNotice(props: {
   send: (a: GameAction) => void;
   counter: (offer: TradeOffer) => void;
 }) {
+  const { view, now } = props;
+  const showing = (offer: TradeOffer | undefined) => !!offer && timeLeft(view, offer, now) > 0;
+  // A counter shows inside the offer it answers; it gets a card of its own only once that offer closes.
+  const own = view.tradeOffers.filter(
+    o => showing(o) && !(o.counterOf && showing(view.tradeOffers.find(p => p.id === o.counterOf))),
+  );
   return (
     <>
-      {props.view.tradeOffers.map(offer => (
+      {own.map(offer => (
         <OfferCard key={offer.id} {...props} offer={offer} />
       ))}
     </>
@@ -289,10 +346,8 @@ function OfferCard({
 }) {
   const mine = offer.fromId === view.selfId;
   const asked = offer.to.includes(view.selfId) && view.role !== 'spectator';
-  const name = (id: string) => view.players.find(p => p.id === id)?.name ?? 'Someone';
-  const clock = view.pausedAt ?? now;
-  const progress = Math.max(0, Math.min(1, (offer.expiresAt - clock) / (offer.expiresAt - offer.createdAt)));
-  if (!progress) return null;
+  const name = (id: string) => playerName(view, id);
+  const progress = timeLeft(view, offer, now);
   const paused = view.pausedAt !== null;
   const answer = answerOf(offer, view.selfId);
   // Off-turn offers say how a deal without the player whose turn it is works (that player needn't be told).
@@ -300,7 +355,10 @@ function OfferCard({
   return (
     <section className="trade-notice" aria-label="Trade offer">
       <div className="offer-content">
-        <span className="offer-from">{offerTitle(view, offer, asked)}</span>
+        <div className="offer-head">
+          <span className="offer-from">{offerTitle(view, offer, asked)}</span>
+          <Answers view={view} offer={offer} canConfirm={mine && !busy && !paused} send={send} />
+        </div>
         <div className="offer-exchange">
           {mine || asked ? (
             <>
@@ -341,14 +399,22 @@ function OfferCard({
           counter={counter}
         />
       ) : null}
-      <Answers view={view} offer={offer} canConfirm={mine && !busy && !paused} send={send} />
       {offTurn && (
         <p className="offer-note">
           A trade without {name(view.activePlayerId ?? '')} happens on the next turn of either player.
         </p>
       )}
       {offer.counters.map(c => (
-        <CounterRow key={c.id} view={view} offer={offer} counter={c} canAccept={!busy && !paused} send={send} />
+        <CounterRow
+          key={c.id}
+          view={view}
+          offer={offer}
+          counter={c}
+          open={view.tradeOffers.find(o => o.counterOf === offer.id && o.fromId === c.fromId)}
+          now={now}
+          disabled={busy || paused}
+          send={send}
+        />
       ))}
       {!mine && answer === 'yes' && <p className="offer-note">Waiting for {name(offer.fromId)}.</p>}
     </section>
