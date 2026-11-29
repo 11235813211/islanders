@@ -398,3 +398,9 @@ uncertainty, changed protocols, and limits on causal claims, read [EVIDENCE.md](
   game below −2 pp; vs Intermediate ×1.91. Dropping the goal (`roadAtEnd` 1) won +9.8 on The Expedition but lost
   on the base island. Tied or lost: no distance cap, side builds from spare cards, rounds left by table size,
   arrival discount, a two-plan order rule, other route margins.
+- 2026-11-29 (FJORD64 follow-up): **waits count surplus traded in as it arrives** (`tradePace` 1): a seat that
+  made no sheep waited 12.5 rounds for every plan with a settlement, 4 cards or 26, so the biggest route won.
+  Release check vs the previous bot on fresh seeds: **+4.74 ±0.93 pp full mix**, +6.58 ±2.00 The Expedition;
+  every protected game positive (+1.0 to +8.3). Counters now also wait for alternate rounds by seat (the log
+  forgets older ones). Plan sequences (`sequencePlan`), trading toward the next road (`tradeStep`) lost; off.
+  [Write-up](analysis/2026-11-29-trade-pace.md).

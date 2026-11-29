@@ -8,6 +8,14 @@ In short, every earlier experiment measured or learned from the current bot's ow
 so it could only find one-step improvements. People beat the bot with strategies that pay off
 over many turns. The plan below tests that gap directly and then builds on it.
 
+## Status (2026-11-29, afternoon)
+
+- **Shipped:** waits count surplus traded in (`tradePace` 1): +4.74 ±0.93 pp full mix, +6.58 ±2.00 The Expedition vs the
+  morning's bot ([write-up](analysis/2026-11-29-trade-pace.md), [FJORD64](analysis/2026-11-29-fjord64-diagnosis.md)).
+- **New tools:** `person-rank` (where the planner ranks a person's builds), `sim-trace`, `positions-at.ts`.
+- **Next:** route margin 1.5 on top (+0.97 ±0.53 full mix, +2.4 The Expedition in a pilot; validating); sequences
+  that commit to an order until its first step is built.
+
 ## Status (2026-11-29)
 
 - **Shipped 2026-11-29:** Longest Road valued by its chance to stick (`roadAtEnd` 2): +7.42 ±1.54 pp on The Expedition,

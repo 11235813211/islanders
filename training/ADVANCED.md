@@ -119,12 +119,14 @@ Settlement values also include island or route rewards. Development uses a fixed
 The highest score is the saving goal;
 it does not override every earlier build priority.
 
-The affordability estimate divides each missing resource by expected production per round,
-uses the slowest resource, distributes gold income among missing resources, and discounts
-the wait for bank-tradable surplus already in hand. It floors income at 0.08 cards per round
-and caps the estimate at 30 rounds. An immediately affordable bank exchange is assigned 0.5
-rounds. Future surplus trading, dice variance, future investments, and opponent responses
-are not simulated.
+Since 2026-11-29 (`tradePace` 1, [why](analysis/2026-11-29-trade-pace.md)) the affordability estimate is
+the first round at which hand plus expected income covers the cost, with surplus traded in at our
+rates as it arrives and gold covering any shortfall (`paceWithTrades` in pace.ts, on the forecast's
+`roundsToAfford`). Cards in hand trade only in whole lots; a trade we can make now counts 0.5
+rounds; the cap is 30 rounds. Before it, the wait was the slowest missing resource ÷ its income
+(floored at 0.08 a round), so a seat making no sheep waited 12.5 rounds for any plan with a
+settlement, whatever its size. Dice variance, future investments, and opponent responses are
+not simulated. Rivals' arrival times (rivals.ts) use the same estimate.
 
 Hand value is the best goal score plus `secondGoal` times the next best, plus 0.02 per card,
 minus 0.06 per card above the discard limit. Gold, discards, trades, and Year of Plenty use

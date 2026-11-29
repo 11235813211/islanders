@@ -14,9 +14,16 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 - **Pilot (12:35, 200 seeds from 11600000, The Expedition, field and baseline shipped):** `tradePace=1`
   +5.83 ±1.77 pp. Sequences (`sequencePlan`, first version): with tradePace depth 2 −9.04 ±1.73, depth 3
   −4.00 ±1.67; without tradePace depth 3 −13.42 ±1.70 (they overbuild roads: 31 vs 25 a seat, more dead routes).
-- **Validation queued (13:00):** `tradePace=1` on 200 fresh Expedition seeds (11700000), the full mix
-  (600 from 11800000, `--by-map`), and the protected games (200 from 12000000, new baselines in
-  `training/data/protected-cff452d`). Logs in `training/data/sel/bento/`. ETA about 60 minutes.
+- **Validation (13:00–14:01):** `tradePace=1` fresh Expedition (200 from 11700000) +4.75 ±1.87; full mix (600 from
+  11800000) +4.41 ±0.94; protected (200 from 12000000, baselines in `training/data/protected-cff452d`): base 2–6p
+  +8.25/+4.33/+4.00/+4.40/+5.50, Channel +6.43, Middle Fog +1.00, Magnetic +2.59, Jumbotan 2p +2.50.
+- **On top of tradePace (pilots):** `tradeStep` −3.7; sequences constrained +2.21/+0.75, with leftover spots −6.04/+0.67;
+  `pieceScarcity=0` −5.71 (Expedition), −1.96 ±0.96 (mix, 300 from 11900000); `routeMargin` 1.5 +8.21 vs +5.8
+  (Expedition), +0.97 ±0.53 vs tradePace (mix); 3 −2.04.
+- **Release check (14:10–14:30, `--ref cff452d`, field and baseline the morning's bot):** shipped (tradePace + counters
+  by seat parity) +4.74 ±0.93 full mix (600 from 12100000), +6.58 ±2.00 The Expedition (200 from 12200000). Shipped.
+- **Running:** `routeMargin` 1.5 and 1.2 vs the new shipped bot, full mix 600 from 12300000 and The Expedition 200
+  from 12400000. ETA about 40 minutes.
 
 ## Finished
 
