@@ -40,6 +40,8 @@ export interface RankedMove {
   payoff: number;
   /** Within two points of the target: the person said they built for fun here, not to win fast. */
   endgame: boolean;
+  /** The corners of the bot's best three settlement and route plans (where it wants to expand). */
+  targets: string[];
 }
 
 /** The person's builds in `positions`, ranked by the planner with `knobs`. */
@@ -71,6 +73,10 @@ export function personRanks(positions: Position[], knobs: Partial<Knobs> = {}): 
       wait: plan ? econ.turnsToAfford(view.hand, plan.cost) : 0,
       payoff: plan?.payoff ?? 0,
       endgame: econ.self.points >= view.settings.victoryPoints - 2,
+      targets: ranked
+        .filter(p => p.kind === 'settlement' || p.kind === 'route')
+        .slice(0, 3)
+        .map(p => p.vertexId!),
     });
   }
   return out;
@@ -147,5 +153,43 @@ export function personRankReport(moves: RankedMove[], verbose: boolean): string 
       `${kind.padEnd(12)} ${String(group.length).padStart(6)} ${share(m => m.rank === 1)} ${share(m => m.rank >= 1 && m.rank <= 3)} ${share(m => m.rank === 0)}   ${median.toFixed(2)}`,
     );
   }
+  out.push(landReport(moves));
   return out.join('\n');
+}
+
+/**
+ * Does the bot want the land the person took, whatever the timing? Per game, the corners the person
+ * settled during play; how often the bot's first expansion target was one of them (before it was
+ * built), and how many of them the bot ever had among its top three targets before the person built
+ * there (and how many turns ahead).
+ */
+function landReport(moves: RankedMove[]): string {
+  let turns = 0;
+  let wanted = 0;
+  let settled = 0;
+  let foreseen = 0;
+  let lead = 0;
+  for (const game of new Set(moves.map(m => m.game))) {
+    const own = moves.filter(m => m.game === game);
+    const built = new Map(own.filter(m => m.kind === 'settlement').map(m => [m.move.split(' ')[1]!, m.turn]));
+    for (const m of own) {
+      if (m.endgame || !m.targets.length) continue;
+      turns++;
+      const first = m.targets[0]!;
+      if ((built.get(first) ?? -1) > m.turn) wanted++;
+    }
+    for (const [corner, at] of built) {
+      settled++;
+      const seen = own.find(m => m.turn < at && m.targets.includes(corner));
+      if (seen) {
+        foreseen++;
+        lead += at - seen.turn;
+      }
+    }
+  }
+  const pct = (a: number, b: number) => `${b ? ((100 * a) / b).toFixed(0) : 0}%`;
+  return [
+    `land: bot's first target is a corner the person later settles on ${pct(wanted, turns)} of ${turns} build turns`,
+    `land: ${foreseen} of ${settled} person settlements (${pct(foreseen, settled)}) were in the bot's top 3 targets beforehand, on average ${(foreseen ? lead / foreseen : 0).toFixed(0)} turns ahead`,
+  ].join('\n');
 }

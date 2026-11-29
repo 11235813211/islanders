@@ -70,3 +70,21 @@ once the order's ending values reached spots (tandem with tradePace).
     node training/run.mjs protected --dir training/data/protected-cff452d --seed 12000000 --candidates 'knobs:tradePace=1'
     node training/run.mjs sim-trace --seed 11600003 --maps new-base-board-6kj9 --hero 'knobs:tradePace=1;sequencePlan=2'
     node training/run.mjs person-rank --positions pos-45.json,pos-46.json,pos-49.json,pos-50.json --knobs '{"tradePace":1}'
+
+## Later the same day: route margin, and land agreement
+
+Route margin on top of tradePace (selection seeds 12300000 full mix, 12400000 The Expedition): 1.5 +0.54 ±0.34 /
++4.67 ±1.44; **1.2 +1.60 ±0.53 / +5.58 ±1.68**; 1.0 +0.62 ±0.63 / −6.25 ±1.65; 0.8 −0.45 ±0.67 / −2.58 ±1.74.
+1.2 on fresh seeds vs the tradePace bot: full mix +0.95 ±0.50 (600 from 12500000), The Expedition +2.50 ±1.62
+(200 from 12600000); protected (200 from 12700000, baselines in `training/data/protected-e276269`): base 2–6p
+−0.50 / −0.17 / +1.25 / −0.60 / −0.42, The Channel +2.46, Middle Fog −0.78, Magnetic −0.09, Jumbotan 2p +2.50.
+Shipped. Reading: the 2× margin protected against routes overrated by the old waits; with honest waits it held
+the bot back.
+
+Where the bot wants to expand vs the person (`person-rank` land lines, 35 settlements in records 45–50):
+
+| Bot                          | First target a corner the person later settles | Person's settlements in the bot's top 3 beforehand |
+| ---------------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| Before today                 | 28% of 155 turns                               | 17 (49%), 33 turns ahead                           |
+| tradePace                    | 51%                                            | 20 (57%), 26 turns ahead                           |
+| tradePace + route margin 1.2 | 61%                                            | 23 (66%), 24 turns ahead                           |

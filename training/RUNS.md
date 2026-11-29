@@ -22,8 +22,12 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
   (Expedition), +0.97 ±0.53 vs tradePace (mix); 3 −2.04.
 - **Release check (14:10–14:30, `--ref cff452d`, field and baseline the morning's bot):** shipped (tradePace + counters
   by seat parity) +4.74 ±0.93 full mix (600 from 12100000), +6.58 ±2.00 The Expedition (200 from 12200000). Shipped.
-- **Running:** `routeMargin` 1.5 and 1.2 vs the new shipped bot, full mix 600 from 12300000 and The Expedition 200
-  from 12400000. ETA about 40 minutes.
+- **Route margin (14:40–16:30):** on 12300000 / 12400000: 1.5 +0.54 / +4.67, 1.2 +1.60 / +5.58, 1.0 +0.62 / −6.25,
+  0.8 −0.45 / −2.58. 1.2 fresh: full mix +0.95 ±0.50 (12500000), The Expedition +2.50 ±1.62 (12600000), protected
+  (12700000) −0.78 to +2.50. Shipped.
+- **Running (16:10):** `override-study` of sequences (`sequencePlan=2`) on The Expedition, 60 games from 12800000,
+  with `--follow 1` (the variant keeps its seat) and without. Tells whether the planner's preferred orders win when
+  played out, i.e. whether its values or its execution are at fault.
 
 ## Finished
 

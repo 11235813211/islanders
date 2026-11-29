@@ -28,6 +28,8 @@ export interface OverrideJob {
     perGame: number;
     rollouts: number;
     variants: Record<string, Record<string, number>>;
+    /** Play the variant's move out with the variant in that seat (its plan follows through). */
+    follow?: boolean;
   };
 }
 
@@ -75,7 +77,7 @@ export function overrideGame(job: OverrideJob['override']): OverrideRow[] {
   });
   const found = new Map<
     string,
-    { g: GameState; id: string; a: GameAction; b: GameAction; gap: number; leader: number }[]
+    { g: GameState; id: string; a: GameAction; b: GameAction; gap: number; leader: number; brain: Brain }[]
   >();
   playGame(scenario, table, job.seed, {
     beforeMove(g, seat) {
@@ -89,7 +91,7 @@ export function overrideGame(job: OverrideJob['override']): OverrideRow[] {
         if (JSON.stringify(a) === JSON.stringify(b)) continue;
         const gap = placing ? 0 : forecastGap(new Economy(view, v.knobs));
         const list = found.get(v.name) ?? [];
-        list.push({ g, id, a, b, gap, leader: Math.max(...view.players.map(p => p.points)) });
+        list.push({ g, id, a, b, gap, leader: Math.max(...view.players.map(p => p.points)), brain: v.brain });
         found.set(v.name, list);
       }
     },
@@ -106,7 +108,9 @@ export function overrideGame(job: OverrideJob['override']): OverrideRow[] {
       for (let k = 0; k < job.rollouts; k++) {
         const mix = Math.imul(job.seed, 7919) ^ Math.imul(d.g.version, 104729) ^ Math.imul(k + 1, 2654435761);
         const sample = determinize(d.g, d.id, seeded(mix ^ 0x5bd1e995));
-        diffs.push(outcome(sample, d.id, d.b, table, mix) - outcome(sample, d.id, d.a, table, mix));
+        // With `follow`, the variant keeps playing its seat after its move, so a plan can finish.
+        const own = job.follow ? table.map((b, s) => (`p${s}` === d.id ? d.brain : b)) : table;
+        diffs.push(outcome(sample, d.id, d.b, own, mix) - outcome(sample, d.id, d.a, table, mix));
       }
       rows.push({
         variant,
@@ -170,7 +174,7 @@ export async function overrideStudy(
   games: number,
   firstSeed: number,
   variants: Record<string, Record<string, number>>,
-  options: { filter?: ScenarioFilter; perGame: number; rollouts: number; out?: string },
+  options: { filter?: ScenarioFilter; perGame: number; rollouts: number; out?: string; follow?: boolean },
 ): Promise<void> {
   const jobs: OverrideJob[] = Array.from({ length: games }, (_, i) => ({
     override: {
@@ -178,6 +182,7 @@ export async function overrideStudy(
       filter: options.filter,
       perGame: options.perGame,
       rollouts: options.rollouts,
+      follow: options.follow,
       variants,
     },
   }));

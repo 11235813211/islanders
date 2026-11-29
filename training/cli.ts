@@ -867,6 +867,7 @@ Object.assign(COMMANDS, {
       perGame: Number(flags['per-game'] ?? 3),
       rollouts: Number(flags.rollouts ?? 16),
       out: flags.out,
+      follow: flags.follow === '1',
     });
   },
   /** Better uses of cards than ending the turn: turn-end-audit [--games 100 --per-game 4 --rollouts 16 --out file]. */

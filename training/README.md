@@ -404,3 +404,7 @@ uncertainty, changed protocols, and limits on causal claims, read [EVIDENCE.md](
   every protected game positive (+1.0 to +8.3). Counters now also wait for alternate rounds by seat (the log
   forgets older ones). Plan sequences (`sequencePlan`), trading toward the next road (`tradeStep`) lost; off.
   [Write-up](analysis/2026-11-29-trade-pace.md).
+- 2026-11-29 evening: **route margin 2 → 1.2** (a route beats settling a reached spot when it scores 1.2× as much):
+  the 2× handicap made up for the old waits, which overrated far routes. Fresh seeds vs the tradePace bot: +0.95 ±0.50 pp
+  full mix, +2.50 ±1.62 The Expedition; protected −0.78 to +2.50 (none below −1). Agrees with the person's land more:
+  top target a corner the person later settles 51% → 61% of turns. [Write-up](analysis/2026-11-29-trade-pace.md).
