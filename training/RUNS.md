@@ -6,6 +6,10 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 
 ## Running
 
+_Nothing running._
+
+## Finished
+
 ### 2026-11-29 afternoon: trade-aware waits (`tradePace`), then plan sequences
 
 - **Why:** FJORD64 ([diagnosis](analysis/2026-11-29-fjord64-diagnosis.md)): blue made no sheep, so
@@ -25,11 +29,11 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 - **Route margin (14:40–16:30):** on 12300000 / 12400000: 1.5 +0.54 / +4.67, 1.2 +1.60 / +5.58, 1.0 +0.62 / −6.25,
   0.8 −0.45 / −2.58. 1.2 fresh: full mix +0.95 ±0.50 (12500000), The Expedition +2.50 ±1.62 (12600000), protected
   (12700000) −0.78 to +2.50. Shipped.
-- **Running (16:10):** `override-study` of sequences (`sequencePlan=2`) on The Expedition, 60 games from 12800000,
+- **Finished (16:10–16:50):** `override-study` of sequences (`sequencePlan=2`) on The Expedition, 60 games from 12800000,
   with `--follow 1` (the variant keeps its seat) and without. Tells whether the planner's preferred orders win when
-  played out, i.e. whether its values or its execution are at fault.
-
-## Finished
+  played out, i.e. whether its values or its execution are at fault. Result: ties overall (−0.3 ±0.8 following,
+  +0.1 ±0.7 shipped afterward); early game −9.1 ±2.6 following, −3.5 ±3.1 not (second run's baseline had route
+  margin 1.2). [Write-up](analysis/2026-11-29-trade-pace.md).
 
 ### Night of 2026-11-29: road rules, rounds left, side builds (The Expedition first, then the full mix)
 

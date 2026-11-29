@@ -88,3 +88,23 @@ Where the bot wants to expand vs the person (`person-rank` land lines, 35 settle
 | Before today                 | 28% of 155 turns                               | 17 (49%), 33 turns ahead                           |
 | tradePace                    | 51%                                            | 20 (57%), 26 turns ahead                           |
 | tradePace + route margin 1.2 | 61%                                            | 23 (66%), 24 turns ahead                           |
+
+## Play-outs: where do sequences go wrong? (16:10–16:50)
+
+`override-study --variants 'seq:sequencePlan=2' --maps new-base-board-6kj9 --games 60 --seed 12800000 --per-game 3
+--rollouts 16`, 180 disagreements each, variant's move minus shipped's (win share, pp):
+
+| Who plays the variant's seat afterward | All       | Early (leader < 5) | Mid       | Late      |
+| -------------------------------------- | --------- | ------------------ | --------- | --------- |
+| The variant (`--follow 1`, new)        | −0.3 ±0.8 | **−9.1 ±2.6** (13) | +0.3 ±2.5 | +0.5 ±0.6 |
+| Shipped bots                           | +0.1 ±0.7 | −3.5 ±3.1 (16)     | +1.3 ±1.9 | +0.2 ±0.7 |
+
+With `--follow`, cities over roads +3.6 ±1.5 and over settlements +3.9 ±2.1 (late); without, settling over a road
++8.6 ±4.0 (8). **Caveat:** the second run rebuilt after route margin 1.2 shipped (16:30), so its shipped side differs
+from the first's; the rows are not a clean pair.
+
+Reading (inferred): sequences are right as often as not later in the game and choose cities well; they go wrong in
+the opening, where they set the expansion path, and more so when they keep playing their own plan afterward. That
+points at execution and follow-through (re-planning flips between close orders; trades and side builds follow other
+targets) more than at single-move values. Next: hold the chosen order until its first step is built, and let the
+order drive trades; re-run both play-outs on one baseline.
