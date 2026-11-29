@@ -108,3 +108,11 @@ the opening, where they set the expansion path, and more so when they keep playi
 points at execution and follow-through (re-planning flips between close orders; trades and side builds follow other
 targets) more than at single-move values. Next: hold the chosen order until its first step is built, and let the
 order drive trades; re-run both play-outs on one baseline.
+
+## CPU (17:00)
+
+With `tradePace` the median bot move rose from 1.10 to 1.55 ms locally (`tests/bots.test.ts`); CI's runner measured
+3.11 ms against its 3 ms budget. The cost was `roundsToAfford`'s cap pre-check and step-by-step snapping, which
+the planner calls thousands of times a decision. The planner now follows the margin's pieces and rounds up to
+whole steps in one go (`followPieces` in goals.ts; the forecast path is unchanged): median 1.28 ms, and the same
+games as before on 300 seeds (0.00 ±0.00 vs the deployed bot, `--ref d34a713`, seeds from 12900000).
