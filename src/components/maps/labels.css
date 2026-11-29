@@ -1,0 +1,63 @@
+/* Label chips above the map picker's categories, and label tags on cards. */
+.label-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.label-filter-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 200px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.label-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.label-chip[aria-pressed="true"] {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #fff;
+}
+.label-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.label-tag {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border: 1px dashed #9db4bd;
+  border-radius: 999px;
+  color: #3d5c66;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

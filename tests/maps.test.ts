@@ -6,6 +6,8 @@ import {
   BUILTIN_BOARDS,
   BUILTIN_CATEGORIES,
   buildBoard,
+  labelShown,
+  libraryLabels,
   mergeLibrary,
   parseCategories,
   parseDesign,
@@ -229,5 +231,29 @@ describe('library', () => {
     expect(parseCategories([{ id: 'a', name: ' A ', color: '#AABBCC' }])).toEqual([
       { id: 'a', name: 'A', color: '#aabbcc' },
     ]);
+  });
+});
+
+describe('board labels', () => {
+  it('keeps labels trimmed and distinct, and drops an empty list', () => {
+    const base = design(['w6 s8']);
+    expect(parseDesign({ ...base, labels: [' Test ', 'Test', 'Long games'] }, ['seafaring']).labels).toEqual([
+      'Test',
+      'Long games',
+    ]);
+    expect(parseDesign({ ...base, labels: [] }, ['seafaring'])).not.toHaveProperty('labels');
+    expect(() => parseDesign({ ...base, labels: ['x'.repeat(21)] }, ['seafaring'])).toThrow();
+    expect(() =>
+      parseDesign({ ...base, labels: Array.from({ length: 7 }, (_, i) => `l${i}`) }, ['seafaring']),
+    ).toThrow();
+  });
+
+  it('hides a labeled board from the picker until one of its labels is ticked', () => {
+    const plain = design(['w6']);
+    const tagged = design(['w6'], { id: 'tagged', labels: ['Test', 'Draft'] });
+    expect(libraryLabels({ categories: [], boards: [plain, tagged] })).toEqual(['Test', 'Draft']);
+    expect(labelShown(plain, [])).toBe(true);
+    expect(labelShown(tagged, [])).toBe(false);
+    expect(labelShown(tagged, ['Draft'])).toBe(true);
   });
 });

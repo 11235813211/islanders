@@ -76,7 +76,7 @@ test('one editor at a time: a board held by one account cannot be saved or delet
 
 test('a room plays a library map: choose-map loads the design on the server', async ({ request }) => {
   const created = await postRoom(request, {
-    headers: { Origin: 'http://127.0.0.1:5173' },
+    headers: { Origin: origin },
     data: { name: 'Mapper' },
   });
   const session = (await created.json()) as Session;

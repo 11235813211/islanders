@@ -1,8 +1,16 @@
 import { AlertTriangle, ArrowLeft, Check, Copy, Eye, Map as MapIcon, Plus, Trash2, Users, X } from 'lucide-react';
 import { type CSSProperties, type DragEvent, useEffect, useState } from 'react';
-import { type BoardDesign, type BoardLibrary, designFor, thumbnailLayout } from '../../../shared/maps';
+import {
+  type BoardDesign,
+  type BoardLibrary,
+  designFor,
+  labelShown,
+  libraryLabels,
+  thumbnailLayout,
+} from '../../../shared/maps';
 import { MAX_PLAYERS } from '../../../shared/settings';
 import CategoryHeader from './CategoryHeader';
+import LabelFilter, { LabelTags } from './LabelFilter';
 import MapDetail, { ExpansionTags } from './MapDetail';
 import MapThumbnail from './MapThumbnail';
 import { BASE_GAME, BASE_MAP_ID, baseCategoryId, moveBoard, playersLabel, playersMismatch } from './mapInfo';
@@ -75,6 +83,9 @@ export default function MapBrowser({
   const [open, setOpen] = useState<BoardDesign | null>(initial?.design ?? null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
+  const [ticked, setTicked] = useState<string[]>([]);
+  const toggleLabel = (label: string) =>
+    setTicked(now => (now.includes(label) ? now.filter(l => l !== label) : [...now, label]));
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -102,10 +113,13 @@ export default function MapBrowser({
   // The base game leads its category: the library's edited one, or the random standard island.
   const baseHome = library ? baseCategoryId(library) : undefined;
   const baseGame = library?.boards.find(b => b.id === BASE_MAP_ID) ?? BASE_GAME;
-  const boardsIn = (categoryId: string) => [
-    ...(categoryId === baseHome ? [baseGame] : []),
-    ...(library?.boards.filter(b => b.categoryId === categoryId && b.id !== BASE_MAP_ID) ?? []),
-  ];
+  // The editor lists every board; the picker hides labeled ones until a label is ticked (never the room's map).
+  const listed = (b: BoardDesign) => !!editing || b.id === currentId || labelShown(b, ticked);
+  const boardsIn = (categoryId: string) =>
+    [
+      ...(categoryId === baseHome ? [baseGame] : []),
+      ...(library?.boards.filter(b => b.categoryId === categoryId && b.id !== BASE_MAP_ID) ?? []),
+    ].filter(listed);
 
   return (
     <div className="map-picker" role="dialog" aria-modal="true" aria-label={editing ? 'Boards' : 'Maps'}>
@@ -164,6 +178,7 @@ export default function MapBrowser({
         <div className="map-picker-body">
           {!library && !error && <p className="muted">Loading maps…</p>}
           {error && <p className="inline-alert">{error}</p>}
+          {library && !editing && <LabelFilter labels={libraryLabels(library)} ticked={ticked} toggle={toggleLabel} />}
           {library?.categories.map((category, index) => {
             const boards = boardsIn(category.id);
             if (!boards.length && !editing) return null;
@@ -232,6 +247,7 @@ export default function MapBrowser({
                           <span className="map-card-name">{board.name}</span>
                           <ExpansionTags design={board} />
                           <SpecialTags design={board} />
+                          <LabelTags labels={board.labels} />
                           <span className="map-card-meta">
                             <span>{playersLabel(board)} players</span>
                             <span>{board.victoryPoints} points</span>

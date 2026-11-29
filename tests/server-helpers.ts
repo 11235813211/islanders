@@ -4,8 +4,9 @@ import { chooseBotAction } from '../shared/bots';
 import { TUNING } from '../shared/default-settings';
 import { type GameAction, type GameView, RESOURCES, type ServerMessage, type Session } from '../shared/types';
 
-export const server = 'http://127.0.0.1:8787';
-export const origin = 'http://127.0.0.1:5173';
+// DEV_API_PORT / DEV_WEB_PORT: servers started on other ports (see vite.config.ts).
+export const server = `http://127.0.0.1:${process.env.DEV_API_PORT ?? 8787}`;
+export const origin = `http://127.0.0.1:${process.env.DEV_WEB_PORT ?? 5173}`;
 
 /** Register an account and store it in the browser, as signing in would. */
 export async function signIn(page: Page) {

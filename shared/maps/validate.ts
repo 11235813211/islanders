@@ -35,7 +35,14 @@ import {
 } from './types';
 
 /** Limits that keep a board small enough to send and to play within the server's CPU budget. */
-export const DESIGN_LIMITS = { tiles: 260, harbors: 60, coordinate: 24, categories: 24, boards: 120 } as const;
+export const DESIGN_LIMITS = {
+  tiles: 260,
+  harbors: 60,
+  coordinate: 24,
+  categories: 24,
+  boards: 120,
+  labels: 6,
+} as const;
 /** Most of the sea that random icebergs may cover. */
 export const ICEBERG_MAX_PERCENT = 50;
 export const DESIGN_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -222,6 +229,7 @@ export function parseDesign(value: unknown, categoryIds: string[]): BoardDesign 
     name,
     categoryId: value.categoryId as string,
     description: text(value.description ?? '', 120, 'Description'),
+    ...parseLabels(value.labels),
     ...layout,
     pool,
     ...(Object.keys(exactMix).length ? { exactMix } : {}),
@@ -238,6 +246,15 @@ export function parseDesign(value: unknown, categoryIds: string[]): BoardDesign 
       : {}),
     updatedAt: 0,
   };
+}
+
+/** A board's labels: trimmed, distinct, at most `DESIGN_LIMITS.labels` of up to 20 characters. */
+function parseLabels(value: unknown): Pick<BoardDesign, 'labels'> {
+  if (value === undefined) return {};
+  if (!Array.isArray(value) || value.length > DESIGN_LIMITS.labels)
+    fail(`A board has at most ${DESIGN_LIMITS.labels} labels.`);
+  const labels = [...new Set((value as unknown[]).map(v => text(v, 20, 'A label')).filter(Boolean))];
+  return labels.length ? { labels } : {};
 }
 
 /** The parts a version for other player counts can change: players, points, tiles, harbors, starts. */

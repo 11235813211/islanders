@@ -593,3 +593,59 @@ test('the base game can be edited after a confirm, with layouts for 2–4, 5–6
   // Unchanged, it is not saved: the library keeps the random base game for other tests.
   await expect(page.getByRole('button', { name: 'Not saved', exact: true })).toBeDisabled();
 });
+
+test('a labeled board is listed in the editor, and in the map picker only once its label is ticked', async ({
+  page,
+}) => {
+  const headers = await signIn(page);
+  const named = async (name: string) =>
+    ((await (await page.request.get(`${server}/api/boards`)).json()) as BoardLibrary).boards.filter(
+      b => b.name === name,
+    );
+  for (const board of await named('Labeled board'))
+    await page.request.delete(`${server}/api/boards/${board.id}`, { headers });
+  await page.goto('/#editor');
+  const library = page.getByRole('dialog', { name: 'Boards' });
+  await library.getByRole('button', { name: 'New base board' }).first().click();
+  await page.getByLabel('Board name').fill('Labeled board');
+  const menu = page.locator('.labels-menu');
+  await menu.getByRole('button', { name: /^Labels/ }).click();
+  await menu.getByLabel('New label').fill('Playtest only');
+  await menu.getByRole('button', { name: 'Add label' }).click();
+  const button = menu.getByRole('button', { name: 'Labels: Playtest only' });
+  await expect(button).toBeVisible();
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(menu.getByRole('group', { name: 'Labels' }));
+    const list = (await menu.getByRole('group', { name: 'Labels' }).boundingBox())!;
+    expect(list.x + list.width).toBeLessThanOrEqual(width);
+  }
+  await page.locator('.board-fields').screenshot({ path: 'test-results/editor-labels.png' });
+  await button.click();
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(page.locator('.board-fields'));
+  }
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'All boards' }).click();
+  await expect(library.getByRole('button', { name: 'Edit Labeled board' })).toBeVisible();
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create room' }).click();
+  await page.getByRole('button', { name: 'Choose map' }).click();
+  const picker = page.getByRole('dialog', { name: 'Maps' });
+  await expect(picker.getByRole('heading', { name: 'Seafaring' })).toBeVisible();
+  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toHaveCount(0);
+  const chip = picker.getByRole('button', { name: 'Playtest only' });
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toBeVisible();
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(picker.locator('.label-filter'));
+  }
+  await picker.locator('.label-filter').screenshot({ path: 'test-results/map-labels.png' });
+  for (const board of await named('Labeled board'))
+    await page.request.delete(`${server}/api/boards/${board.id}`, { headers });
+});

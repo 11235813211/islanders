@@ -168,6 +168,8 @@ export interface BoardDesign {
   categoryId: string;
   /** One line shown under the name in the map picker. */
   description: string;
+  /** Custom labels. A labeled board shows in the map picker only when one of its labels is ticked. */
+  labels?: string[];
   players: { min: number; max: number };
   victoryPoints: number;
   tiles: DesignTile[];
