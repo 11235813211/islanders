@@ -48,26 +48,7 @@ export function horizon(econ: Economy): { card: number; rounds: number } {
   const { view, knobs } = econ;
   const leader = Math.max(...view.players.map(p => (p.id === view.selfId ? p.points : p.publicPoints)));
   const left = Math.max(1, view.settings.victoryPoints - leader);
-  const rounds = knobs.horizonModel >= 0.5 ? roundsBySize(view.players.length, left) : knobs.roundsPerPoint * left;
-  return { card: knobs.pointPerCard, rounds: Math.min(25, Math.max(2, rounds)) };
-}
-
-/**
- * Rounds left per point the leader still needs, by table size: every seat collects on every roll,
- * so a round brings more cards at a bigger table. Fit on 400 shipped self-play games
- * (training/analysis/2026-11-29-rounds-left.md); 7–8 seats use the 6-seat line.
- */
-const ROUNDS_BY_SIZE: Record<number, [number, number]> = {
-  2: [2.14, 6.9],
-  3: [2.29, 0.3],
-  4: [1.76, -0.4],
-  5: [1.14, 0.4],
-  6: [1.07, -0.2],
-};
-
-function roundsBySize(players: number, left: number): number {
-  const [slope, constant] = ROUNDS_BY_SIZE[Math.min(6, Math.max(2, players))]!;
-  return slope * left + constant;
+  return { card: knobs.pointPerCard, rounds: Math.min(25, Math.max(2, knobs.roundsPerPoint * left)) };
 }
 
 /** Points from extra production (pips) over the rounds left, rarer resources for us worth more. */
@@ -83,13 +64,8 @@ function weightsOf(econ: Economy): ReturnType<typeof resourceWeights> {
   return w;
 }
 
-/**
- * `wait`: rounds until we can pay for the building; with `arrivalDiscount` it produces only for
- * the rounds left after that (a spot reached late in the game pays little).
- */
-export function productionPoints(econ: Economy, gain: { production: ResourceBag; choice: number }, wait = 0): number {
-  const { card } = horizon(econ);
-  const rounds = Math.max(0, horizon(econ).rounds - econ.knobs.arrivalDiscount * wait);
+export function productionPoints(econ: Economy, gain: { production: ResourceBag; choice: number }): number {
+  const { card, rounds } = horizon(econ);
   const weights = weightsOf(econ);
   let cards = gain.choice * 1.3;
   for (const r of TILE_RESOURCES) cards += gain.production[r] * weights[r];
@@ -120,9 +96,9 @@ function plus(a: ResourceBag, b: ResourceBag, times = 1): ResourceBag {
  * A settlement's return: its point, island bonus, and production over the rounds left, plus what
  * it makes possible next (a city there later: `cityOption` of that city's own return).
  */
-function settlementPayoff(econ: Economy, vertexId: string, wait: number): number {
+function settlementPayoff(econ: Economy, vertexId: string): number {
   const c = econ.geo.indexOf.get(vertexId)!;
-  const production = productionPoints(econ, cornerYield(econ, vertexId), wait);
+  const production = productionPoints(econ, cornerYield(econ, vertexId));
   let points = 1 + econ.islandBonus(c) + production;
   if (econ.self.citiesLeft) points += econ.knobs.cityOption * (1 + production / 2);
   if (econ.knobs.frontierOption > 0) points += econ.knobs.frontierOption * frontierGain(econ, c);
@@ -177,14 +153,13 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
   const race =
     econ.knobs.roadRace > 0 && (view.phase === 'build' || view.phase === 'special-build') ? roadRace(econ) : null;
   const own = Object.entries(view.buildings).filter(([, b]) => b.playerId === view.selfId);
-  const cityWait = econ.turnsToAfford(view.hand, COSTS.city);
   if (self.citiesLeft)
     for (const [id, b] of own)
       if (b.kind === 'settlement')
         plans.push({
           kind: 'city',
           cost: COSTS.city,
-          payoff: 1 + productionPoints(econ, cornerYield(econ, id), cityWait),
+          payoff: 1 + productionPoints(econ, cornerYield(econ, id)),
           vertexId: id,
         });
   if (self.settlementsLeft) {
@@ -194,7 +169,7 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
       plans.push({
         kind: 'settlement',
         cost: COSTS.settlement,
-        payoff: settlementPayoff(econ, id, turns) * odds + (race?.blockAt(econ.geo.indexOf.get(id)!) ?? 0),
+        payoff: settlementPayoff(econ, id) * odds + (race?.blockAt(econ.geo.indexOf.get(id)!) ?? 0),
         vertexId: id,
       });
     }
@@ -204,7 +179,7 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
       const cost = plus(COSTS.settlement, piece, path.distance);
       const turns = econ.turnsToAfford(view.hand, cost);
       const payoff =
-        settlementPayoff(econ, id, turns) * raceOdds(econ, c, path.distance, turns) +
+        settlementPayoff(econ, id) * raceOdds(econ, c, path.distance, turns) +
         (race ? race.blockAt(c) + race.routeCredit(path.firstEdge, path.distance) : 0);
       plans.push({ kind: 'route', cost, payoff, vertexId: id, path });
     }

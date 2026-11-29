@@ -4,8 +4,7 @@ import { COSTS, linkAction } from '../analysis';
 import type { TurnOptions } from '../types';
 import type { Economy } from './economy';
 import { forecastRank } from './plan-forecast';
-import { horizon, type Plan, planScore } from './plans';
-import { cornerYield } from './value';
+import { type Plan, planScore } from './plans';
 import { nextOffer } from './trade';
 import { bankTrade, developmentPlay, longestRoadMove } from './turn';
 
@@ -41,7 +40,7 @@ export function planStep(econ: Economy, { builds = 0, allowOffers = true }: Turn
   }
   for (const plan of ranked.slice(1)) {
     const step = nextStep(econ, plan);
-    if (step && !delays(econ, best, step.cost, compounds(plan))) return step.action;
+    if (step && !delays(econ, best, step.cost)) return step.action;
   }
   // Cards left over: the next piece toward our route when no spot is in reach yet, else a
   // development card (the rollout comparisons: both beat stopping).
@@ -78,14 +77,10 @@ export function overLimitTrade(econ: Economy): GameAction | null {
 /** The plans in play, best payoff for the wait first; roads for spare cards come last. */
 export function rankedPlans(econ: Economy): Plan[] {
   const scored = econ.plans.map(plan => ({ plan, score: planScore(econ, plan) }));
-  const settlements = scored.filter(r => r.plan.kind === 'settlement');
-  const settle = Math.max(0, ...settlements.map(r => r.score));
-  const top = settlements.reduce<(typeof scored)[number] | null>((b, r) => (!b || r.score > b.score ? r : b), null);
+  const settle = Math.max(0, ...scored.filter(r => r.plan.kind === 'settlement').map(r => r.score));
   const margin = econ.knobs.routeMargin;
-  const keep = (r: (typeof scored)[number]) =>
-    econ.knobs.schedule >= 0.5 && top ? routeFirst(econ, r.plan, top.plan) : margin > 0 && r.score > margin * settle;
   const sorted = scored
-    .filter(r => !econ.spots || !isRoute(r.plan) || keep(r))
+    .filter(r => !econ.spots || !isRoute(r.plan) || (margin > 0 && r.score > margin * settle))
     .sort((a, b) => b.score - a.score)
     .map(r => r.plan);
   return [...sorted.filter(p => !p.spare), ...sorted.filter(p => p.spare)];
@@ -98,33 +93,8 @@ const isRoute = (plan: Plan) => plan.kind === 'route' || plan.kind === 'explore'
  * that it goes first: a far rich region (The Expedition) against a poor corner next door.
  */
 function outweighs(econ: Economy, route: Plan, settle: Plan): boolean {
-  if (econ.knobs.schedule >= 0.5) return routeFirst(econ, route, settle);
   const margin = econ.knobs.routeMargin;
   return margin > 0 && planScore(econ, route) > margin * planScore(econ, settle);
-}
-
-/**
- * Is building `route` before `settle` worth more than the other order? Each plan pays its payoff
- * for the share of the rounds left after it is built, and the second plan is paid for with what
- * the first leaves in hand plus the first's production. Without that production this is the
- * ratio ranking (Smith's rule); with it, a near settlement that speeds a long route goes first.
- */
-export function routeFirst(econ: Economy, route: Plan, settle: Plan): boolean {
-  return orderValue(econ, route, settle) > orderValue(econ, settle, route);
-}
-
-function orderValue(econ: Economy, first: Plan, second: Plan): number {
-  const { rounds } = horizon(econ);
-  const hand = econ.view.hand;
-  const t1 = econ.turnsToAfford(hand, first.cost);
-  const left = { ...hand };
-  for (const r of TILE_RESOURCES) left[r] = Math.max(0, hand[r] - first.cost[r]);
-  const gain = first.vertexId ? cornerYield(econ, first.vertexId) : null;
-  const production = { ...econ.production };
-  if (gain) for (const r of TILE_RESOURCES) production[r] += gain.production[r];
-  const t2 = t1 + econ.turnsWith(left, production, econ.choicePips + (gain?.choice ?? 0), second.cost);
-  const share = (t: number) => Math.max(0, rounds - t) / rounds;
-  return first.payoff * share(t1) + second.payoff * share(t2);
 }
 
 /** Whether the plan's next move can be made right now. */
@@ -165,17 +135,10 @@ function nextStep(econ: Economy, plan: Plan): { action: GameAction; cost: Resour
   }
 }
 
-/** Settlements and cities earn more cards, so spending toward them can pay back a delay. */
-const compounds = (plan: Plan) => plan.kind === 'city' || plan.kind === 'settlement';
-
 /** Whether spending `cost` now pushes the best plan back. */
-function delays(econ: Economy, best: Plan, cost: ResourceBag, compounding = false): boolean {
+function delays(econ: Economy, best: Plan, cost: ResourceBag): boolean {
   const hand = { ...econ.view.hand };
   for (const r of TILE_RESOURCES) hand[r] -= cost[r];
   if (TILE_RESOURCES.some(r => hand[r] < 0)) return true;
-  // Judged against the hand alone, small delays add up over several builds; spare cards can't.
-  // sideSurplus 2 holds only pieces that earn nothing (roads, ships, cards) to that.
-  const strict = econ.knobs.sideSurplus >= 1.5 ? !compounding : econ.knobs.sideSurplus >= 0.5;
-  if (strict) return TILE_RESOURCES.some(r => cost[r] > 0 && hand[r] < Math.min(econ.view.hand[r], best.cost[r]));
   return econ.turnsToAfford(hand, best.cost) > econ.turnsToAfford(econ.view.hand, best.cost) + 0.75;
 }

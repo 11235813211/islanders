@@ -1,7 +1,7 @@
 import { Economy } from '../shared/bots/advanced/economy';
 import { type Knobs, TRAINED } from '../shared/bots/advanced/params';
 import { planScore, type Plan } from '../shared/bots/advanced/plans';
-import { rankedPlans, routeFirst } from '../shared/bots/advanced/plan-turn';
+import { rankedPlans } from '../shared/bots/advanced/plan-turn';
 import { pips } from '../shared/bots/analysis';
 import { getActivePlayerId, getView } from '../shared/engine';
 import type { GameRecord } from '../shared/replay';
@@ -29,14 +29,7 @@ export function planTrace(record: GameRecord, seat: string, top = 4, knobs: Part
         .map(r => `${r.slice(0, 2)}${view.hand[r]}`)
         .join(' ');
       out.push(`turn ${before.turn}  points ${econ.self.points}  hand ${hand}  spots in reach ${econ.spots}`);
-      const ranked = rankedPlans(econ);
-      for (const plan of ranked.slice(0, top)) out.push(`    ${describePlan(before, econ, plan)}`);
-      // With a spot in reach, which comes first by the schedule rule (plan-turn.ts routeFirst).
-      const route = ranked.find(p => p.kind === 'route');
-      const settle = econ.plans
-        .filter(p => p.kind === 'settlement')
-        .sort((a, b) => planScore(econ, b) - planScore(econ, a))[0];
-      if (route && settle) out.push(`    schedule: ${routeFirst(econ, route, settle) ? 'route' : 'settlement'} first`);
+      for (const plan of rankedPlans(econ).slice(0, top)) out.push(`    ${describePlan(before, econ, plan)}`);
     }
     out.push(`  built ${built.piece} ${newPiece(before, after)}`);
   });
