@@ -1,10 +1,12 @@
 import { actWith, type Brain } from '../shared/bots';
 import { getView, normalizeGame } from '../shared/engine';
-import type { GameRecord } from '../shared/replay';
 import { victoryPoints } from '../shared/rules';
 import type { GameAction, GameState } from '../shared/types';
+
+export { type Position, recordPositions } from './record-positions';
+
 import { brainFor, type SeatSpec } from './jobs';
-import { replayGame } from './replays';
+import type { Position } from './record-positions';
 import { rollout } from './rollouts';
 import { seeded } from './sim';
 
@@ -15,40 +17,6 @@ import { seeded } from './sim';
  * score how much more often the person's seat wins after the person's move. Large positive gaps are
  * moves the bot should learn; large negative ones are the person's mistakes.
  */
-
-/**
- * Game moves compared. Trade offers and answers are left out: they resolve over several steps, and
- * the rollouts drop open offers.
- */
-const COMPARED = new Set<GameAction['type']>([
-  'place-settlement',
-  'place-road',
-  'place-ship',
-  'roll',
-  'roll-volcanoes',
-  'discard',
-  'move-robber',
-  'steal',
-  'choose-gold',
-  'build-road',
-  'build-ship',
-  'move-ship',
-  'build-settlement',
-  'build-city',
-  'build-relay',
-  'buy-development',
-  'play-knight',
-  'play-monopoly',
-  'play-plenty',
-  'play-road-building',
-  'finish-free-roads',
-  'bank-trade',
-  'trade',
-  'chart-hex',
-  'split-hex',
-  'peek-fog',
-  'end-turn',
-]);
 
 /** One of the person's decisions where the bot would have played otherwise, ready for rollouts. */
 export interface RecordDecision {
@@ -106,39 +74,6 @@ function forRollout(state: GameState): GameState {
 function buildsThisTurn(state: GameState, actor: string): number {
   const name = state.players.find(p => p.id === actor)!.name;
   return state.log.filter(entry => entry.turn === state.turn && entry.text.startsWith(name)).length;
-}
-
-/** Is an offer open to this seat? Older engines kept a single `tradeOffer`. */
-function offersTo(state: GameState, actor: string): boolean {
-  const old = (state as { tradeOffer?: { to?: string[] } | null }).tradeOffer;
-  const offers = state.tradeOffers ?? (old ? [old] : []);
-  return offers.some(o => !o.to || o.to.includes(actor));
-}
-
-/** One of the person's moves and the position before it, as saved by `records-positions`. */
-export interface Position {
-  game: number;
-  step: number;
-  actor: string;
-  person: GameAction;
-  state: GameState;
-}
-
-/**
- * The person's compared moves in one record, with the position before each. This half needs the
- * engine the game was played on, so it can run at an old commit; the positions are upgraded with
- * the room migrations before the bot judges them (`decisionsAt`).
- */
-export function recordPositions(record: GameRecord, game: number): Position[] {
-  const actor = `s${record.seats.indexOf(null)}`;
-  const out: Position[] = [];
-  replayGame(record, ({ index, step, before }) => {
-    if (step.kind !== 'action' || step.actor !== actor || !step.action || !COMPARED.has(step.action.type)) return;
-    // Answers to offers made to the person are trade moves too.
-    if (offersTo(before, actor)) return;
-    out.push({ game, step: index, actor, person: step.action, state: before });
-  });
-  return out;
 }
 
 /** The positions where `seat` would have played otherwise than the person, ready for rollouts. */

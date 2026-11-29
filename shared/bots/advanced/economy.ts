@@ -16,6 +16,7 @@ import {
 } from '../analysis';
 import { winningGold } from './endgame';
 import { distanceFrom, type Geometry, geometry, isOpen } from './geometry';
+import { paceWithTrades } from './pace';
 import type { Knobs } from './params';
 import { makePlans, type Plan, type PlanKind, planScore } from './plans';
 import { type Races, races } from './rivals';
@@ -61,6 +62,8 @@ export class Economy {
   readonly goals: GoalOption[];
   /** The plans weighed (planner 1; see plans.ts). */
   readonly plans: Plan[] = [];
+  /** Plans that need a settlement piece a city frees first (only plan sequences use them). */
+  readonly laterPlans: Plan[] = [];
   target: Target | null;
   /** The best target after `target` is taken (for afterstates). */
   runnerUp: Target | null = null;
@@ -89,7 +92,9 @@ export class Economy {
       return;
     }
     const { land, fog } = this.reachable();
-    this.plans = makePlans(this, land, fog);
+    const all = makePlans(this, land, fog);
+    this.plans = all.filter(p => !p.later);
+    this.laterPlans = all.filter(p => p.later);
     this.goals = this.plans.map(p => ({ goal: GOAL[p.kind], cost: p.cost, value: p.payoff }));
     // The route to follow: the best-scoring plan that builds roads or ships.
     const routes = this.plans
@@ -349,6 +354,7 @@ export class Economy {
     rates: Record<Resource, number> = this.view.tradeRates,
   ): number {
     const rolls = this.view.players.length;
+    if (this.knobs.tradePace >= 0.5) return paceWithTrades(hand, production, choicePips, cost, rates, rolls);
     let shortfall = 0;
     let credit = 0;
     const missing: Resource[] = [];

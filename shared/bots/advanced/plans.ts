@@ -36,6 +36,13 @@ export interface Plan {
   edge?: string;
   /** Only for cards nothing else needs: it never displaces a goal that compounds. */
   spare?: boolean;
+  /** Cities and settlements: the production it adds, and that production's share of the payoff. */
+  gain?: { production: ResourceBag; choice: number };
+  production?: number;
+  /** The chance we get the corner first, already in the payoff (sequence.ts redoes it by arrival). */
+  odds?: number;
+  /** Needs a settlement piece a city frees first: only sequences weigh it (after that city). */
+  later?: boolean;
 }
 
 const SHIP = BUILD_COSTS.ship;
@@ -108,6 +115,12 @@ function settlementPayoff(econ: Economy, vertexId: string): number {
   return points;
 }
 
+/** A corner's production and its points over the rounds left (for sequence.ts). */
+function yieldOf(econ: Economy, vertexId: string): Pick<Plan, 'gain' | 'production'> {
+  const gain = cornerYield(econ, vertexId);
+  return { gain, production: productionPoints(econ, gain) };
+}
+
 /**
  * What settling corner `c` opens up: the best open corner two or three pieces beyond it that our
  * routes don't already come closer to, as a share of a settlement's return there, discounted by
@@ -155,14 +168,14 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
   const own = Object.entries(view.buildings).filter(([, b]) => b.playerId === view.selfId);
   if (self.citiesLeft)
     for (const [id, b] of own)
-      if (b.kind === 'settlement')
-        plans.push({
-          kind: 'city',
-          cost: COSTS.city,
-          payoff: 1 + productionPoints(econ, cornerYield(econ, id)),
-          vertexId: id,
-        });
-  if (self.settlementsLeft) {
+      if (b.kind === 'settlement') {
+        const gain = cornerYield(econ, id);
+        const production = productionPoints(econ, gain);
+        plans.push({ kind: 'city', cost: COSTS.city, payoff: 1 + production, vertexId: id, gain, production });
+      }
+  // Out of settlements, a person still builds toward the next spot when a city will free a piece.
+  const later = !self.settlementsLeft && self.citiesLeft > 0 && econ.knobs.sequencePlan >= 1 && own.length > 0;
+  if (self.settlementsLeft || later) {
     const turns = econ.turnsToAfford(view.hand, COSTS.settlement);
     for (const id of econ.spotIds) {
       const odds = raceOdds(econ, econ.geo.indexOf.get(id)!, 0, turns);
@@ -171,6 +184,9 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
         cost: COSTS.settlement,
         payoff: settlementPayoff(econ, id) * odds + (race?.blockAt(econ.geo.indexOf.get(id)!) ?? 0),
         vertexId: id,
+        ...yieldOf(econ, id),
+        odds,
+        later,
       });
     }
     for (const [id, path] of paths) {
@@ -178,10 +194,11 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
       const piece = path.firstKind === 'ship' ? SHIP : COSTS.road;
       const cost = plus(COSTS.settlement, piece, path.distance);
       const turns = econ.turnsToAfford(view.hand, cost);
+      const odds = raceOdds(econ, c, path.distance, turns);
       const payoff =
-        settlementPayoff(econ, id) * raceOdds(econ, c, path.distance, turns) +
+        settlementPayoff(econ, id) * odds +
         (race ? race.blockAt(c) + race.routeCredit(path.firstEdge, path.distance) : 0);
-      plans.push({ kind: 'route', cost, payoff, vertexId: id, path });
+      plans.push({ kind: 'route', cost, payoff, vertexId: id, path, ...yieldOf(econ, id), odds, later });
     }
   }
   plans.push(...explorePlans(econ, fog));

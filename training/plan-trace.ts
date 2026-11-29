@@ -1,7 +1,8 @@
 import { Economy } from '../shared/bots/advanced/economy';
 import { type Knobs, TRAINED } from '../shared/bots/advanced/params';
-import { rankedPlans } from '../shared/bots/advanced/plan-turn';
+import { orderedPlans } from '../shared/bots/advanced/plan-turn';
 import { type Plan, planScore } from '../shared/bots/advanced/plans';
+import { bestSequences } from '../shared/bots/advanced/sequence';
 import { pips } from '../shared/bots/analysis';
 import { getActivePlayerId, getView } from '../shared/engine';
 import type { GameRecord } from '../shared/replay';
@@ -29,7 +30,11 @@ export function planTrace(record: GameRecord, seat: string, top = 4, knobs: Part
         .map(r => `${r.slice(0, 2)}${view.hand[r]}`)
         .join(' ');
       out.push(`turn ${before.turn}  points ${econ.self.points}  hand ${hand}  spots in reach ${econ.spots}`);
-      for (const plan of rankedPlans(econ).slice(0, top)) out.push(`    ${describePlan(before, econ, plan)}`);
+      for (const plan of orderedPlans(econ).slice(0, top)) out.push(`    ${describePlan(before, econ, plan)}`);
+      for (const seq of bestSequences(econ, 3))
+        out.push(
+          `    order ${seq.value.toFixed(2).padStart(6)}: ${seq.plans.map(p => shortPlan(before, p)).join(' -> ')}`,
+        );
     }
     out.push(`  built ${built.piece} ${newPiece(before, after)}`);
   });
@@ -52,6 +57,12 @@ function describePlan(g: GameState, econ: Economy, plan: Plan): string {
   const route = plan.path ? ` d${plan.path.distance} via ${plan.path.firstEdge}` : '';
   const wait = econ.turnsToAfford(econ.view.hand, plan.cost);
   return `${plan.kind.padEnd(11)} ${where.padEnd(36)}${route.padEnd(16)} cards ${String(cards).padStart(2)}  wait ${wait.toFixed(1).padStart(4)}  payoff ${plan.payoff.toFixed(2)}  score ${planScore(econ, plan).toFixed(3)}`;
+}
+
+/** A plan in a few words: "route v137 14p (d12)". */
+function shortPlan(g: GameState, plan: Plan): string {
+  const where = plan.vertexId ? ` ${plan.vertexId} ${corner(g, plan.vertexId).split(' ')[0]}` : '';
+  return `${plan.kind}${where}${plan.path ? ` d${plan.path.distance}` : ''}`;
 }
 
 /** A corner's pips and resources, e.g. "11p ore4/wheat5". */

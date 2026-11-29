@@ -22,6 +22,7 @@ import { askAuth, fetchRecords, SITE, saveLibrary } from './live';
 import { moveCost } from './move-cost';
 import { collect, fitNetwork } from './networks';
 import { overrideReport, overrideStudy } from './override-study';
+import { personRankReport, personRanks } from './person-rank';
 import { reportPlacements } from './placements';
 import { planTrace } from './plan-trace';
 import { runJobs } from './pool';
@@ -210,6 +211,29 @@ Object.assign(COMMANDS, {
         flags.knobs ? JSON.parse(flags.knobs) : {},
       ),
     );
+  },
+  /**
+   * Where the bot's planner ranks each build a person made: person-rank [--file records.json --only 50]
+   * [--positions a.json,b.json (from records-positions, for games on an older engine)] [--knobs '{...}'] [--verbose 1].
+   */
+  'person-rank'() {
+    const only = list(flags.only)?.map(Number);
+    const positions = flags.positions
+      ? list(flags.positions)!.flatMap(file => JSON.parse(readFileSync(file, 'utf8')) as Position[])
+      : loadRecords(flags.file ?? 'training/data/records.json').flatMap((record, i) => {
+          if (only && !only.includes(i)) return [];
+          try {
+            return recordPositions(record, i);
+          } catch (error) {
+            console.log(`game ${i} skipped: ${(error as Error).message}`);
+            return [];
+          }
+        });
+    const moves = personRanks(
+      positions.filter(p => !only || only.includes(p.game)),
+      flags.knobs ? JSON.parse(flags.knobs) : {},
+    );
+    console.log(personRankReport(moves, flags.verbose === '1'));
   },
   /** The Advanced bot's best starting corners at each bot pick of a saved game: setup-why --file f [--game i]. */
   'setup-why'() {

@@ -22,6 +22,8 @@ export interface Pace {
   income: ResourceBag;
   wild: number;
   rates: Record<Resource, number>;
+  /** Cards of any kind already owed (gold collected in a plan sequence). */
+  held?: number;
 }
 
 /** Points a development card is worth in the build mix (victory points, knights, progress). */
@@ -63,7 +65,7 @@ let marginSlope = 0;
 
 /** Spare value at time `t` after paying `cost` (negative: still short), with surplus traded at our rates. */
 function affordMargin(hand: ResourceBag, pace: Pace, cost: ResourceBag, t: number): number {
-  let margin = pace.wild * t;
+  let margin = (pace.held ?? 0) + pace.wild * t;
   let slope = pace.wild;
   for (const r of TILE_RESOURCES) {
     const income = pace.income[r];

@@ -55,6 +55,23 @@ export const KNOBS = {
    * its two points times the chance a seat that takes the award still holds it at the end (`keepChance`).
    */
   roadAtEnd: [0, 0, 2],
+  /**
+   * 1: rounds to afford count surplus income traded in as it arrives (bank, harbor), so a plan's
+   * size matters and a resource we don't make no longer caps every plan at the same wait.
+   */
+  tradePace: [0, 0, 1],
+  /**
+   * Plan sequences (sequence.ts): 0 off; n weighs orders of up to n plans by points at the horizon,
+   * each step's income paying for the next (settle near, then the far route), and takes the first
+   * step of the best order.
+   */
+  sequencePlan: [0, 0, 3],
+  /**
+   * What a sequence leaves behind: 0 its steps' production over the rounds left minus the cards
+   * spent; 1 the points per round its final economy earns on a typical build mix (`pointRate`,
+   * trades counted) over the rounds after it, so ore and grain that make cities count for more.
+   */
+  sequenceTail: [0, 0, 1],
   /** Scale on exploring fog's estimated return (planner 1). */
   exploreValue: [1, 0, 2],
   /** Rounds the game lasts per point the leader still needs. */

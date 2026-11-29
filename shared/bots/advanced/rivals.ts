@@ -28,6 +28,8 @@ export interface Races {
   intents: Intent[][];
   /** Chance we settle a corner before any rival (1 where nobody contests it). */
   oursAt(corner: number): number;
+  /** The same if we arrive `rounds` from now (a later step of a plan sequence). */
+  oursBy(corner: number, rounds: number): number;
 }
 
 /** Corners further than this many pieces aren't a player's next target. */
@@ -95,24 +97,29 @@ export function races(econ: Economy): Races {
   });
 
   const cache = new Map<number, number>();
+  const oursBy = (corner: number, mine: number) => {
+    let p = 1;
+    intents.forEach((list, seat) => {
+      if (seat === econ.seat) return;
+      const intent = list.find(t => t.corner === corner);
+      const theirs = arrival[seat]!.get(corner);
+      if (!intent || theirs === undefined) return;
+      const beat = 1 / (1 + Math.exp((theirs - mine) / ARRIVAL_SPREAD));
+      p *= 1 - intent.share * beat;
+    });
+    return p;
+  };
   return {
     intents,
     oursAt(corner) {
       let p = cache.get(corner);
-      if (p !== undefined) return p;
-      p = 1;
-      const mine = arrival[econ.seat]!.get(corner) ?? 99;
-      intents.forEach((list, seat) => {
-        if (seat === econ.seat) return;
-        const intent = list.find(t => t.corner === corner);
-        const theirs = arrival[seat]!.get(corner);
-        if (!intent || theirs === undefined) return;
-        const beat = 1 / (1 + Math.exp((theirs - mine) / ARRIVAL_SPREAD));
-        p! *= 1 - intent.share * beat;
-      });
-      cache.set(corner, p);
+      if (p === undefined) {
+        p = oursBy(corner, arrival[econ.seat]!.get(corner) ?? 99);
+        cache.set(corner, p);
+      }
       return p;
     },
+    oursBy,
   };
 }
 

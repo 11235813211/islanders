@@ -5,6 +5,7 @@ import type { TurnOptions } from '../types';
 import type { Economy } from './economy';
 import { forecastRank } from './plan-forecast';
 import { type Plan, planScore } from './plans';
+import { sequenceFirst } from './sequence';
 import { nextOffer } from './trade';
 import { bankTrade, developmentPlay, longestRoadMove } from './turn';
 
@@ -20,13 +21,14 @@ export function planStep(econ: Economy, { builds = 0, allowOffers = true }: Turn
   if (play) return play;
   // With a spot already in reach, settle it before starting a route anywhere else (roads
   // toward a second spot leave the first one open, and then both may go to someone else).
-  const byScore = rankedPlans(econ);
-  const ranked = econ.knobs.forecastPlan >= 0.5 ? forecastRank(econ, byScore, p => canStart(econ, p)) : byScore;
+  const sequenced = econ.knobs.sequencePlan >= 1;
+  const ranked = orderedPlans(econ);
   const best = ranked[0];
   if (!best) return { type: 'end-turn' };
   // A settlement we can build now beats the first piece of a route to a better one (the rollout
   // comparisons: settling now wins); the cards would be gone and the far spot may be taken.
-  if (best.kind === 'route' || best.kind === 'explore') {
+  // A sequence has already weighed that order.
+  if (!sequenced && (best.kind === 'route' || best.kind === 'explore')) {
     const settle = ranked.find(p => p.kind === 'settlement' && nextStep(econ, p));
     if (settle && !outweighs(econ, best, settle)) return nextStep(econ, settle)!.action;
   }
@@ -72,6 +74,14 @@ export function overLimitTrade(econ: Economy): GameAction | null {
     }
   }
   return best;
+}
+
+/** The plans in the order the build phase weighs them: by score, then reordered by a sequence or forecast. */
+export function orderedPlans(econ: Economy): Plan[] {
+  const byScore = rankedPlans(econ);
+  if (econ.knobs.sequencePlan >= 1) return sequenceFirst(econ, byScore);
+  if (econ.knobs.forecastPlan >= 0.5) return forecastRank(econ, byScore, p => canStart(econ, p));
+  return byScore;
 }
 
 /** The plans in play, best payoff for the wait first; roads for spare cards come last. */
