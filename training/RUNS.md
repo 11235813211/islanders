@@ -6,9 +6,24 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 
 ## Running
 
-_Nothing running._
+### Grain and ore lean for high targets (setup)
+
+- **Why:** in two Jumbotan games with a person, bots started without ore and finished at 6–10 of 18 ([write-up](analysis/2026-11-28-jumbotan-weak-seats.md)). New knob `cityTarget`: setup weighs grain and ore more as the target rises above 10 (full at 18), in the pre-rank and on top of the network's score.
+- **Setup:** `select --field shipped --baseline shipped`, cityTarget 0.5 / 1 / 2, 600 seeds from 10400000, full mix (base-island games are unchanged by design).
+- **ETA:** started 2026-11-28 about 23:40 CST; about 60 minutes (sharing the machine with the release eval).
 
 ## Finished
+
+### Release check: eval after the far-land knobs (and with the refreshed board snapshot)
+
+- **Why:** standard `eval --games 2000` before merging; the snapshot refreshed today adds boards, Roadrace among them.
+- **Result (2026-11-28):** Advanced won **56.4% ±1.1%** against a fair 30.0% (×1.88), 0.4% unfinished (all Roadrace at 4 players), 1,330 ms per game on a busy machine. Main's bot on the same snapshot and seeds: 57.6% ±1.1% (×1.92), 0.3% unfinished; the gap is within noise. The fall from 58.9% (11-26) comes with the new boards: on Roadrace Advanced wins 1% against Intermediate on main too ([write-up](analysis/2026-11-28-roadrace-route-goal.md)).
+
+### Far-land routes (The Expedition, then the full mix)
+
+- **Why:** bots ignored The Expedition's far ore and grain island (route plans stopped at 5 pieces, and any open nearby spot came first). General candidate: `routeReach=14;routeMargin=2;pieceScarcity=1`.
+- **Setup:** `select --field shipped --baseline shipped`: The Expedition grid (200 seeds from 10100000), full mix held out (600 from 10200000), protected games (200 from 10300000, then 400 more from 10300200 for base 3–5p).
+- **Result (2026-11-28, about 3 hours in all):** The Expedition **+23.42 ±2.10 pp**; full mix **+1.87 ±0.65 pp**; no protected game below −2 pp (worst first screen base 4p −1.13, which came back +1.06 ±0.56 on 400 more seeds). Shipped. [Write-up](analysis/2026-11-28-far-land-routes.md).
 
 ### Candy train stops counted as gold (Christmas Candy)
 

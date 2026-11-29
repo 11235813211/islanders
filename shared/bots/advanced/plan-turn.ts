@@ -28,7 +28,7 @@ export function planStep(econ: Economy, { builds = 0, allowOffers = true }: Turn
   // comparisons: settling now wins); the cards would be gone and the far spot may be taken.
   if (best.kind === 'route' || best.kind === 'explore') {
     const settle = ranked.find(p => p.kind === 'settlement' && nextStep(econ, p));
-    if (settle) return nextStep(econ, settle)!.action;
+    if (settle && !outweighs(econ, best, settle)) return nextStep(econ, settle)!.action;
   }
   const now = nextStep(econ, best);
   if (now) return now.action;
@@ -76,12 +76,25 @@ export function overLimitTrade(econ: Economy): GameAction | null {
 
 /** The plans in play, best payoff for the wait first; roads for spare cards come last. */
 export function rankedPlans(econ: Economy): Plan[] {
-  const sorted = econ.plans
-    .filter(plan => !econ.spots || (plan.kind !== 'route' && plan.kind !== 'explore'))
-    .map(plan => ({ plan, score: planScore(econ, plan) }))
+  const scored = econ.plans.map(plan => ({ plan, score: planScore(econ, plan) }));
+  const settle = Math.max(0, ...scored.filter(r => r.plan.kind === 'settlement').map(r => r.score));
+  const margin = econ.knobs.routeMargin;
+  const sorted = scored
+    .filter(r => !econ.spots || !isRoute(r.plan) || (margin > 0 && r.score > margin * settle))
     .sort((a, b) => b.score - a.score)
     .map(r => r.plan);
   return [...sorted.filter(p => !p.spare), ...sorted.filter(p => p.spare)];
+}
+
+const isRoute = (plan: Plan) => plan.kind === 'route' || plan.kind === 'explore';
+
+/**
+ * A route worth so much more than settling a spot we already reach (`routeMargin` times its score)
+ * that it goes first: a far rich region (The Expedition) against a poor corner next door.
+ */
+function outweighs(econ: Economy, route: Plan, settle: Plan): boolean {
+  const margin = econ.knobs.routeMargin;
+  return margin > 0 && planScore(econ, route) > margin * planScore(econ, settle);
 }
 
 /** Whether the plan's next move can be made right now. */

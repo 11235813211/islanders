@@ -89,6 +89,16 @@ not 95% intervals. Use the final paired difference from `compare` for inference;
   which replays old records in a worktree at their commit; see its header). Games 22–23 replay on
   4bcded4, 24–28 on a25a052. `eval` and `compare` also print `award:` counts per seat (taken, lost,
   held at the end, road length, knights, won holding each).
+- `regions --hero h --field f [--games 12 --seed n --maps id]` where each side builds, by pieces from
+  the land a game may start on (start / 1–5 / 6–9 / 10+, cities count 2): does the bot reach far land?
+- `seat-study --file f [--game i]` one saved game seat by seat: starting spots and the best ones
+  open at each pick, income, robber-blocked cards, discards, steals, trades, builds by turn, and
+  reachable corners. `setup-why --file f [--game i]` the Advanced bot's best few starting corners
+  (draft score, forecast edge) at each bot pick, and the board's scarcity weights.
+- `route-goal --hero h --field f [--maps id --games 12]` on maps that require a finished route: how
+  often each side finishes it, points and roads left at the end.
+- `goal-report --seed n --turn t --seat s [--maps id --knobs '{...}']` one seat's ranked plans with
+  route length and wait, plus the best far routes (8+ pieces) wherever they rank.
 - `race-check [--games 100 --players 4]` how often the rival model (`rivals.ts`) predicts the next
   settlement (top 1 / top 3, vs the nearest open corner) in bot games; `--positions a.json,...`
   (from `records-positions`) checks a person's settlements in saved games instead.
@@ -378,3 +388,7 @@ uncertainty, changed protocols, and limits on causal claims, read [EVIDENCE.md](
 - Candy train stops (2026-11-27, [analysis](analysis/2026-11-27-candy-train-stops.md)): Advanced counts each stop as
   gold pips on the train's number (`trainSpot` 0.85, less toward the end of the line); in Christmas Candy games
   +26.78 ±1.43 pp vs ignoring trains (76.9% against a fair 27.0%, Intermediate field). Other games unchanged.
+- Far land (2026-11-28, [analysis](analysis/2026-11-28-far-land-routes.md)): routes planned up to 14 pieces
+  (`routeReach`), a route twice as good beats settling a reached spot (`routeMargin` 2), and the last settlements
+  go to the best land (`pieceScarcity` 1); +1.87 ±0.65 pp on the full mix vs the previous bot, +23.42 ±2.10 on
+  The Expedition, no protected game below −2 pp.

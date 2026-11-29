@@ -189,10 +189,39 @@ export function makePlans(econ: Economy, paths: Map<string, Target>, fog: Map<st
   // The race adds roads for spare cards; taking the award when it is close stays a goal of its own.
   plans.push(...fixedRoadGoal(econ));
   if (race) plans.push(...race.plans.map(p => ({ kind: 'road' as const, ...p })));
+  if (econ.knobs.pieceScarcity > 0) chargeScarcePieces(econ, plans);
   // A strategy (strategy.ts) leans the same goals one way; 1 everywhere for the shipped bot.
   for (const plan of plans) plan.payoff *= goalLean(econ.knobs, plan.kind);
   return plans;
 }
+
+/**
+ * With few settlement pieces left, a settlement here is one we can't place at a better spot later.
+ * Payoff per turn of waiting favors the quick spot, which is right only while pieces remain for
+ * the better one too. So each settlement or route plan is charged a share of how far it falls
+ * short of the best spot we could still reach in time (the best is not charged). A city soon
+ * frees a piece, so it counts as one more left.
+ */
+function chargeScarcePieces(econ: Economy, plans: Plan[]): void {
+  const { view, self } = econ;
+  const { rounds } = horizon(econ);
+  const cityWait = Math.min(
+    Infinity,
+    ...plans.filter(p => p.kind === 'city').map(p => econ.turnsToAfford(view.hand, p.cost)),
+  );
+  const left = self.settlementsLeft + (cityWait < SOON_CITY ? 1 : 0);
+  const share = (econ.knobs.pieceScarcity * Math.max(0, 4 - left)) / 3;
+  if (share <= 0) return;
+  const places = plans.filter(p => p.kind === 'settlement' || p.kind === 'route');
+  const inTime = places.filter(p => econ.turnsToAfford(view.hand, p.cost) <= rounds * IN_TIME);
+  const best = Math.max(0, ...inTime.map(p => p.payoff));
+  for (const p of places) p.payoff = Math.max(p.payoff * 0.1, p.payoff - share * Math.max(0, best - p.payoff));
+}
+
+/** Rounds within which a city counts as freeing a settlement piece. */
+const SOON_CITY = 6;
+/** Share of the rounds left a spot may take to afford and still count as the one to save for. */
+const IN_TIME = 0.6;
 
 /** The simple Longest Road goal: a flat worth when one to three roads would take it. */
 function fixedRoadGoal(econ: Economy): Plan[] {

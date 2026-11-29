@@ -30,11 +30,13 @@ import {
   recordPositions,
   reportRecordDecisions,
 } from './record-disagree';
+import { regionReport, routeGoalReport } from './regions';
 import { loadRecords, replayGame } from './replays';
 import { roadDiagnosis } from './road-diagnosis';
 import type { RolloutOptions } from './rollouts';
 import { drawScenario, type ScenarioFilter } from './scenarios';
 import type { BenchJob, BenchPosition, BenchResult, PositionsJob } from './scorer-bench';
+import { boardScarcity, seatStudy, setupWhy } from './seat-study';
 import { fitSelector } from './selector-fit';
 import { playGame } from './sim';
 import { reportStrategyChoices } from './strategy-search';
@@ -163,6 +165,18 @@ Object.assign(COMMANDS, {
     const keys = Object.keys(rows[0] ?? {});
     console.log(keys.join('\t'));
     for (const row of rows) console.log(keys.map(k => row[k]).join('\t'));
+  },
+  /** One saved game seat by seat (start spots, income, robber, trades, builds): seat-study --file f [--game i]. */
+  'seat-study'() {
+    const records = loadRecords(flags.file ?? 'training/data/records.json');
+    console.log(seatStudy(records[Number(flags.game ?? records.length - 1)]!));
+  },
+  /** The Advanced bot's best starting corners at each bot pick of a saved game: setup-why --file f [--game i]. */
+  'setup-why'() {
+    const records = loadRecords(flags.file ?? 'training/data/records.json');
+    const record = records[Number(flags.game ?? records.length - 1)]!;
+    console.log(boardScarcity(record));
+    console.log(setupWhy(record));
   },
   /** Award races in dumped games: records-awards [--dir training/data/dumps --only 24,26]. */
   'records-awards'() {
@@ -296,6 +310,18 @@ Object.assign(COMMANDS, {
       console.log(`  ${size} players: ${pct(s.diff)} over ${s.seeds} seeds`);
   },
   /** One game, inline, with a summary of where it ended: --seed 101941 --hero s1 [--field intermediate]. */
+  /** Where seats build, by distance from the start land: regions --hero h --field f [--games 20 --seed n --maps id]. */
+  regions() {
+    const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
+    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    regionReport(hero, field, Number(flags.games ?? 20), Number(flags.seed ?? 1), filterFromFlags() ?? {});
+  },
+  /** On maps that require a finished route, who finishes it: route-goal --hero h --field f [--games 20 --maps id]. */
+  'route-goal'() {
+    const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
+    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    routeGoalReport(hero, field, Number(flags.games ?? 20), Number(flags.seed ?? 1), filterFromFlags() ?? {});
+  },
   replay() {
     const seed = Number(flags.seed ?? 1);
     const job = {
@@ -581,7 +607,13 @@ Object.assign(COMMANDS, {
   },
   /** The planner's goal values and pace in one position: goal-report --seed 5 --turn 20 --seat 0 [--players 4]. */
   'goal-report'() {
-    goalReport(Number(flags.seed ?? 5), Number(flags.turn ?? 20), Number(flags.seat ?? 0), filterFromFlags());
+    goalReport(
+      Number(flags.seed ?? 5),
+      Number(flags.turn ?? 20),
+      Number(flags.seat ?? 0),
+      filterFromFlags(),
+      flags.knobs ? JSON.parse(flags.knobs) : {},
+    );
   },
   /**
    * Choice points from r1 self-play for the scorer benchmark, saved as states:

@@ -3,7 +3,7 @@ import { isRoadEdge, isShipEdge } from '../../seafaring';
 import { type Board, type GameView, type ResourceBag, TILE_RESOURCES } from '../../types';
 import { COSTS } from '../analysis';
 import type { Economy } from './economy';
-import type { Geometry } from './geometry';
+import { type Geometry, isOpen } from './geometry';
 import { type Pace, paceFrom, roundsToAfford } from './goals';
 import { horizon } from './plans';
 import { harborRates } from './value';
@@ -407,11 +407,15 @@ function buildRace(econ: Economy): RoadRace {
   }
   const legal = new Set([...econ.view.legal.roads, ...econ.view.legal.ships]);
   const blocks = new Map<number, number>();
+  const occupied = Uint8Array.from(world.corners, owner => (owner >= 0 ? 1 : 0));
   for (const rival of rivals) {
     const { corners, paths, curve } = now.reach[rival]!;
     const top = curve.length - 1;
     // Their trail's corners we could actually settle soon: it cuts the trail there.
-    const spots = corners[top]!.filter(c => world.corners[c] === -1 && econ.reachableSoon(c)).slice(0, BLOCK_CORNERS);
+    const spots = corners[top]!.filter(c => isOpen(econ.geo, occupied, c) && econ.reachableSoon(c)).slice(
+      0,
+      BLOCK_CORNERS,
+    );
     for (const c of spots) {
       const corners2 = Int8Array.from(world.corners);
       corners2[c] = me;
@@ -429,7 +433,7 @@ function buildRace(econ: Economy): RoadRace {
   return {
     plans,
     summary,
-    blockAt: corner => econ.knobs.roadRoute * (blocks.get(corner) ?? 0),
+    blockAt: corner => econ.knobs.roadBlock * (blocks.get(corner) ?? 0),
     routeCredit(firstEdge, pieces) {
       const first = firstEdge === null ? undefined : graph.indexOf.get(firstEdge);
       if (first === undefined) return 0;

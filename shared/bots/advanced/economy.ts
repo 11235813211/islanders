@@ -102,7 +102,7 @@ export class Economy {
 
   /** Open land corners (and fog corners) our routes could reach, with the way there. */
   private reachable(): { land: Map<string, Target>; fog: Map<string, Target> } {
-    const reach = this.view.seafaring ? 7 : 5;
+    const reach = this.knobs.routeReach + (this.view.seafaring ? 2 : 0);
     const occupied = new Uint8Array(this.geo.n);
     for (const id of Object.keys(this.view.buildings)) occupied[this.geo.indexOf.get(id)!] = 1;
     const index = boardIndex(this.view.board);

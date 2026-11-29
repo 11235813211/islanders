@@ -68,6 +68,14 @@ Games are recorded only when the host chooses to save them and no other player o
 | Longest game kept   | `MAX_STEPS`        | 8000 |
 | Largest game kept   | `MAX_RECORD_BYTES` | 1 MB |
 
+To download them all, run this in your own terminal so the token stays out of logs:
+
+```sh
+node training/run.mjs records-fetch
+```
+
+It asks for an admin username and token (the token is in the browser's `islanders-account` localStorage entry), or reads `ISLANDERS_AUTH=user:token`. It saves to `training/data/records.json` (gitignored); `--out <file>` saves elsewhere. Replaying and studying them: `training/README.md`.
+
 ## Maps and rules
 
 - Built-in maps: one `map(...)` entry each in `shared/maps/builtin.ts`. Admins can also build maps in the in-game board editor.

@@ -1,6 +1,6 @@
 {
   "fetchedFrom": "https://play.islandersgame.workers.dev/api/boards",
-  "fetchedAt": "2026-11-17",
+  "fetchedAt": "2026-11-29",
   "categories": [
     {
       "id": "category-4",
@@ -21,6 +21,11 @@
       "id": "cartographers",
       "name": "Cartographers",
       "color": "#8543c7"
+    },
+    {
+      "id": "category-6",
+      "name": "Candy",
+      "color": "#ff7af4"
     },
     {
       "id": "category-3",
@@ -3338,6 +3343,16 @@
           "kind": "land",
           "noSetup": true,
           "bonus": 2,
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3354,6 +3369,16 @@
           "q": 5,
           "r": -2,
           "kind": "volcano",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3420,6 +3445,16 @@
           "q": 5,
           "r": -1,
           "kind": "land",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3486,6 +3521,16 @@
           "q": 4,
           "r": 0,
           "kind": "land",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3548,6 +3593,16 @@
           "q": 3,
           "r": 1,
           "kind": "volcano",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3564,6 +3619,16 @@
           "q": 4,
           "r": 1,
           "kind": "land",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3625,6 +3690,16 @@
           "q": 2,
           "r": 2,
           "kind": "land",
+          "landMix": {
+            "pool": {
+              "wood": 4,
+              "sheep": 4,
+              "wheat": 4,
+              "brick": 3,
+              "ore": 3,
+              "desert": 1
+            }
+          },
           "numberLevels": {
             "wood": 1,
             "sheep": 1,
@@ -3766,16 +3841,6 @@
         "brick": 3,
         "ore": 3,
         "desert": 1
-      },
-      "islandPools": {
-        "4,1": {
-          "wood": 4,
-          "sheep": 4,
-          "wheat": 4,
-          "brick": 3,
-          "ore": 3,
-          "desert": 1
-        }
       },
       "harborExclude": [],
       "updatedAt": 1794347885500
@@ -4574,6 +4639,15 @@
           "q": 2,
           "r": 4,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4591,6 +4665,15 @@
           "q": 2,
           "r": 3,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4608,6 +4691,15 @@
           "q": 3,
           "r": 2,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4625,6 +4717,15 @@
           "q": 3,
           "r": 1,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4642,6 +4743,15 @@
           "q": 4,
           "r": 0,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4659,6 +4769,15 @@
           "q": 4,
           "r": -1,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4676,6 +4795,15 @@
           "q": 5,
           "r": -2,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4693,6 +4821,15 @@
           "q": 5,
           "r": -1,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4710,6 +4847,15 @@
           "q": 4,
           "r": 1,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4727,6 +4873,15 @@
           "q": 3,
           "r": 3,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4744,6 +4899,15 @@
           "q": 5,
           "r": 0,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -4761,6 +4925,15 @@
           "q": 4,
           "r": 2,
           "kind": "fog",
+          "numberLevels": {
+            "wheat": 1,
+            "brick": 1,
+            "ore": 1,
+            "lodestone": 1,
+            "gold": 1,
+            "jungle": 1,
+            "volcano": 1
+          },
           "fogMix": {
             "pool": {
               "gold": 2,
@@ -5323,6 +5496,15 @@
               "q": 2,
               "r": 4,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5340,6 +5522,15 @@
               "q": 2,
               "r": 3,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5357,6 +5548,15 @@
               "q": 3,
               "r": 2,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5374,6 +5574,15 @@
               "q": 3,
               "r": 1,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5391,6 +5600,15 @@
               "q": 4,
               "r": 0,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5408,6 +5626,15 @@
               "q": 4,
               "r": 1,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5425,6 +5652,15 @@
               "q": 3,
               "r": 3,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5442,6 +5678,15 @@
               "q": 4,
               "r": 2,
               "kind": "fog",
+              "numberLevels": {
+                "wheat": 1,
+                "brick": 1,
+                "ore": 1,
+                "lodestone": 1,
+                "gold": 1,
+                "jungle": 1,
+                "volcano": 1
+              },
               "fogMix": {
                 "pool": {
                   "gold": 2,
@@ -5783,7 +6028,7 @@
           "pirate": null
         }
       ],
-      "updatedAt": 1794380999101
+      "updatedAt": 1794985077473
     },
     {
       "id": "new-board-4",
@@ -9412,9 +9657,384 @@
           ],
           "robber": null,
           "pirate": null
+        },
+        {
+          "players": {
+            "min": 5,
+            "max": 6
+          },
+          "victoryPoints": 10,
+          "tiles": [
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land",
+              "pips": [2]
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "gold",
+              "pips": [2]
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "kind": "land",
+              "pips": [2, 3]
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "kind": "land",
+              "pips": [2, 3]
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 6,
+              "kind": "gold",
+              "pips": [2]
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "kind": "gold",
+              "pips": [2]
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 7,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 7,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": 3,
+              "r": -2,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "side": 1,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
         }
       ],
-      "updatedAt": 1794511977088
+      "updatedAt": 1794971945478
     },
     {
       "id": "new-base-board-6",
@@ -10673,7 +11293,7 @@
         "min": 2,
         "max": 4
       },
-      "victoryPoints": 13,
+      "victoryPoints": 12,
       "tiles": [
         {
           "q": 0,
@@ -10899,31 +11519,7 @@
           "kind": "random"
         },
         {
-          "q": 0,
-          "r": 2,
-          "side": 0,
-          "kind": "random"
-        },
-        {
-          "q": 2,
-          "r": -1,
-          "side": 4,
-          "kind": "random"
-        },
-        {
           "q": 1,
-          "r": -2,
-          "side": 4,
-          "kind": "random"
-        },
-        {
-          "q": -1,
-          "r": 2,
-          "side": 1,
-          "kind": "random"
-        },
-        {
-          "q": 2,
           "r": -2,
           "side": 4,
           "kind": "random"
@@ -10935,28 +11531,52 @@
           "kind": "random"
         },
         {
-          "q": -3,
+          "q": 2,
+          "r": -1,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": 0,
           "r": 2,
-          "side": 3,
+          "side": 1,
           "kind": "random"
         },
         {
           "q": -2,
-          "r": 0,
-          "side": 3,
+          "r": 2,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "side": 2,
           "kind": "random"
         }
       ],
       "robber": null,
       "pirate": null,
       "pool": {
-        "wood": 6,
-        "sheep": 6,
-        "wheat": 6,
-        "brick": 5,
-        "ore": 5,
-        "desert": 2,
-        "lodestone": 3
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 1,
+        "lodestone": 2
       },
       "harborExclude": [],
       "versions": [
@@ -10965,7 +11585,7 @@
             "min": 5,
             "max": 6
           },
-          "victoryPoints": 13,
+          "victoryPoints": 12,
           "tiles": [
             {
               "q": 0,
@@ -11318,7 +11938,7 @@
           "pirate": null
         }
       ],
-      "updatedAt": 1794595663922
+      "updatedAt": 1795066636805
     },
     {
       "id": "new-board-10",
@@ -17359,6 +17979,691 @@
       "versions": [
         {
           "players": {
+            "min": 7,
+            "max": 8
+          },
+          "victoryPoints": 18,
+          "tiles": [
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -5,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -5,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -5,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -5,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -5,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -6,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -6,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -6,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -6,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -6,
+              "kind": "land"
+            },
+            {
+              "q": -5,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -7,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": -5,
+              "r": 5,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": -4,
+              "r": 2,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -4,
+              "r": -1,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": -3,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -4,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -6,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -6,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 4,
+              "r": -6,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -6,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "side": 0,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
+        },
+        {
+          "players": {
             "min": 5,
             "max": 6
           },
@@ -17808,15 +19113,19 @@
               "q": 5,
               "r": -4,
               "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "kind": "sea"
             }
           ],
           "harbors": [
-            {
-              "q": -3,
-              "r": 3,
-              "side": 1,
-              "kind": "random"
-            },
             {
               "q": -4,
               "r": 2,
@@ -17824,15 +19133,33 @@
               "kind": "random"
             },
             {
-              "q": -4,
-              "r": 0,
-              "side": 3,
+              "q": 3,
+              "r": 1,
+              "side": 5,
               "kind": "random"
             },
             {
               "q": -2,
-              "r": -2,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": -1,
               "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "side": 2,
               "kind": "random"
             },
             {
@@ -17842,7 +19169,13 @@
               "kind": "random"
             },
             {
-              "q": 2,
+              "q": 1,
+              "r": -4,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 3,
               "r": -4,
               "side": 3,
               "kind": "random"
@@ -17856,37 +19189,31 @@
             {
               "q": 4,
               "r": -2,
-              "side": 4,
-              "kind": "random"
-            },
-            {
-              "q": 4,
-              "r": -1,
               "side": 5,
               "kind": "random"
             },
             {
-              "q": 3,
-              "r": 1,
-              "side": 5,
-              "kind": "random"
-            },
-            {
-              "q": 1,
+              "q": -3,
               "r": 3,
-              "side": 5,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "side": 0,
               "kind": "random"
             },
             {
               "q": 0,
               "r": 4,
-              "side": 1,
+              "side": 5,
               "kind": "random"
             },
             {
-              "q": -2,
+              "q": -1,
               "r": 4,
-              "side": 1,
+              "side": 0,
               "kind": "random"
             }
           ],
@@ -17894,7 +19221,7 @@
           "pirate": null
         }
       ],
-      "updatedAt": 1794884449142
+      "updatedAt": 1795730238637
     },
     {
       "id": "new-board-11",
@@ -18465,6 +19792,5177 @@
       },
       "harborExclude": ["lodestone"],
       "updatedAt": 1794885232293
+    },
+    {
+      "id": "new-board-xvhx",
+      "name": "Korea",
+      "categoryId": "category-4",
+      "description": "",
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "victoryPoints": 10,
+      "tiles": [
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 2,
+          "r": -4,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 4,
+          "r": -5,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 5,
+          "r": -5,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": 4,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 4,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 4,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 4,
+          "kind": "land",
+          "pips": [5],
+          "link": "A"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 4,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -6,
+          "kind": "land",
+          "notLink": "B"
+        },
+        {
+          "q": -1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 4,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -4,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [
+        {
+          "q": 0,
+          "r": 2,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "side": 0,
+          "kind": "random",
+          "notLink": "B"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "side": 5,
+          "kind": "random",
+          "notLink": "B"
+        },
+        {
+          "q": 5,
+          "r": -5,
+          "side": 0,
+          "kind": "random",
+          "notLink": "B"
+        },
+        {
+          "q": -1,
+          "r": 4,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": 4,
+          "side": 2,
+          "kind": "random",
+          "link": "A"
+        }
+      ],
+      "robber": null,
+      "pirate": null,
+      "pool": {
+        "wood": 5,
+        "sheep": 3,
+        "wheat": 3,
+        "brick": 3,
+        "ore": 8
+      },
+      "harborExclude": [],
+      "expansions": [],
+      "linkRules": [
+        {
+          "kind": "in",
+          "links": ["A"],
+          "terrains": ["brick", "sheep", "wheat"]
+        },
+        {
+          "kind": "in",
+          "links": ["B"],
+          "terrains": ["ore"]
+        }
+      ],
+      "updatedAt": 1795066483648
+    },
+    {
+      "id": "new-base-board-331r",
+      "name": "Roadrace",
+      "categoryId": "seafaring",
+      "description": "",
+      "players": {
+        "min": 4,
+        "max": 4
+      },
+      "victoryPoints": 13,
+      "tiles": [
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -5,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -6,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -5,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -6,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 5,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 6,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 6,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 7,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 7,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 8,
+          "r": -5,
+          "kind": "land"
+        },
+        {
+          "q": 8,
+          "r": -6,
+          "kind": "land"
+        },
+        {
+          "q": 9,
+          "r": -6,
+          "kind": "land"
+        },
+        {
+          "q": 9,
+          "r": -5,
+          "kind": "land"
+        },
+        {
+          "q": 8,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 8,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 7,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 7,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 6,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 8,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 9,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "gold",
+          "pips": [4]
+        },
+        {
+          "q": 4,
+          "r": -3,
+          "kind": "gold",
+          "pips": [4]
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "land",
+          "pips": [3, 4, 5]
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "land",
+          "pips": [3, 4, 5]
+        },
+        {
+          "q": 4,
+          "r": -5,
+          "kind": "land",
+          "pips": [3, 4, 5]
+        },
+        {
+          "q": 5,
+          "r": -5,
+          "kind": "land",
+          "pips": [3, 4, 5]
+        },
+        {
+          "q": 5,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 8,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 9,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 10,
+          "r": -7,
+          "kind": "sea"
+        },
+        {
+          "q": 10,
+          "r": -6,
+          "kind": "sea"
+        },
+        {
+          "q": 10,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 10,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 9,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 9,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 8,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": 0,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [],
+      "robber": null,
+      "pirate": null,
+      "routes": [
+        {
+          "start": ["9,-6", "9,-5", "8,-4", "9,-4", "8,-3", "8,-2", "7,-2", "7,-1", "6,0"],
+          "next": [
+            "9,-6",
+            "8,-6",
+            "8,-5",
+            "9,-5",
+            "9,-4",
+            "8,-3",
+            "8,-4",
+            "7,-3",
+            "7,-4",
+            "7,-2",
+            "8,-2",
+            "6,-1",
+            "6,-2",
+            "5,0",
+            "6,0",
+            "7,-1"
+          ],
+          "finish": [
+            "2,-6",
+            "1,-6",
+            "0,-5",
+            "1,-5",
+            "0,-4",
+            "-1,-4",
+            "1,-4",
+            "0,-3",
+            "-1,-3",
+            "-2,-2",
+            "-1,-2",
+            "0,-2",
+            "-1,-1",
+            "-2,-1",
+            "-2,0",
+            "-1,0"
+          ]
+        },
+        {
+          "start": ["1,-6", "0,-5", "-1,-4", "0,-4", "-1,-3", "-2,-2", "-1,-2", "-2,-1", "-2,0"],
+          "next": [
+            "2,-6",
+            "1,-6",
+            "0,-5",
+            "1,-5",
+            "1,-4",
+            "0,-4",
+            "-1,-4",
+            "-1,-3",
+            "0,-3",
+            "0,-2",
+            "-1,-2",
+            "-2,-2",
+            "-2,-1",
+            "-1,-1",
+            "-1,0",
+            "-2,0"
+          ],
+          "finish": [
+            "9,-6",
+            "8,-6",
+            "8,-5",
+            "9,-5",
+            "9,-4",
+            "8,-4",
+            "7,-4",
+            "7,-3",
+            "8,-3",
+            "8,-2",
+            "7,-2",
+            "6,-1",
+            "6,-2",
+            "7,-1",
+            "6,0",
+            "5,0"
+          ]
+        }
+      ],
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3
+      },
+      "harborExclude": [],
+      "routeGoal": {
+        "required": true,
+        "points": 0,
+        "cross": true
+      },
+      "updatedAt": 1795243761446
+    },
+    {
+      "id": "new-board-6g1d",
+      "name": "Central Spices",
+      "categoryId": "cartographers",
+      "description": "",
+      "players": {
+        "min": 2,
+        "max": 3
+      },
+      "victoryPoints": 13,
+      "tiles": [
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "jungle",
+          "number": 10
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "ore",
+          "number": 12
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "brick",
+          "number": 5
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "sheep",
+          "number": 11
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "lodestone",
+          "number": 6
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "wood",
+          "number": 4
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "brick",
+          "number": 3
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "wheat",
+          "number": 6
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "wheat",
+          "number": 5
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "wheat",
+          "number": 3
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "brick",
+          "number": 11
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "wood",
+          "number": 8
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "ore",
+          "number": 6
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "brick",
+          "number": 9
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "wood",
+          "number": 3
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "kind": "wheat",
+          "number": 10
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "sheep",
+          "number": 9
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "ore",
+          "number": 8
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "sheep",
+          "number": 2
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "kind": "sheep",
+          "number": 4
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [],
+      "robber": null,
+      "pirate": null,
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 1
+      },
+      "harborExclude": [],
+      "updatedAt": 1795550378656
+    },
+    {
+      "id": "base",
+      "name": "Base game",
+      "categoryId": "category-4",
+      "description": "The usual island, drawn at random each game.",
+      "candyRoutes": [],
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "victoryPoints": 10,
+      "tiles": [
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [
+        {
+          "q": 0,
+          "r": -2,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "side": 5,
+          "kind": "random"
+        }
+      ],
+      "robber": null,
+      "pirate": null,
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 1
+      },
+      "exactMix": {
+        "": ["desert"]
+      },
+      "harborExclude": [],
+      "versions": [
+        {
+          "players": {
+            "min": 5,
+            "max": 6
+          },
+          "victoryPoints": 10,
+          "tiles": [
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": 0,
+              "r": -3,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "side": 0,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
+        },
+        {
+          "players": {
+            "min": 7,
+            "max": 8
+          },
+          "victoryPoints": 10,
+          "tiles": [
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": 0,
+              "r": -3,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "side": 2,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
+        }
+      ],
+      "updatedAt": 1795798971164
+    },
+    {
+      "id": "new-base-board-krr3",
+      "name": "Candy Base",
+      "categoryId": "category-6",
+      "description": "",
+      "candyRoutes": [
+        {
+          "corners": [
+            "-1,-1,2",
+            "-1,-1,1",
+            "-1,-1,0",
+            "0,-2,1",
+            "0,-2,0",
+            "1,-2,1",
+            "1,-2,0",
+            "2,-2,1",
+            "1,-1,0",
+            "2,-1,1",
+            "2,-1,0",
+            "2,0,5",
+            "2,0,0",
+            "2,0,1",
+            "1,1,0",
+            "1,1,1",
+            "0,1,0",
+            "0,1,1",
+            "-1,1,0",
+            "-1,1,1",
+            "-2,1,0",
+            "-2,1,1"
+          ],
+          "side": 1,
+          "dots": 5
+        }
+      ],
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "victoryPoints": 13,
+      "tiles": [
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [
+        {
+          "q": 0,
+          "r": -2,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "side": 4,
+          "kind": "random"
+        }
+      ],
+      "robber": null,
+      "pirate": null,
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 1
+      },
+      "harborExclude": [],
+      "updatedAt": 1795801715989
+    },
+    {
+      "id": "new-base-board-ll74",
+      "name": "Jumbotan Cartographers",
+      "categoryId": "cartographers",
+      "description": "",
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "victoryPoints": 18,
+      "tiles": [
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "land"
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "land"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "land"
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "kind": "land"
+        },
+        {
+          "q": -3,
+          "r": 3,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 3,
+          "kind": "land"
+        },
+        {
+          "q": -1,
+          "r": 3,
+          "kind": "land"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "kind": "land"
+        },
+        {
+          "q": -4,
+          "r": 4,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 2,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "kind": "land"
+        },
+        {
+          "q": 4,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 4,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 4,
+          "kind": "land"
+        },
+        {
+          "q": -2,
+          "r": 4,
+          "kind": "land"
+        },
+        {
+          "q": -3,
+          "r": 4,
+          "kind": "land"
+        },
+        {
+          "q": -4,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 5,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -5,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [
+        {
+          "q": -3,
+          "r": 0,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "side": 3,
+          "kind": "random"
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "side": 4,
+          "kind": "random"
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "side": 5,
+          "kind": "random"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": -1,
+          "r": 4,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": -3,
+          "r": 4,
+          "side": 0,
+          "kind": "random"
+        },
+        {
+          "q": -3,
+          "r": 4,
+          "side": 2,
+          "kind": "random"
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "side": 1,
+          "kind": "random"
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "side": 2,
+          "kind": "random"
+        }
+      ],
+      "robber": null,
+      "pirate": null,
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 2,
+        "lodestone": 3
+      },
+      "harborExclude": [],
+      "pieceRewards": [
+        {
+          "points": 10,
+          "settlements": 2,
+          "cities": 1,
+          "roads": 3
+        },
+        {
+          "points": 13,
+          "settlements": 1,
+          "cities": 1,
+          "roads": 2
+        }
+      ],
+      "versions": [
+        {
+          "candyRoutes": [],
+          "players": {
+            "min": 5,
+            "max": 6
+          },
+          "victoryPoints": 18,
+          "tiles": [
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": -3,
+              "r": 0,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": 3,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": 2,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "side": 3,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
+        },
+        {
+          "candyRoutes": [],
+          "players": {
+            "min": 7,
+            "max": 8
+          },
+          "victoryPoints": 18,
+          "tiles": [
+            {
+              "q": 0,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": -4,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": -1,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": 1,
+              "r": 5,
+              "kind": "land"
+            },
+            {
+              "q": 2,
+              "r": 4,
+              "kind": "land"
+            },
+            {
+              "q": 3,
+              "r": 3,
+              "kind": "land"
+            },
+            {
+              "q": 4,
+              "r": 2,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": 1,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": 0,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": -3,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "kind": "land"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "kind": "land"
+            },
+            {
+              "q": -4,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": -3,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": -2,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": -1,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": 0,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": 1,
+              "r": 6,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": 5,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": 4,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": 3,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": 2,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": 1,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": 0,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -1,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -2,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -3,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -4,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -5,
+              "kind": "sea"
+            },
+            {
+              "q": 7,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 6,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 5,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 4,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 3,
+              "r": -6,
+              "kind": "sea"
+            },
+            {
+              "q": 2,
+              "r": -6,
+              "kind": "sea"
+            }
+          ],
+          "harbors": [
+            {
+              "q": -3,
+              "r": 0,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": -1,
+              "r": -2,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": -4,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 4,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 2,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 1,
+              "side": 2,
+              "kind": "random"
+            },
+            {
+              "q": 2,
+              "r": -5,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": -5,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 5,
+              "r": -5,
+              "side": 3,
+              "kind": "random"
+            },
+            {
+              "q": 6,
+              "r": -5,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 6,
+              "r": -4,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 6,
+              "r": -2,
+              "side": 4,
+              "kind": "random"
+            },
+            {
+              "q": 6,
+              "r": -1,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 6,
+              "r": 0,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 4,
+              "r": 2,
+              "side": 5,
+              "kind": "random"
+            },
+            {
+              "q": 3,
+              "r": 3,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 1,
+              "r": 5,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": 0,
+              "r": 5,
+              "side": 1,
+              "kind": "random"
+            },
+            {
+              "q": -2,
+              "r": 5,
+              "side": 0,
+              "kind": "random"
+            },
+            {
+              "q": -3,
+              "r": 5,
+              "side": 1,
+              "kind": "random"
+            }
+          ],
+          "robber": null,
+          "pirate": null
+        }
+      ],
+      "updatedAt": 1795827857865
+    },
+    {
+      "id": "new-base-board-6kj9",
+      "name": "The Expedition",
+      "categoryId": "category-4",
+      "description": "",
+      "players": {
+        "min": 2,
+        "max": 4
+      },
+      "victoryPoints": 18,
+      "tiles": [
+        {
+          "q": -2,
+          "r": 0,
+          "kind": "brick",
+          "number": 5
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "kind": "wood",
+          "number": 3
+        },
+        {
+          "q": -1,
+          "r": -2,
+          "kind": "brick",
+          "number": 11
+        },
+        {
+          "q": 0,
+          "r": -3,
+          "kind": "wood",
+          "number": 3
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "kind": "brick",
+          "number": 5
+        },
+        {
+          "q": -2,
+          "r": -1,
+          "kind": "brick",
+          "number": 6
+        },
+        {
+          "q": -3,
+          "r": 0,
+          "kind": "ore",
+          "number": 4,
+          "pips": [3]
+        },
+        {
+          "q": -3,
+          "r": 1,
+          "kind": "wood",
+          "number": 9
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "kind": "brick",
+          "number": 3
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "kind": "brick",
+          "number": 11
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "kind": "wood",
+          "number": 8
+        },
+        {
+          "q": 0,
+          "r": -2,
+          "kind": "wood",
+          "number": 5
+        },
+        {
+          "q": 1,
+          "r": -3,
+          "kind": "wood",
+          "number": 6
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "kind": "brick",
+          "number": 10
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "kind": "wood",
+          "number": 5
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "kind": "brick",
+          "number": 6
+        },
+        {
+          "q": -1,
+          "r": -3,
+          "kind": "wheat",
+          "number": 5
+        },
+        {
+          "q": 2,
+          "r": -4,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 3,
+          "r": -4,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 2,
+          "r": -3,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 3,
+          "r": -3,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 2,
+          "r": -2,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 1,
+          "r": -2,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "kind": "gold",
+          "number": 2
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "kind": "sheep",
+          "number": 10,
+          "pips": [3]
+        },
+        {
+          "q": 4,
+          "r": -3,
+          "kind": "sheep",
+          "number": 4,
+          "pips": [3]
+        },
+        {
+          "q": 4,
+          "r": -4,
+          "kind": "sheep",
+          "number": 10,
+          "pips": [3]
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "kind": "sheep",
+          "number": 4,
+          "pips": [3]
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "kind": "sheep",
+          "number": 10,
+          "pips": [3]
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "kind": "sheep",
+          "number": 4,
+          "pips": [3]
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "kind": "sheep",
+          "number": 10,
+          "pips": [3]
+        },
+        {
+          "q": 5,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -3,
+          "kind": "desert"
+        },
+        {
+          "q": 4,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -1,
+          "kind": "desert"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 1,
+          "kind": "desert"
+        },
+        {
+          "q": 2,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 2,
+          "kind": "wheat",
+          "number": 8
+        },
+        {
+          "q": 4,
+          "r": 1,
+          "kind": "wheat",
+          "number": 9
+        },
+        {
+          "q": 4,
+          "r": 2,
+          "kind": "ore",
+          "number": 5
+        },
+        {
+          "q": 5,
+          "r": 1,
+          "kind": "sheep",
+          "number": 8
+        },
+        {
+          "q": 5,
+          "r": 0,
+          "kind": "ore",
+          "number": 10
+        },
+        {
+          "q": 4,
+          "r": 0,
+          "kind": "sheep",
+          "number": 6
+        },
+        {
+          "q": 6,
+          "r": 0,
+          "kind": "gold",
+          "number": 5,
+          "pips": [4]
+        },
+        {
+          "q": 6,
+          "r": -1,
+          "kind": "wheat",
+          "number": 4
+        },
+        {
+          "q": 5,
+          "r": -1,
+          "kind": "ore",
+          "number": 8
+        },
+        {
+          "q": 6,
+          "r": -2,
+          "kind": "ore",
+          "number": 6
+        },
+        {
+          "q": 5,
+          "r": -2,
+          "kind": "wheat",
+          "number": 5
+        },
+        {
+          "q": 7,
+          "r": -2,
+          "kind": "sheep",
+          "number": 8
+        },
+        {
+          "q": 7,
+          "r": -3,
+          "kind": "gold",
+          "number": 4,
+          "pips": [3]
+        },
+        {
+          "q": 6,
+          "r": -3,
+          "kind": "sheep",
+          "number": 9
+        },
+        {
+          "q": 7,
+          "r": -4,
+          "kind": "wheat",
+          "number": 6
+        },
+        {
+          "q": 6,
+          "r": -4,
+          "kind": "ore",
+          "number": 5
+        },
+        {
+          "q": 0,
+          "r": -4,
+          "kind": "brick",
+          "number": 8
+        },
+        {
+          "q": -4,
+          "r": 2,
+          "kind": "sheep",
+          "number": 11,
+          "pips": [2]
+        },
+        {
+          "q": -2,
+          "r": -2,
+          "kind": "wood",
+          "number": 9
+        },
+        {
+          "q": -1,
+          "r": -4,
+          "kind": "wood",
+          "number": 3
+        },
+        {
+          "q": 5,
+          "r": 2,
+          "kind": "wheat",
+          "number": 6
+        },
+        {
+          "q": 8,
+          "r": -4,
+          "kind": "ore",
+          "number": 9
+        },
+        {
+          "q": 9,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 8,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": -5,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -4,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": -5,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": -5,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -4,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -3,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -2,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": -1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 0,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 1,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 2,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 3,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 4,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 5,
+          "r": 3,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": 2,
+          "kind": "sea"
+        },
+        {
+          "q": 6,
+          "r": 1,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": 0,
+          "kind": "sea"
+        },
+        {
+          "q": 7,
+          "r": -1,
+          "kind": "sea"
+        },
+        {
+          "q": 8,
+          "r": -2,
+          "kind": "sea"
+        },
+        {
+          "q": 8,
+          "r": -3,
+          "kind": "sea"
+        },
+        {
+          "q": 9,
+          "r": -4,
+          "kind": "sea"
+        }
+      ],
+      "harbors": [
+        {
+          "q": -2,
+          "r": -1,
+          "side": 2,
+          "kind": "any"
+        },
+        {
+          "q": -1,
+          "r": -3,
+          "side": 2,
+          "kind": "any"
+        },
+        {
+          "q": -3,
+          "r": 2,
+          "side": 0,
+          "kind": "any"
+        },
+        {
+          "q": 1,
+          "r": -4,
+          "side": 3,
+          "kind": "any"
+        },
+        {
+          "q": 3,
+          "r": -2,
+          "side": 5,
+          "kind": "sheep"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "side": 5,
+          "kind": "sheep"
+        },
+        {
+          "q": 5,
+          "r": 2,
+          "side": 4,
+          "kind": "brick"
+        },
+        {
+          "q": 7,
+          "r": -2,
+          "side": 0,
+          "kind": "wood"
+        },
+        {
+          "q": 8,
+          "r": -4,
+          "side": 3,
+          "kind": "ore"
+        },
+        {
+          "q": 4,
+          "r": 2,
+          "side": 1,
+          "kind": "wheat"
+        },
+        {
+          "q": 6,
+          "r": -4,
+          "side": 4,
+          "kind": "wheat"
+        }
+      ],
+      "robber": null,
+      "pirate": null,
+      "noStart": [
+        "1,-4,5",
+        "2,-4,4",
+        "2,-4,5",
+        "3,-4,4",
+        "3,-4,5",
+        "4,-4,4",
+        "4,-4,5",
+        "4,-3,4",
+        "4,-3,5",
+        "5,-3,4",
+        "6,-4,3",
+        "6,-4,4",
+        "7,-4,3",
+        "7,-4,4",
+        "7,-4,5",
+        "8,-4,4",
+        "8,-4,5",
+        "8,-4,0",
+        "7,-3,5",
+        "7,-3,4",
+        "7,-3,3",
+        "6,-3,4",
+        "5,-3,5",
+        "4,-3,0",
+        "5,-3,0",
+        "5,-3,1",
+        "6,-2,3",
+        "6,-2,4",
+        "6,-2,5",
+        "7,-2,4",
+        "7,-2,5",
+        "7,-2,0",
+        "6,-1,5",
+        "6,-1,4",
+        "6,-1,3",
+        "5,-1,4",
+        "4,-1,5",
+        "4,-1,4",
+        "3,-1,5",
+        "3,-1,0",
+        "4,-1,1",
+        "4,-1,0",
+        "5,0,3",
+        "5,0,4",
+        "5,0,5",
+        "6,0,4",
+        "6,0,5",
+        "6,0,0",
+        "5,1,5",
+        "5,1,4",
+        "4,1,5",
+        "4,1,4",
+        "3,1,5",
+        "3,1,4",
+        "2,1,5",
+        "2,1,0",
+        "3,1,1",
+        "3,1,0",
+        "3,2,5",
+        "4,1,0",
+        "4,2,5",
+        "5,1,0",
+        "5,2,5",
+        "5,2,0",
+        "5,2,1",
+        "4,2,0",
+        "4,2,1",
+        "3,2,0",
+        "3,2,1",
+        "3,2,2",
+        "0,2,0",
+        "1,2,1",
+        "1,2,0",
+        "2,1,1",
+        "1,1,0",
+        "1,1,5",
+        "2,0,0",
+        "3,-1,1",
+        "2,-1,0",
+        "2,-1,5",
+        "3,-2,0",
+        "3,-2,5",
+        "3,-3,0",
+        "3,-3,5",
+        "3,-4,0",
+        "3,-4,1",
+        "2,-4,0",
+        "1,-3,5",
+        "1,-4,0",
+        "0,-2,5",
+        "1,-3,0",
+        "2,-3,1",
+        "2,-3,0",
+        "3,-3,1",
+        "2,-2,0",
+        "2,-2,1",
+        "2,-2,2",
+        "0,-1,5",
+        "0,-2,0",
+        "0,-1,0",
+        "1,-1,1",
+        "1,-1,0",
+        "2,-1,1",
+        "1,0,0",
+        "1,0,1",
+        "1,0,2",
+        "-1,1,5",
+        "-1,1,4",
+        "-1,0,5",
+        "0,1,0",
+        "1,1,1",
+        "0,1,1",
+        "-1,1,0",
+        "-1,1,1",
+        "-2,2,0",
+        "-1,2,1",
+        "0,2,2",
+        "0,2,1"
+      ],
+      "pool": {
+        "wood": 4,
+        "sheep": 4,
+        "wheat": 4,
+        "brick": 3,
+        "ore": 3,
+        "desert": 1
+      },
+      "harborExclude": [],
+      "pieceRewards": [
+        {
+          "points": 10,
+          "settlements": 1,
+          "cities": 1,
+          "roads": 3
+        },
+        {
+          "points": 13,
+          "settlements": 1,
+          "cities": 1,
+          "roads": 3
+        },
+        {
+          "points": 2,
+          "settlements": 0,
+          "cities": 0,
+          "roads": 10
+        }
+      ],
+      "updatedAt": 1795907735563
     },
     {
       "id": "new-base-board",
