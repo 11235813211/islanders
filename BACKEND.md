@@ -74,7 +74,7 @@ To download them all, run this in your own terminal so the token stays out of lo
 node training/run.mjs records-fetch
 ```
 
-It asks for an admin username and token (the token is in the browser's `islanders-account` localStorage entry), or reads `ISLANDERS_AUTH=user:token`. It saves to `training/data/records.json` (gitignored); `--out <file>` saves elsewhere. Replaying and studying them: `training/README.md`.
+It asks for an admin username and token (the token is in the browser's `islanders-account` localStorage entry), or reads `ISLANDERS_AUTH=user:token`. It saves the finished games (those with a winner; `--all` keeps unfinished ones too) to `training/data/records.json` (gitignored); `--out <file>` saves elsewhere. Replaying and studying them: `training/README.md`.
 
 ## Maps and rules
 

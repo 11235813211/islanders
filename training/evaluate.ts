@@ -178,6 +178,23 @@ export function pairedDifference(a: JobResult[], b: JobResult[]): Paired {
   return { seeds: rows.length, games: a.length, winDiff, winErr, fitDiff, fitErr, bySize };
 }
 
+/** The paired difference on each scenario (map and size), largest samples first. */
+export function pairedByScenario(a: JobResult[], b: JobResult[]): { scenario: string; p: Paired }[] {
+  const names = [...new Set(a.map(r => r.scenario))];
+  return names
+    .map(scenario => {
+      const keep = a.map((_, i) => i).filter(i => a[i]!.scenario === scenario);
+      return {
+        scenario,
+        p: pairedDifference(
+          keep.map(i => a[i]!),
+          keep.map(i => b[i]!),
+        ),
+      };
+    })
+    .sort((x, y) => y.p.seeds - x.p.seeds);
+}
+
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 /** Print a score as a short table. */

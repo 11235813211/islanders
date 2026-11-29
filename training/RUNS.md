@@ -6,7 +6,23 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 
 ## Running
 
-_Nothing running._
+### Night of 2026-11-29: road rules, rounds left, side builds (The Expedition first, then the full mix)
+
+- **Why:** CROWN67 (owner's game, 3 players on the redesigned 21-point Expedition) showed bots
+  trading Longest Road back and forth early, building roads while a settlement waited, and one
+  bot blind to far land beyond 14 pieces ([diagnosis](analysis/2026-11-29-crown67-diagnosis.md)).
+  Candidates are structural rules behind knobs, all off in shipped.
+- **Tells us:** whether each rule wins, how often it changes a decision (`trigger-rate`), and
+  whether it holds on the protected games.
+- **Setup:** `select --field shipped --baseline shipped`; The Expedition 200 seeds from 11100000
+  (baseline saved, `training/data/sel/exp-11100000.json`); full mix 600 seeds from 11200000; protected
+  games via the new `protected` command, 200 seeds from 10300000.
+- **ETA (measured):** an Expedition candidate about 2.5 minutes; a full-mix candidate about 7 minutes
+  (baseline about 8); the protected screen about 30 minutes per candidate.
+- **So far:** The Expedition: `roadAtEnd=1` +9.79 ±1.49, with `roadBlock=1` +10.50 ±1.52,
+  `roadGoalSpare=1` +5.46 ±1.41, `roadBlock=1` +0.87 ±0.58, `routeReach=40` −0.25 ±0.35 (changes 0.9% of
+  decisions), `arrivalDiscount` 1 −4.83 ±1.71 and 0.5 −1.25 ±1.67. Full mix: `roadAtEnd=1` +0.64 ±0.68
+  (with `roadBlock` +0.35 ±0.69).
 
 ## Finished
 

@@ -118,8 +118,8 @@ not 95% intervals. Use the final paired difference from `compare` for inference;
 Saved games (people opt in with "Save my games to improve the bots"; recorded only if every human
 at the table agreed; format in `shared/replay.ts`, storage in `server/recording.ts`, newest 500 kept):
 - `node training/run.mjs records-fetch` asks for the playtest username and token (the token hidden
-  as you type; or set ISLANDERS_AUTH=user:token) and saves them all to `training/data/records.json`
-  (gitignored). Run it in your own terminal so the token stays out of logs and chats.
+  as you type; or set ISLANDERS_AUTH=user:token) and saves every finished game (one with a winner;
+  `--all` keeps unfinished ones too) to `training/data/records.json` (gitignored). Run it in your own terminal so the token stays out of logs and chats.
 - Export by hand with an account listed in `PLAYTEST_USERS`: `GET /api/records` lists them, and
   `GET /api/records/<id>` returns one (send `Authorization: Bearer <username>:<token>`; the token is in the
   browser's `islanders-account` localStorage entry). Save one or an array of them to a file.

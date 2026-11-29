@@ -103,6 +103,8 @@ export class Economy {
   /** Open land corners (and fog corners) our routes could reach, with the way there. */
   private reachable(): { land: Map<string, Target>; fog: Map<string, Target> } {
     const reach = this.knobs.routeReach + (this.view.seafaring ? 2 : 0);
+    // The real bound on a route: the pieces we still have to build it with.
+    const pieces = this.knobs.routePieces >= 0.5 ? this.self.roadsLeft + this.self.shipsLeft : Infinity;
     const occupied = new Uint8Array(this.geo.n);
     for (const id of Object.keys(this.view.buildings)) occupied[this.geo.indexOf.get(id)!] = 1;
     const index = boardIndex(this.view.board);
@@ -111,6 +113,7 @@ export class Economy {
     for (const [vertexId, path] of roadPaths(this.board)) {
       // A route's finish area is worth heading for however far it is.
       if (path.distance === 0 || (path.distance > reach && !routeGoalAt(this.view, vertexId))) continue;
+      if (path.distance > pieces) continue;
       const c = this.geo.indexOf.get(vertexId)!;
       const target = { vertexId, value: 0, ...path };
       if (this.geo.land[c] && isOpen(this.geo, occupied, c)) land.set(vertexId, target);

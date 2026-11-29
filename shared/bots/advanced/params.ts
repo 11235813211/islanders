@@ -45,10 +45,35 @@ export const KNOBS = {
   pieceScarcity: [0, 0, 2],
   /** A route beats settling a spot we already reach when it scores this many times more (0: never). */
   routeMargin: [0, 0, 4],
+  /** Share of the rounds spent saving up taken off the rounds a new city or settlement produces for. */
+  arrivalDiscount: [0, 0, 1],
+  /** 1: plan only routes our roads and ships left can build (with any routeReach). */
+  routePieces: [0, 0, 1],
+  /** 1: until the road race starts (roadFrom), the fixed Longest Road goal gets spare cards only. */
+  roadGoalSpare: [0, 0, 1],
+  /**
+   * 1: Longest Road is worth only the chance of holding it when the game ends (the road race), with
+   * no flat goal for taking it now: holding it mid-game scores nothing. 2: the flat goal stays, worth
+   * its two points times the chance a seat that takes the award still holds it at the end (`keepChance`).
+   */
+  roadAtEnd: [0, 0, 2],
+  /**
+   * 1: while saving for the best plan, another plan's piece may use only cards the best plan doesn't
+   * need (0: any spend that delays it under 0.75 turns, which compounds over several builds);
+   * 2: the same for roads, ships and cards only, settlements and cities keep the 0.75-turn test.
+   */
+  sideSurplus: [0, 0, 2],
+  /**
+   * 1: a route goes before settling a spot we already reach when that order is worth more over the
+   * rounds left (the settlement's cards speed the route), instead of the fixed `routeMargin`.
+   */
+  schedule: [0, 0, 1],
   /** Scale on exploring fog's estimated return (planner 1). */
   exploreValue: [1, 0, 2],
   /** Rounds the game lasts per point the leader still needs. */
   roundsPerPoint: [2.2, 1, 4],
+  /** 1: rounds left from a line per table size (more players, more rolls per round: fewer rounds). */
+  horizonModel: [0, 0, 1],
 
   // Forecast (forecast.ts)
   /** 1: the planner's best plans are compared by a forecast of the game (plan-forecast.ts). */
@@ -67,7 +92,7 @@ export const KNOBS = {
   /** How much an opponent being closer to a spot cuts its value (0: ignore races). */
   racePenalty: [0.6, 0, 1],
   /** Longest route (roads; ships get two more) planned to an open corner. Far land needs more. */
-  routeReach: [5, 3, 14],
+  routeReach: [5, 3, 99],
   /** Distance discount for spots: value / (1 + distanceCost * d^1.5). */
   distanceCost: [0.35, 0.1, 1],
   /** Victory points from an island bonus, in spot-value units per point. */

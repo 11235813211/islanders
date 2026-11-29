@@ -64,7 +64,27 @@ export const STYLES: Record<string, Record<string, number>> = {
   roadracer: { roadRace: 2, roadShare: 0.6 },
   /** Blind to lodestone in settling and setup. */
   lodeblind: { lodestoneSpot: 0, setupLodestone: 0 },
+  /** Heads for far rich land early, as the people in saved Expedition games did. */
+  farland: { routeReach: 40, routeMargin: 1.2, frontierOption: 0.8 },
+  /** Leaves Longest Road alone until late, then takes it (as a person did in CROWN67). */
+  lateroad: { roadAtEnd: 1 },
 };
+
+/**
+ * `--field zoo`: one seat of each personality, so a candidate is judged against several ways
+ * of playing (people differ more than our bots do) and can't win by exploiting one habit.
+ */
+export const ZOO = [
+  'shipped',
+  'intermediate',
+  'style:trader',
+  'style:hoarder',
+  'style:roadracer',
+  'style:farland',
+  'style:lateroad',
+  'strategy:cities',
+  'strategy:expand',
+];
 
 export function loadCheckpoint(name: string): Checkpoint {
   if (name === 'default') return { name, parent: null, createdAt: '', knobs: {}, setupNet: null, notes: [] };

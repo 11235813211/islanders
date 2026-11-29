@@ -12,20 +12,8 @@ import type { GameState } from '../shared/types';
  * of ours at its tip). Fog revealed is counted as it happens (sim.ts playOn).
  */
 export function endDiagnostics(g: GameState): Record<string, number>[] {
-  const index = boardIndex(g.board);
   return g.players.map(p => {
-    const edges = Object.entries({ ...g.roads, ...g.ships })
-      .filter(([, owner]) => owner === p.id)
-      .map(([id]) => index.edge.get(id)!);
-    const ours = (v: string) => g.buildings[v]?.playerId === p.id;
-    let live = edges;
-    for (let changed = true; changed; ) {
-      const degree = new Map<string, number>();
-      for (const e of live) for (const v of [e.a, e.b]) degree.set(v, (degree.get(v) ?? 0) + 1);
-      const keep = live.filter(e => [e.a, e.b].every(v => degree.get(v)! > 1 || ours(v)));
-      changed = keep.length < live.length;
-      live = keep;
-    }
+    const { edges, live } = liveRoutes(g, p.id);
     const out: Record<string, number> = {
       'end: dead routes': edges.length - live.length,
       'end: routes': edges.length,
@@ -44,6 +32,27 @@ export function endDiagnostics(g: GameState): Record<string, number>[] {
     }
     return out;
   });
+}
+
+/**
+ * A player's roads and ships, and those left after trimming every dead-end branch with no
+ * building of theirs at its tip (the rest lead somewhere).
+ */
+export function liveRoutes(g: GameState, playerId: string): { edges: { id: string }[]; live: { id: string }[] } {
+  const index = boardIndex(g.board);
+  const edges = Object.entries({ ...g.roads, ...g.ships })
+    .filter(([, owner]) => owner === playerId)
+    .map(([id]) => index.edge.get(id)!);
+  const ours = (v: string) => g.buildings[v]?.playerId === playerId;
+  let live = edges;
+  for (let changed = true; changed; ) {
+    const degree = new Map<string, number>();
+    for (const e of live) for (const v of [e.a, e.b]) degree.set(v, (degree.get(v) ?? 0) + 1);
+    const keep = live.filter(e => [e.a, e.b].every(v => degree.get(v)! > 1 || ours(v)));
+    changed = keep.length < live.length;
+    live = keep;
+  }
+  return { edges, live };
 }
 
 /**

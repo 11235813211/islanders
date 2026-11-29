@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Knob } from '../shared/bots/advanced/params';
 import { makeParams } from '../shared/bots/advanced/params';
 import { getView } from '../shared/engine';
@@ -6,11 +7,11 @@ import { isLandVertex } from '../shared/seafaring';
 import { reportAwards } from './awards';
 import { analyzeBench } from './bench-analysis';
 import { reportBench } from './bench-report';
-import { listCheckpoints, loadCheckpoint, promote, seatFor } from './checkpoints';
+import { listCheckpoints, loadCheckpoint, promote, seatFor, ZOO } from './checkpoints';
 import type { Kind } from './datasets';
 import { endDiagnostics, type RouteLog, traceRoutes } from './diagnostics';
 import { reportDisagreements } from './disagree';
-import { matchJobs, pairedDifference, playMatch, report, summarize } from './evaluate';
+import { matchJobs, pairedByScenario, pairedDifference, playMatch, report, summarize } from './evaluate';
 import { forecastCheck } from './forecast-check';
 import { runGauntlet } from './gauntlet';
 import { goalReport } from './goal-report';
@@ -30,6 +31,11 @@ import {
   recordPositions,
   reportRecordDecisions,
 } from './record-disagree';
+import { planTrace } from './plan-trace';
+import { triggerRate } from './trigger-rate';
+import { awardKeep } from './award-keep';
+import { horizonCheck } from './horizon-check';
+import { roadAudit } from './road-audit';
 import { regionReport, routeGoalReport } from './regions';
 import { loadRecords, replayGame } from './replays';
 import { roadDiagnosis } from './road-diagnosis';
@@ -57,6 +63,28 @@ for (let i = 0; i < rest.length; i++)
     flags[rest[i]!.slice(2)] = next && !next.startsWith('--') ? next : 'true';
   }
 
+/** The protected games of the shipping lane (training/PLAN.md): none may fall below −2 pp. */
+const PROTECTED: Record<string, ScenarioFilter> = {
+  base2: { maps: ['base'], players: [2] },
+  base3: { maps: ['base'], players: [3] },
+  base4: { maps: ['base'], players: [4] },
+  base5: { maps: ['base'], players: [5] },
+  base6: { maps: ['base'], players: [6] },
+  channel: { maps: ['new-board-4'] },
+  midfog: { maps: ['new-board-3'] },
+  magnetic: { maps: ['new-base-board-12'] },
+  jumbo2: { maps: ['new-base-board-16'], players: [2] },
+};
+
+/**
+ * Opponent seats from --field: names joined by commas, or `zoo`, a field of different
+ * personalities (ZOO in checkpoints.ts) so a candidate can't win by exploiting one habit.
+ */
+function fieldFrom(value: string | undefined): SeatSpec[] {
+  const names = list(value) ?? ['intermediate'];
+  return names.flatMap(n => (n === 'zoo' ? ZOO : [n])).map(seatFor);
+}
+
 const list = (value: string | undefined) => (value ? value.split(',').map(s => s.trim()) : undefined);
 export function filterFromFlags(): ScenarioFilter | undefined {
   const maps = list(flags.maps);
@@ -79,7 +107,7 @@ const COMMANDS: Record<string, () => Promise<void> | void> = {
   profile() {
     const games = Number(flags.games ?? 10);
     const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     let total = 0;
     for (let i = 0; i < games; i++) {
       const r = runJob({
@@ -109,7 +137,7 @@ const COMMANDS: Record<string, () => Promise<void> | void> = {
   /** Hero against a field: --hero shipped --field intermediate [--heroes half] [--by-map]. */
   async eval() {
     const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     const results = await playMatch(hero, field, {
       games: Number(flags.games ?? 400),
       firstSeed: Number(flags.seed ?? 100_000),
@@ -171,6 +199,18 @@ Object.assign(COMMANDS, {
     const records = loadRecords(flags.file ?? 'training/data/records.json');
     console.log(seatStudy(records[Number(flags.game ?? records.length - 1)]!));
   },
+  /** The planner's top plans before each build a bot seat made: plan-trace --game i --seat s1 [--file f --top 4]. */
+  'plan-trace'() {
+    const records = loadRecords(flags.file ?? 'training/data/records.json');
+    console.log(
+      planTrace(
+        records[Number(flags.game ?? records.length - 1)]!,
+        flags.seat ?? 's1',
+        Number(flags.top ?? 4),
+        flags.knobs ? JSON.parse(flags.knobs) : {},
+      ),
+    );
+  },
   /** The Advanced bot's best starting corners at each bot pick of a saved game: setup-why --file f [--game i]. */
   'setup-why'() {
     const records = loadRecords(flags.file ?? 'training/data/records.json');
@@ -182,13 +222,15 @@ Object.assign(COMMANDS, {
   'records-awards'() {
     reportAwards(flags.dir ?? 'training/data/dumps', list(flags.only)?.map(Number));
   },
-  /** Save every record from the live site: records-fetch [--out file] [--site url]; asks for the login (or ISLANDERS_AUTH=user:token). */
+  /** Save every finished game from the live site: records-fetch [--out file] [--site url] [--all] (unfinished too); asks for the login (or ISLANDERS_AUTH=user:token). */
   async 'records-fetch'() {
     const auth = await askAuth();
     const out = flags.out ?? 'training/data/records.json';
-    const records = await fetchRecords(flags.site ?? SITE, auth);
+    const all = await fetchRecords(flags.site ?? SITE, auth);
+    // Games nobody won (abandoned or still unfinished when saved) only mislead studies of play.
+    const records = flags.all === 'true' ? all : all.filter(r => r.winnerSeat !== null);
     writeFileSync(out, JSON.stringify(records));
-    console.log(`${records.length} records saved to ${out}`);
+    console.log(`${records.length} records saved to ${out} (${all.length - records.length} unfinished left out)`);
   },
   replays() {
     for (const [i, record] of loadRecords(flags.file ?? '').entries()) {
@@ -290,12 +332,13 @@ Object.assign(COMMANDS, {
    * the very same games, each seed once per seat; prints A − B with its standard error.
    */
   async compare() {
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     const options = {
       games: Number(flags.games ?? 600),
       firstSeed: Number(flags.seed ?? 200_000),
       filter: filterFromFlags(),
       rotate: true,
+      mixed: field.length > 1,
     };
     const a = await playMatch(withKnobs(seatFor(flags.a ?? 'shipped')), field, options);
     const b = await playMatch(seatFor(flags.b ?? 'intermediate'), field, options);
@@ -313,13 +356,13 @@ Object.assign(COMMANDS, {
   /** Where seats build, by distance from the start land: regions --hero h --field f [--games 20 --seed n --maps id]. */
   regions() {
     const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     regionReport(hero, field, Number(flags.games ?? 20), Number(flags.seed ?? 1), filterFromFlags() ?? {});
   },
   /** On maps that require a finished route, who finishes it: route-goal --hero h --field f [--games 20 --maps id]. */
   'route-goal'() {
     const hero = withKnobs(seatFor(flags.hero ?? 'shipped'));
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     routeGoalReport(hero, field, Number(flags.games ?? 20), Number(flags.seed ?? 1), filterFromFlags() ?? {});
   },
   replay() {
@@ -327,7 +370,7 @@ Object.assign(COMMANDS, {
     const job = {
       seed,
       hero: withKnobs(seatFor(flags.hero ?? 'shipped')),
-      field: (list(flags.field) ?? ['intermediate']).map(seatFor),
+      field: fieldFrom(flags.field),
       // --seat n: the hero's seat, as eval --rotate plays it.
       seat: flags.seat === undefined ? undefined : Number(flags.seat),
     };
@@ -418,18 +461,51 @@ Object.assign(COMMANDS, {
       console.log(name.padEnd(24), `${((n / games) * 100).toFixed(1)}%`);
   },
   /**
+   * The shipping lane's protected games (training/PLAN.md), each its own paired run against
+   * --baseline: protected --candidates a,b [--games 200 --seed 10300000 --dir training/data/protected
+   * --only base2,channel]. Baselines are saved per game and seed range in --dir and reused.
+   */
+  async protected() {
+    const field = fieldFrom(flags.field ?? 'shipped');
+    const games = Number(flags.games ?? 200);
+    const seed = Number(flags.seed ?? 10_300_000);
+    const dir = flags.dir ?? 'training/data/protected';
+    mkdirSync(dir, { recursive: true });
+    const only = list(flags.only);
+    const base = flags.baseline ?? 'shipped';
+    for (const [key, filter] of Object.entries(PROTECTED)) {
+      if (only && !only.includes(key)) continue;
+      const options = { games, firstSeed: seed, filter, rotate: true, quiet: true, mixed: field.length > 1 };
+      const file = join(
+        dir,
+        `${key}-${base.replace(/[^\w=.-]+/g, '_')}-${flags.field ?? 'shipped'}-${seed}-${games}.json`,
+      );
+      const baseline: Awaited<ReturnType<typeof playMatch>> = existsSync(file)
+        ? JSON.parse(readFileSync(file, 'utf8'))
+        : await playMatch(seatFor(base), field, options);
+      if (!existsSync(file)) writeFileSync(file, JSON.stringify(baseline));
+      for (const name of list(flags.candidates) ?? []) {
+        const p = pairedDifference(await playMatch(seatFor(name), field, options), baseline);
+        console.log(
+          `${key.padEnd(9)} ${name.padEnd(40)} ${(p.winDiff * 100).toFixed(2).padStart(6)} ±${(p.winErr * 100).toFixed(2)} pp (${p.seeds} seeds)`,
+        );
+      }
+    }
+  },
+  /**
    * Pick among saved candidates on fresh seeds: --candidates t1-g5,t1-g10,t1 --baseline s1
    * [--games 600 --seed 400000]. Every candidate plays the same rotated games as the baseline;
    * prints each one's paired win difference with its standard error, best first.
    */
   async select() {
-    const field = (list(flags.field) ?? ['intermediate']).map(seatFor);
+    const field = fieldFrom(flags.field);
     const options = {
       games: Number(flags.games ?? 600),
       firstSeed: Number(flags.seed ?? 400_000),
       filter: filterFromFlags(),
       rotate: true,
       quiet: true,
+      mixed: field.length > 1,
     };
     // --reuse-baseline file: keep the baseline's games, so later batches on these seeds skip them.
     // Only valid while the baseline's code, knobs, field, seeds and maps are unchanged.
@@ -445,6 +521,16 @@ Object.assign(COMMANDS, {
     for (const name of list(flags.candidates) ?? []) {
       const results = await playMatch(seatFor(name), field, options);
       const p = pairedDifference(results, baseline);
+      // --save dir: keep each candidate's games for later questions (per map, per seat) without new games.
+      if (flags.save) {
+        mkdirSync(flags.save, { recursive: true });
+        writeFileSync(join(flags.save, `${name.replace(/[^\w=.-]+/g, '_')}.json`), JSON.stringify(results));
+      }
+      if (flags['by-map'])
+        for (const { scenario, p: m } of pairedByScenario(results, baseline))
+          console.log(
+            `    ${scenario.padEnd(40)} ${(m.winDiff * 100).toFixed(2).padStart(6)} ±${(m.winErr * 100).toFixed(2)}  (${m.seeds} seeds)`,
+          );
       if (flags.report) report(name, summarize(results));
       rows.push({ name, diff: p.winDiff, err: p.winErr, edge: summarize(results).edge });
       console.log(`${name}: ${(p.winDiff * 100).toFixed(2)}% ±${(p.winErr * 100).toFixed(2)}%`);
@@ -692,6 +778,44 @@ Object.assign(COMMANDS, {
    * Which disagreements with the shipped bot are good moves: override-study [--games 150 --seed 9200000
    * --per-game 3 --rollouts 16 --variants 'forecast:forecastPlan=1,road:roadRace=1' --out file].
    */
+  /** Why the bot builds each road and how those roads end up: road-audit --seat shipped [--games 100 --seed 9500000 --maps id]. */
+  async 'road-audit'() {
+    await roadAudit(
+      flags.seat ?? 'shipped',
+      Number(flags.games ?? 100),
+      Number(flags.seed ?? 9_500_000),
+      filterFromFlags(),
+    );
+  },
+  /** How often a seat that takes Longest Road or Largest Army holds it at the end: award-keep [--games 400 --seed 9700000]. */
+  async 'award-keep'() {
+    await awardKeep(Number(flags.games ?? 400), Number(flags.seed ?? 9_700_000), filterFromFlags());
+  },
+  /** How far off the bot's rounds-left estimate is, by map and stage: horizon-check [--games 300 --seed 9400000 --maps id]. */
+  async 'horizon-check'() {
+    await horizonCheck(Number(flags.games ?? 300), Number(flags.seed ?? 9_400_000), filterFromFlags());
+  },
+  /**
+   * Share of build decisions each variant plays differently from shipped (no rollouts): trigger-rate
+   * [--games 60 --seed 9200000 --maps id] --variants 'reach:routeReach=40,end:roadAtEnd=1'.
+   */
+  async 'trigger-rate'() {
+    const variants = Object.fromEntries(
+      (list(flags.variants) ?? []).map(entry => {
+        const [name, knobs] = entry.split(':');
+        return [
+          name!,
+          Object.fromEntries(
+            knobs!
+              .split(';')
+              .map(part => part.split('='))
+              .map(([k, v]) => [k!, Number(v)]),
+          ),
+        ];
+      }),
+    );
+    await triggerRate(Number(flags.games ?? 60), Number(flags.seed ?? 9_200_000), variants, filterFromFlags());
+  },
   async 'override-study'() {
     if (flags.results) return overrideReport(flags.results);
     const variants = Object.fromEntries(
