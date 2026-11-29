@@ -8,6 +8,15 @@ In short, every earlier experiment measured or learned from the current bot's ow
 so it could only find one-step improvements. People beat the bot with strategies that pay off
 over many turns. The plan below tests that gap directly and then builds on it.
 
+## Status (2026-11-29)
+
+- **Shipped 2026-11-29:** Longest Road valued by its chance to stick (`roadAtEnd` 2): +7.42 ±1.54 pp on The Expedition,
+  +0.33 ±0.40 on the full mix, protected games passing ([night](analysis/2026-11-29-night-results.md)).
+- **New tools:** `plan-trace` (why a bot built what it did in a saved game), `trigger-rate` (how often a knob changes a decision;
+  report it with every win result), `road-audit`, `award-keep`, `horizon-check`, `protected`, `select --by-map --save`, `--field zoo`.
+- **Open from tonight:** far spots rated ~8× a near settlement on The Expedition; rounds left needs a joint fit with
+  `pointPerCard`; keep chance from the position, not table size.
+
 ## Status (2026-11-18)
 
 - **Shipped:** `r1` plus placement forecast (`setupForecast` 0.25), spare-card Longest Road (`roadRace` 1), and over-limit trades

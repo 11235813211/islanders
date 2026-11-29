@@ -392,3 +392,9 @@ uncertainty, changed protocols, and limits on causal claims, read [EVIDENCE.md](
   (`routeReach`), a route twice as good beats settling a reached spot (`routeMargin` 2), and the last settlements
   go to the best land (`pieceScarcity` 1); +1.87 ±0.65 pp on the full mix vs the previous bot, +23.42 ±2.10 on
   The Expedition, no protected game below −2 pp.
+- Longest Road by its chance to stick (2026-11-29, [analysis](analysis/2026-11-29-night-results.md)): the flat road
+  goal is worth 2 points × the measured chance a seat that takes the award still holds it at the end (`roadAtEnd` 2,
+  `keepChance` in plans.ts); +7.42 ±1.54 pp on fresh Expedition seeds, +0.33 ±0.40 on the full mix, no protected
+  game below −2 pp; vs Intermediate ×1.91. Dropping the goal (`roadAtEnd` 1) won +9.8 on The Expedition but lost
+  on the base island. Tied or lost: no distance cap, side builds from spare cards, rounds left by table size,
+  arrival discount, a two-plan order rule, other route margins.

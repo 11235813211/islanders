@@ -7,6 +7,7 @@
     "setupForecast": 0.25,
     "roadRace": 1,
     "overLimitTrade": 1,
+    "roadAtEnd": 2,
     "setupCandidates": 8,
     "quickVariety": 1.0399,
     "quickGold": 1.1467,

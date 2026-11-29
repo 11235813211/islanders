@@ -37,7 +37,7 @@ Fit (rounds left = slope × points needed + constant): 2p 2.14, +6.9; 3p 2.29, +
   (18.8 mean left from about 13 points needed): people may play slower games than bots.
 
 **Inferred, not tested here:** a better horizon changes plan values everywhere. The live
-knob `horizonModel` (per-size line, still capped at 25) is tested in the night's results file.
+knob `horizonModel` (per-size line, still capped at 25) changed no wins (full mix −0.39 ±0.65; 5–6p no better), see [results](2026-11-29-night-results.md); removed.
 
 **Conclusion.** Use table size; keep a cap until a model of compounding points exists. Would change
 with a model that predicts the end from income rather than points (each seat's pips and pieces).

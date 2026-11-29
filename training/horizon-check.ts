@@ -1,7 +1,7 @@
-import { horizon } from '../shared/bots/advanced/plans';
-import { Economy } from '../shared/bots/advanced/economy';
 import { makeAdvanced } from '../shared/bots/advanced';
+import { Economy } from '../shared/bots/advanced/economy';
 import { makeParams, type StoredParams } from '../shared/bots/advanced/params';
+import { horizon } from '../shared/bots/advanced/plans';
 import { getActivePlayerId, getView } from '../shared/engine';
 import { loadCheckpoint, paramsOf } from './checkpoints';
 import { runJobs } from './pool';

@@ -54,8 +54,8 @@ options to an arg-max over biased estimates lets the most overrated option win m
 (the optimizer's curse). So a cutoff can hide a bias, and a change that makes the bot worse
 by showing it more options points to a costing error to fix, not a reason to keep the cutoff.
 Tonight's test agrees: removing the cutoff (`routeReach` 40) changed about 1% of decisions on The
-Expedition (in 19 of 60 games) and none elsewhere, and tied (−0.25 ±0.35 pp). See the night's
-results file for the rest.
+Expedition (in 19 of 60 games) and none elsewhere, and tied (−0.25 ±0.35 pp). See [the night's results](2026-11-29-night-results.md)
+for the rest.
 
 **Reproduce.**
 

@@ -1,7 +1,7 @@
 import { Economy } from '../shared/bots/advanced/economy';
 import { type Knobs, TRAINED } from '../shared/bots/advanced/params';
-import { planScore, type Plan } from '../shared/bots/advanced/plans';
 import { rankedPlans } from '../shared/bots/advanced/plan-turn';
+import { type Plan, planScore } from '../shared/bots/advanced/plans';
 import { pips } from '../shared/bots/analysis';
 import { getActivePlayerId, getView } from '../shared/engine';
 import type { GameRecord } from '../shared/replay';

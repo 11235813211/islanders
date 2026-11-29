@@ -103,7 +103,9 @@ are approximations. Shortlisting also means some legal starts never receive netw
 Two later additions sit on top of the planner below. Spare cards after the early game can go to
 Longest Road when committing adds to the chance of holding it (`roadRace`,
 [road-race.ts](../shared/bots/advanced/road-race.ts)), and a seat over the discard limit trades before
-ending its turn (`overLimitTrade`).
+ending its turn (`overLimitTrade`). Taking Longest Road outright (one to three roads) is worth its 2 points
+times the chance a seat that takes it now still holds it when someone wins, by table size and how far the
+game is along (`roadAtEnd` 2, `keepChance` in plans.ts; [why](analysis/2026-11-29-award-keep.md)).
 
 `Economy` gathers production, routes, reachable empty settlement corners, an expansion target,
 Its normal goals are a city, a settlement with any required routes, and a development card.

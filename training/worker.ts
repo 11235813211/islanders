@@ -2,13 +2,13 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parentPort } from 'node:worker_threads';
+import { type AwardKeepJob, awardKeepGame } from './award-keep';
+import { type HorizonJob, horizonGame } from './horizon-check';
 import { type GameJob, runJob, setRefBots } from './jobs';
 import { type OverrideJob, overrideGame } from './override-study';
 import { type RecordDecision, scoreDecision } from './record-disagree';
-import { type BenchJob, benchPosition, type PositionsJob, positionsOf } from './scorer-bench';
-import { type AwardKeepJob, awardKeepGame } from './award-keep';
-import { type HorizonJob, horizonGame } from './horizon-check';
 import { type RoadAuditJob, roadAuditGame } from './road-audit';
+import { type BenchJob, benchPosition, type PositionsJob, positionsOf } from './scorer-bench';
 import { type TriggerJob, triggerGame } from './trigger-rate';
 import { type TurnEndJob, turnEndGame } from './turn-end-audit';
 

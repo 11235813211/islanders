@@ -4,6 +4,7 @@ import type { Knob } from '../shared/bots/advanced/params';
 import { makeParams } from '../shared/bots/advanced/params';
 import { getView } from '../shared/engine';
 import { isLandVertex } from '../shared/seafaring';
+import { awardKeep } from './award-keep';
 import { reportAwards } from './awards';
 import { analyzeBench } from './bench-analysis';
 import { reportBench } from './bench-report';
@@ -15,12 +16,14 @@ import { matchJobs, pairedByScenario, pairedDifference, playMatch, report, summa
 import { forecastCheck } from './forecast-check';
 import { runGauntlet } from './gauntlet';
 import { goalReport } from './goal-report';
+import { horizonCheck } from './horizon-check';
 import { brainFor, heroSeats, runJob, type SeatSpec } from './jobs';
 import { askAuth, fetchRecords, SITE, saveLibrary } from './live';
 import { moveCost } from './move-cost';
 import { collect, fitNetwork } from './networks';
 import { overrideReport, overrideStudy } from './override-study';
 import { reportPlacements } from './placements';
+import { planTrace } from './plan-trace';
 import { runJobs } from './pool';
 import { raceCheck, raceCheckPeople } from './races';
 import {
@@ -31,13 +34,9 @@ import {
   recordPositions,
   reportRecordDecisions,
 } from './record-disagree';
-import { planTrace } from './plan-trace';
-import { triggerRate } from './trigger-rate';
-import { awardKeep } from './award-keep';
-import { horizonCheck } from './horizon-check';
-import { roadAudit } from './road-audit';
 import { regionReport, routeGoalReport } from './regions';
 import { loadRecords, replayGame } from './replays';
+import { roadAudit } from './road-audit';
 import { roadDiagnosis } from './road-diagnosis';
 import type { RolloutOptions } from './rollouts';
 import { drawScenario, type ScenarioFilter } from './scenarios';
@@ -47,6 +46,7 @@ import { fitSelector } from './selector-fit';
 import { playGame } from './sim';
 import { reportStrategyChoices } from './strategy-search';
 import { eventCollector, studyDumps, writeDump } from './study';
+import { triggerRate } from './trigger-rate';
 import { TUNABLE, tune } from './tune';
 import { turnEndAudit } from './turn-end-audit';
 

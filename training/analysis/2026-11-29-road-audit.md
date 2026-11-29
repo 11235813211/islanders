@@ -37,15 +37,15 @@ built while a corner we already reach was open but the settlement unaffordable.
 ## With `roadAtEnd=1` (checked)
 
 The flat goal's roads disappear; route roads are unchanged (66.3 per game on The Expedition, 16.0 on
-the mix); dead roads fall from 11% to 8% (Expedition) and 26% to 22% (mix). Win effects are in the night's
-results file.
+the mix); dead roads fall from 11% to 8% (Expedition) and 26% to 22% (mix). Win effects: [results](2026-11-29-night-results.md).
 
 ## A rule that compounds (from reading `plan-turn.ts`; tested as `sideSurplus`)
 
 While saving for the best plan, another plan's piece may be built if it delays the best plan by
 under 0.75 turns, judged against the hand at that moment. Several such builds in a turn or over
 a few turns each pass the test while together pushing the saved-for settlement back by turns.
-`sideSurplus` lets a side build use only cards the best plan doesn't need, which can't add up.
+`sideSurplus` let a side build use only cards the best plan doesn't need, which can't add up. It
+changed 1.3–1.8% of decisions and no wins (Expedition +0.75 ±0.99, mix −0.22 ±0.59); removed.
 
 **Reproduce.**
 

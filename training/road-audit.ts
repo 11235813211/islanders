@@ -1,7 +1,7 @@
 import { Economy } from '../shared/bots/advanced/economy';
 import { makeParams } from '../shared/bots/advanced/params';
-import type { Plan } from '../shared/bots/advanced/plans';
 import { rankedPlans } from '../shared/bots/advanced/plan-turn';
+import type { Plan } from '../shared/bots/advanced/plans';
 import { longestRoadMove } from '../shared/bots/advanced/turn';
 import { getActivePlayerId, getView } from '../shared/engine';
 import type { GameState } from '../shared/types';

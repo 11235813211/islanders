@@ -35,7 +35,7 @@ The flat goal stays, worth 2 points × `keepChance`: (0.25 + 0.6 × progress) ×
 clamped to 10–95%. That's 37% early and 61% midway at 3 players, 75% midway at 2, and 43% midway at 6.
 Fit by eye to the table, not tuned on wins.
 
-**Verdict.** Pending the night's runs (results file). A better version would predict the keep
+**Verdict.** Shipped 2026-11-29 ([results](2026-11-29-night-results.md)): +7.42 ±1.54 pp on fresh Expedition seeds, every protected game passing. A better version would predict the keep
 chance from the position (each rival's road length, pieces and spare wood and brick) rather
 than from table size and progress. The road race (`road-race.ts`) does that, but only late.
 

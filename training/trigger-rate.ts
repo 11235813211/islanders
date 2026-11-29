@@ -51,7 +51,8 @@ export function triggerGame(job: TriggerJob['trigger']): TriggerResult {
         for (const v of variants) {
           const b = v.brain.turn(view, OPTIONS);
           if (JSON.stringify(a) === JSON.stringify(b)) continue;
-          const kinds = (result.differ[v.name] ??= {});
+          result.differ[v.name] ??= {};
+          const kinds = result.differ[v.name]!;
           const key = `${label(a)} → ${label(b)}`;
           kinds[key] = (kinds[key] ?? 0) + 1;
         }
