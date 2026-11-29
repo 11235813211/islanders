@@ -88,9 +88,10 @@ function affordMargin(hand: ResourceBag, pace: Pace, cost: ResourceBag, t: numbe
  * The margin is made of straight pieces that only flatten, so following each piece reaches the
  * answer in a few steps; this runs thousands of times per forecast.
  */
-export function roundsToAfford(hand: ResourceBag, pace: Pace, cost: ResourceBag): number {
+export function roundsToAfford(hand: ResourceBag, pace: Pace, cost: ResourceBag, snap = true): number {
   let short = affordMargin(hand, pace, cost, 0);
   if (short >= 0) return 0;
+  if (!snap) return followPieces(hand, pace, cost, short);
   if (affordMargin(hand, pace, cost, CAP) < 0) return CAP;
   let t = 0;
   short = affordMargin(hand, pace, cost, 0);
@@ -102,6 +103,23 @@ export function roundsToAfford(hand: ResourceBag, pace: Pace, cost: ResourceBag)
   while (affordMargin(hand, pace, cost, steps * AFFORD_STEP) < 0) steps++;
   while (steps > 1 && affordMargin(hand, pace, cost, (steps - 1) * AFFORD_STEP) >= 0) steps--;
   return steps * AFFORD_STEP;
+}
+
+/**
+ * The same answer with fewer margin checks (`short`: the margin now): the planner asks thousands
+ * of times a decision, so it skips the cap check and the step-by-step snapping.
+ */
+function followPieces(hand: ResourceBag, pace: Pace, cost: ResourceBag, short: number): number {
+  let t = 0;
+  // Rounding can leave the margin a hair below zero at the answer.
+  for (let piece = 0; piece <= TILE_RESOURCES.length && short < -1e-9; piece++) {
+    if (marginSlope <= 0) return CAP;
+    t = t - short / marginSlope;
+    if (t >= CAP) return CAP;
+    short = affordMargin(hand, pace, cost, t);
+  }
+  // Whole steps as the forecast reports them, without its extra checks (same answers but at float edges).
+  return short < -1e-9 ? CAP : Math.max(1, Math.ceil(t / AFFORD_STEP - 1e-9)) * AFFORD_STEP;
 }
 
 /** Points per round this pace earns on a typical mix of builds we still have pieces for. */

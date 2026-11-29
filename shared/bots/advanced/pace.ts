@@ -29,5 +29,5 @@ export function paceWithTrades(
   const perRound = rolls / 36;
   const income = { ...production };
   for (const r of TILE_RESOURCES) income[r] = production[r] * perRound;
-  return Math.max(0.5, roundsToAfford(hand, { income, wild: choicePips * perRound, rates, held: flex }, cost));
+  return Math.max(0.5, roundsToAfford(hand, { income, wild: choicePips * perRound, rates, held: flex }, cost, false));
 }
