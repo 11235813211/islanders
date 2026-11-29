@@ -1,4 +1,4 @@
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Plus, Tag } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { type BoardDesign, DESIGN_LIMITS } from '../../../shared/maps';
 import { useDismiss } from '../../hooks/useDismiss';
@@ -40,6 +40,7 @@ export default function LabelsMenu({
         data-tip="A labeled board shows in the map picker only when its label is ticked"
         onClick={() => setOpen(o => !o)}
       >
+        <Tag size={14} />
         <span>Labels</span>
         <strong>{labels.join(', ') || 'None'}</strong>
         <ChevronDown size={14} />

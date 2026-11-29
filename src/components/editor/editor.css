@@ -1003,3 +1003,19 @@
   left: auto;
   right: 0;
 }
+/* Phones: the tag icon stands for the word, so Labels shares the second line with Needs and Pieces. */
+.labels-menu .expansions-button > svg:first-child {
+  display: none;
+  flex: none;
+}
+@media (max-width: 600px) {
+  .labels-menu .expansions-button > svg:first-child {
+    display: block;
+  }
+  .labels-menu .expansions-button span {
+    display: none;
+  }
+  .labels-menu .expansions-button {
+    max-width: 104px;
+  }
+}

@@ -626,6 +626,9 @@ test('a labeled board is listed in the editor, and in the map picker only once i
     await page.setViewportSize({ width, height: 900 });
     await expectNoSpill(page.locator('.board-fields'));
   }
+  // On a phone, Labels shares the second line with Needs and Pieces: the top bar is no taller.
+  const pieces = (await page.getByRole('button', { name: /^Starting pieces/ }).boundingBox())!;
+  expect(Math.abs((await button.boundingBox())!.y - pieces.y)).toBeLessThan(4);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'All boards' }).click();
