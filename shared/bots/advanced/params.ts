@@ -31,11 +31,6 @@ export const KNOBS = {
   selectorMargin: [0.02, 0, 0.2],
   /** Setup: weight of the strategy's preferred starting resources and reach (strategy.ts). */
   setupLean: [5, 0, 15],
-  /**
-   * Setup: extra weight on starting grain and ore when the target is high (none at 10 points, full
-   * at 18). Settlements top out at five, so the rest of a long race comes from cities and cards.
-   */
-  cityTarget: [0, 0, 3],
 
   // Plans (plans.ts)
   /** 0: the fixed-order planner; 1: plans weighed by payoff per turn. */

@@ -6,13 +6,14 @@ Newest first. Finished runs keep their one-line result; the full write-up goes i
 
 ## Running
 
-### Grain and ore lean for high targets (setup)
-
-- **Why:** in two Jumbotan games with a person, bots started without ore and finished at 6–10 of 18 ([write-up](analysis/2026-11-28-jumbotan-weak-seats.md)). New knob `cityTarget`: setup weighs grain and ore more as the target rises above 10 (full at 18), in the pre-rank and on top of the network's score.
-- **Setup:** `select --field shipped --baseline shipped`, cityTarget 0.5 / 1 / 2, 600 seeds from 10400000, full mix (base-island games are unchanged by design).
-- **ETA:** started 2026-11-28 about 23:40 CST; about 60 minutes (sharing the machine with the release eval).
+_Nothing running._
 
 ## Finished
+
+### Grain and ore lean for high targets (setup)
+
+- **Why:** in two Jumbotan games with a person, bots started without ore and finished at 6–10 of 18. Knob `cityTarget` leaned setup toward grain and ore as the target rises above 10.
+- **Result (2026-11-29, 600 seeds from 10400000, full mix, about 75 minutes on a shared machine):** 0.5 +0.20 ±0.59 pp, 1 +0.14 ±0.69, 2 −1.15 ±0.72 vs shipped. No gain; removed. [Write-up](analysis/2026-11-28-jumbotan-weak-seats.md).
 
 ### Release check: eval after the far-land knobs (and with the refreshed board snapshot)
 

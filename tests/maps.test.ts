@@ -259,7 +259,7 @@ describe('board labels', () => {
     ).toThrow();
   });
 
-  it('hides a labeled board from the picker until one of its labels is ticked', () => {
+  it('lists a labeled board in the picker while any of its labels is on', () => {
     const plain = design(['w6']);
     const tagged = design(['w6'], { id: 'tagged', labels: ['label-1', 'Old name'] });
     const labels = libraryLabels({
@@ -271,8 +271,9 @@ describe('board labels', () => {
       ['label-1', 'Test'],
       ['Old name', 'Old name'],
     ]);
-    expect(labelShown(plain, [])).toBe(true);
-    expect(labelShown(tagged, [])).toBe(false);
-    expect(labelShown(tagged, ['Old name'])).toBe(true);
+    expect(labelShown(plain, ['label-1'])).toBe(true);
+    expect(labelShown(tagged, [])).toBe(true);
+    expect(labelShown(tagged, ['label-1'])).toBe(true);
+    expect(labelShown(tagged, ['label-1', 'Old name'])).toBe(false);
   });
 });

@@ -25,6 +25,11 @@ Inferred, from the code: Advanced's plan-based planner (`plans.ts`, `plan-turn.t
 area, and the planner uses that target only when no spot is reached. Why Intermediate wins the
 races Advanced loses is not yet measured.
 
+**History.** On 2026-11-16 Roadrace (then `new-base-board-11`) deadlocked 88% of games; the fix
+was `keepRoutePiece` for every level plus Advanced heading for the finish first (`economy.ts`
+target), +67 pp vs the bot before. The plan-based planner shipped the next day (r1) and uses that
+target only when no spot is reached, which may have undone it; not yet checked by replaying r0.
+
 **Conclusion.** A general rule is missing: when a map requires a route to win, finishing it is a
 goal the planner must weigh (and save roads for) as points near the target. Would change if a
 planner trace shows Advanced already pursuing the finish and losing for another reason.

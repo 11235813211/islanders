@@ -13,14 +13,35 @@ export function labelInk(color: string): string {
 export const labelStyle = (label: BoardLabel) =>
   ({ '--label': label.color, '--label-ink': labelInk(label.color) }) as CSSProperties;
 
-/** The picker's label chips: labeled boards stay hidden until one of their labels is ticked. */
+const OFF_KEY = 'islanders.labels-off';
+
+/** Labels this device last turned off in the map picker (none at first, so every board shows). */
+export function savedLabelsOff(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(OFF_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Remember which labels are off for the next time the picker opens. */
+export function saveLabelsOff(off: string[]): void {
+  try {
+    localStorage.setItem(OFF_KEY, JSON.stringify(off));
+  } catch {
+    // Storage may be blocked; the choice then lasts only while the picker is open.
+  }
+}
+
+/** The picker's label chips: every label starts on; a board hides once all of its labels are off. */
 export default function LabelFilter({
   labels,
-  ticked,
+  off,
   toggle,
 }: {
   labels: BoardLabel[];
-  ticked: string[];
+  off: string[];
   toggle: (id: string) => void;
 }) {
   if (!labels.length) return null;
@@ -31,7 +52,7 @@ export default function LabelFilter({
         Labels
       </span>
       {labels.map(label => {
-        const on = ticked.includes(label.id);
+        const on = !off.includes(label.id);
         return (
           <button
             key={label.id}

@@ -594,7 +594,7 @@ test('the base game can be edited after a confirm, with layouts for 2–4, 5–6
   await expect(page.getByRole('button', { name: 'Not saved', exact: true })).toBeDisabled();
 });
 
-test('labels are made and given colors in the board list; a labeled board shows in the picker once its label is ticked', async ({
+test('labels are made and given colors in the board list; the picker shows every label on at first and remembers which were turned off', async ({
   page,
 }) => {
   const headers = await signIn(page);
@@ -652,11 +652,20 @@ test('labels are made and given colors in the board list; a labeled board shows 
   await page.getByRole('button', { name: 'Choose map' }).click();
   const picker = page.getByRole('dialog', { name: 'Maps' });
   await expect(picker.getByRole('heading', { name: 'Seafaring' })).toBeVisible();
-  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toHaveCount(0);
+  // First time: every label is on, so every board shows.
   const chip = picker.getByRole('button', { name: 'Playtest only' });
-  await chip.click();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   await expect(chip).toHaveCSS('background-color', 'rgb(59, 132, 66)');
+  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toBeVisible();
+  // Turned off, its boards hide, and the picker remembers that the next time it opens.
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose map' }).click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await expect(picker.getByRole('button', { name: 'View Labeled board' })).toHaveCount(0);
+  await chip.click();
   await expect(picker.getByRole('button', { name: 'View Labeled board' })).toBeVisible();
   for (const width of [1600, 1280, 1024, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });

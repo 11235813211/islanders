@@ -42,9 +42,18 @@ pre-rank (and let the network's choice set include the best city corner) in prop
 many points must come from cities, i.e. by the target; plus add 7–8 player tables to training.
 Judge on the full mix with 18-point maps checked, not on Jumbotan alone.
 
-**Verdict.** Rework setup; test the fix above (see RUNS.md).
+**Verdict.** Rework setup; the first fix tried did not help (note below).
 
 **Reproduce.**
 
     node training/run.mjs seat-study --file training/data/harbor80/records.json --game 1
     node training/run.mjs setup-why --file training/data/harbor80/records.json --game 1
+
+**Note 2026-11-29: the grain and ore lean, tested.** Knob `cityTarget` (setup only: extra weight on
+grain and ore pips in the pre-rank and on top of the network's score, scaled from none at 10 points
+to full at 18). `select --field shipped --baseline shipped`, 600 seeds from 10400000, full mix:
+0.5 +0.20 ±0.59 pp, 1 +0.14 ±0.69, 2 −1.15 ±0.72. No gain bot-vs-bot; removed. What could explain
+it: Advanced bots trade among themselves for ore readily, so a start without ore costs a bot less
+against bots than against a person; or the setup network's choice already balances the draft and
+the lean only moves picks among near-equal corners. Untested: the lean on 18-point maps alone, and
+7–8 player tables in training.

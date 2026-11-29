@@ -10,7 +10,7 @@ import {
 } from '../../../shared/maps';
 import { MAX_PLAYERS } from '../../../shared/settings';
 import CategoryHeader from './CategoryHeader';
-import LabelFilter, { CardLabels } from './LabelFilter';
+import LabelFilter, { CardLabels, savedLabelsOff, saveLabelsOff } from './LabelFilter';
 import { BoardLabelPicker, LabelManager } from './LabelManager';
 import MapDetail, { ExpansionTags } from './MapDetail';
 import MapThumbnail from './MapThumbnail';
@@ -84,9 +84,13 @@ export default function MapBrowser({
   const [open, setOpen] = useState<BoardDesign | null>(initial?.design ?? null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
-  const [ticked, setTicked] = useState<string[]>([]);
+  const [labelsOff, setLabelsOff] = useState(savedLabelsOff);
   const toggleLabel = (label: string) =>
-    setTicked(now => (now.includes(label) ? now.filter(l => l !== label) : [...now, label]));
+    setLabelsOff(now => {
+      const next = now.includes(label) ? now.filter(l => l !== label) : [...now, label];
+      saveLabelsOff(next);
+      return next;
+    });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -114,8 +118,8 @@ export default function MapBrowser({
   // The base game leads its category: the library's edited one, or the random standard island.
   const baseHome = library ? baseCategoryId(library) : undefined;
   const baseGame = library?.boards.find(b => b.id === BASE_MAP_ID) ?? BASE_GAME;
-  // The editor lists every board; the picker hides labeled ones until a label is ticked (never the room's map).
-  const listed = (b: BoardDesign) => !!editing || b.id === currentId || labelShown(b, ticked);
+  // The editor lists every board; the picker hides boards whose labels are all off (never the room's map).
+  const listed = (b: BoardDesign) => !!editing || b.id === currentId || labelShown(b, labelsOff);
   const boardsIn = (categoryId: string) =>
     [
       ...(categoryId === baseHome ? [baseGame] : []),
@@ -179,7 +183,7 @@ export default function MapBrowser({
         <div className="map-picker-body">
           {!library && !error && <p className="muted">Loading maps…</p>}
           {error && <p className="inline-alert">{error}</p>}
-          {library && !editing && <LabelFilter labels={libraryLabels(library)} ticked={ticked} toggle={toggleLabel} />}
+          {library && !editing && <LabelFilter labels={libraryLabels(library)} off={labelsOff} toggle={toggleLabel} />}
           {library && editing && <LabelManager library={library} layout={layout} />}
           {library?.categories.map((category, index) => {
             const boards = boardsIn(category.id);

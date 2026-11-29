@@ -16,9 +16,9 @@ export function libraryLabels(library: Pick<BoardLibrary, 'boards' | 'labels'>):
   return labels;
 }
 
-/** Whether the map picker lists a board: unlabeled boards always, labeled ones once a label is ticked. */
-export function labelShown(board: Pick<BoardDesign, 'labels'>, ticked: readonly string[]): boolean {
-  return !board.labels?.length || board.labels.some(l => ticked.includes(l));
+/** Whether the map picker lists a board: unlabeled boards always, labeled ones while any of their labels is on. */
+export function labelShown(board: Pick<BoardDesign, 'labels'>, off: readonly string[]): boolean {
+  return !board.labels?.length || board.labels.some(l => !off.includes(l));
 }
 
 /** A label id that isn't taken. */

@@ -45,7 +45,7 @@ export function LabelManager({ library, layout }: { library: BoardLibrary; layou
         <Tag size={16} />
         Labels
       </h3>
-      <p className="muted">A labeled board shows in the map picker only when its label is ticked.</p>
+      <p className="muted">In the map picker, players can turn labels off to hide their boards.</p>
       <div className="label-rows">
         {labels.map(label => (
           <div key={label.id} className="label-row" style={labelStyle(label)}>

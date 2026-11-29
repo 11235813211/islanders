@@ -124,18 +124,6 @@ function cornerValue(ctx: Context, c: number, knobs = ctx.knobs): number {
   return v;
 }
 
-/**
- * How much a high target leans setup toward grain and ore: `cityTarget` scaled from 0 at 10 points
- * to 1 at 18 (see params.ts).
- */
-function cityWeight(ctx: Context): number {
-  const target = ctx.view.settings.victoryPoints;
-  return ctx.knobs.cityTarget * Math.min(1, Math.max(0, (target - 10) / 8));
-}
-
-/** Grain and ore pips at corner `c` (CLASSIC_RESOURCES order: wood, brick, sheep, wheat, ore). */
-const cityPips = (geo: Geometry, c: number) => geo.pips[c * 5 + 3]! + geo.pips[c * 5 + 4]!;
-
 /** Who owns each corner (-1: nobody), from the view's buildings. */
 function ownersOf(ctx: Context): Int8Array {
   const owners = new Int8Array(ctx.geo.n).fill(-1);
@@ -167,8 +155,7 @@ function quickScore(ctx: Context, own: number[], c: number, variety: number): nu
   let fresh = 0;
   for (let r = 0; r < 5; r++) if (geo.pips[c * 5 + r] && !have[r]) fresh++;
   if (geo.gold[c] && !have[5]) fresh++;
-  // Half a scarce pip more per grain or ore pip at full lean.
-  let score = cornerValue(ctx, c) + variety * fresh + cityWeight(ctx) * 0.5 * cityPips(geo, c);
+  let score = cornerValue(ctx, c) + variety * fresh;
   const harbor = geo.harbor[c];
   if (harbor === 'any') score += knobs.quickHarbor * 0.5;
   else if (harbor && classicSlot(harbor) >= 0) {
@@ -345,10 +332,7 @@ function evaluate(ctx: Context, owners: Int8Array, seat: number): number {
     sheep: at('sheep'),
     reach: at('reachRace'),
   });
-  // The network's inputs stay as trained; the lean is added on top, 2 points per grain or ore pip
-  // at full lean (`wheatOre` is pips / 10).
-  const city = cityWeight(ctx) * 20 * at('wheatOre');
-  return score + lean + city + lodestoneScore(ctx, owners, seat);
+  return score + lean + lodestoneScore(ctx, owners, seat);
 }
 
 /**

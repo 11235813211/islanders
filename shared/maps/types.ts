@@ -168,7 +168,7 @@ export interface BoardDesign {
   categoryId: string;
   /** One line shown under the name in the map picker. */
   description: string;
-  /** Ids of the library's labels it carries. A labeled board shows in the map picker only once one is ticked. */
+  /** Ids of the library's labels it carries. The map picker hides a board once all of its labels are turned off. */
   labels?: string[];
   players: { min: number; max: number };
   victoryPoints: number;
