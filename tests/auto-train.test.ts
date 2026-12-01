@@ -5,9 +5,11 @@ import { candyPicks } from '../shared/engine/candy';
 import { boardFor } from '../shared/engine/lobby';
 import { BUILTIN_BOARDS } from '../shared/maps';
 import { autoTrain } from '../shared/maps/auto-train';
+import { pips } from '../shared/maps/balance';
 import { trainCorners } from '../shared/maps/candy-board';
 import { isLandTerrain } from '../shared/seafaring';
 import type { Board, CandyTrain } from '../shared/types';
+import { allMaps } from '../training/scenarios';
 
 /** Checks every generated track must pass: rails over land on every edge, no corner twice or touching. */
 function expectSound(board: Board, train: CandyTrain) {
@@ -50,6 +52,24 @@ function borderedTiles(board: Board, train: CandyTrain): number {
   return new Set(trainCorners(train).flatMap(c => vertices.get(c)!.hexIds.filter(h => land.has(h)))).size;
 }
 
+/** Track corners, those on the coast (fewer than three land tiles), and those with only 2s, 3s, 11s and 12s. */
+function trackStats(board: Board) {
+  const hexes = new Map(board.hexes.map(h => [h.id, h]));
+  const vertices = new Map(board.vertices.map(v => [v.id, v]));
+  const stats = { corners: 0, coastal: 0, poor: 0 };
+  for (const train of board.trains ?? [])
+    for (const id of trainCorners(train)) {
+      const land = vertices
+        .get(id)!
+        .hexIds.map(h => hexes.get(h)!)
+        .filter(h => isLandTerrain(h.terrain));
+      stats.corners++;
+      if (land.length < 3) stats.coastal++;
+      if (land.every(h => h.number === null || pips(h.number) <= 2)) stats.poor++;
+    }
+  return stats;
+}
+
 describe('generated candy trains', () => {
   it('lay one snaking track past the tuned share of the standard island’s corners and tiles', () => {
     let tiles = 0;
@@ -66,6 +86,31 @@ describe('generated candy trains', () => {
       expectSound(board, train!);
     }
     expect(Math.abs(tiles / 20 - TUNING.candyTrainTileShare)).toBeLessThan(0.05);
+  });
+
+  it('keep mostly off the coast, and leave few track corners on only poor numbers', () => {
+    let seed = 1;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    // Every standard island size and every live map without drawn tracks.
+    const boards: (() => Board)[] = [4, 6, 8].map(
+      players => () => boardFor(null, 'random', random, players, false, undefined, true).board,
+    );
+    for (const design of allMaps().filter(d => !d.candyRoutes?.length))
+      boards.push(() => boardFor(design, 'random', random, design.players.min, true, undefined, true).board);
+    const total = { corners: 0, coastal: 0, poor: 0 };
+    for (const make of boards)
+      for (let i = 0; i < 8; i++) {
+        const stats = trackStats(make());
+        total.corners += stats.corners;
+        total.coastal += stats.coastal;
+        total.poor += stats.poor;
+      }
+    // Before: 74% coastal and 38% on only 2, 3, 11 and 12; now about 30% and 13%.
+    expect(total.coastal / total.corners).toBeLessThan(0.36);
+    expect(total.poor / total.corners).toBeLessThan(0.17);
   });
 
   it('split into legs on different islands on a sea map, and picks run through every leg', () => {

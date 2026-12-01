@@ -477,3 +477,24 @@ test('a busy hand with both awards keeps every badge apart', async ({ page }) =>
   }
   expect(game.errors).toEqual([]);
 });
+
+test('a hand of one or two cards keeps card-shaped cards, not stretched across the row', async ({ page }) => {
+  const g = richGame();
+  g.players[0]!.resources = { ...g.players[0]!.resources, wood: 2, brick: 0, sheep: 0, wheat: 0, ore: 1 };
+  g.players[0]!.development = [];
+  const game = await mountGame(page, g);
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.screenshot({ path: `test-results/phone-two-cards-${size.width}.png` });
+    const cards = await page
+      .locator('.table-hand .cards-stack')
+      .evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(cards).toHaveLength(2);
+    // Taller than wide, like a card.
+    for (const card of cards) expect(card.width, `${size.width}px wide`).toBeLessThan(card.height);
+  }
+  expect(game.errors).toEqual([]);
+});

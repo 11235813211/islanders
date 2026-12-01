@@ -157,10 +157,20 @@ const averageDots = (mix: Map<number, number>) => {
 
 /**
  * `mix` leaned toward poorer numbers so its average has `cut` fewer dots (or as few as the mix
- * allows). Every number keeps some chance, the richer ones less, so a poor cell can still roll a 5.
+ * allows). 2 and 12 keep their usual share, so the lean lands on 3, 4, 10 and 11 rather than on
+ * spots nobody wants; every other number keeps some chance, the richer ones less.
  */
 export function poorerMix(mix: Map<number, number>, cut: number): Map<number, number> {
-  const tilt = (lean: number) => new Map([...mix].map(([n, w]) => [n, w * Math.exp(-lean * pips(n))]));
+  const sum = (weights: Iterable<number>) => [...weights].reduce((a, b) => a + b, 0);
+  const total = sum(mix.values());
+  const endShare = sum([...mix].filter(([n]) => pips(n) === 1).map(([, w]) => w)) / total;
+  const tilt = (lean: number) => {
+    const rest = new Map([...mix].filter(([n]) => pips(n) > 1).map(([n, w]) => [n, w * Math.exp(-lean * pips(n))]));
+    const restTotal = sum(rest.values());
+    return new Map(
+      [...mix].map(([n, w]) => [n, pips(n) === 1 ? w / total : ((rest.get(n) ?? 0) / restTotal) * (1 - endShare)]),
+    );
+  };
   const target = averageDots(mix) - cut;
   let [low, high] = [0, 12];
   for (let step = 0; step < 30; step++) {

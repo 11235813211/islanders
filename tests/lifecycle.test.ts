@@ -22,7 +22,7 @@ import {
 } from '../shared/engine';
 import { emptyBag } from '../shared/engine/core';
 import { hasAnswered } from '../shared/rules';
-import { EMPTY_ROOM_MS, emptyRoomMs, isBotGame, SAVED_BOT_GAME_HOURS } from '../shared/settings';
+import { EMPTY_ROOM_MS, emptyRoomMs, isBotGame, isSavedGame, SAVED_GAME_HOURS } from '../shared/settings';
 import type { GameState } from '../shared/types';
 import { conserved, grant, inSeatOrder, makeLobby, TEST_NOW as now, seeded, settled } from './fixtures';
 
@@ -313,18 +313,20 @@ describe('bot scheduling', () => {
 });
 
 describe('how long empty rooms stay open', () => {
-  it('keeps a game against bots for a day, and everything else for five minutes', () => {
+  it('keeps a game in progress for a day, and everything else for five minutes', () => {
     const solo = settled(3);
     solo.players[1]!.bot = 'beginner';
     solo.players[2]!.bot = 'beginner';
     expect(isBotGame(solo)).toBe(true);
-    expect(emptyRoomMs(solo)).toBe(SAVED_BOT_GAME_HOURS * 60 * 60 * 1000);
-    // Two people, a lobby, a finished game, or a solo test room are not saved games.
+    expect(emptyRoomMs(solo)).toBe(SAVED_GAME_HOURS * 60 * 60 * 1000);
+    // A game among people is kept too; a lobby, a finished game, or a solo test room is not.
     expect(isBotGame(settled(3))).toBe(false);
-    expect(isBotGame({ ...solo, phase: 'lobby' })).toBe(false);
-    expect(isBotGame({ ...solo, phase: 'finished' })).toBe(false);
-    expect(isBotGame({ ...solo, testMode: true })).toBe(false);
-    expect(emptyRoomMs(settled(3))).toBe(EMPTY_ROOM_MS);
+    expect(isSavedGame(settled(3))).toBe(true);
+    expect(emptyRoomMs(settled(3))).toBe(SAVED_GAME_HOURS * 60 * 60 * 1000);
+    expect(isSavedGame({ ...solo, phase: 'lobby' })).toBe(false);
+    expect(isSavedGame({ ...solo, phase: 'finished' })).toBe(false);
+    expect(isSavedGame({ ...solo, testMode: true })).toBe(false);
+    expect(emptyRoomMs({ ...solo, phase: 'lobby' })).toBe(EMPTY_ROOM_MS);
   });
 });
 

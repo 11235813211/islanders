@@ -7,7 +7,7 @@ import { advanceTime, applyAction, candyRun, emptyBag, getView, resourceCount } 
 import { CANDY_SPARE, candyPicks } from '../shared/engine/candy';
 import { boardFor } from '../shared/engine/lobby';
 import { buildBoard } from '../shared/maps';
-import { neighborKeys, pips } from '../shared/maps/balance';
+import { neighborKeys, numberMix, pips, poorerMix } from '../shared/maps/balance';
 import { trainCuts } from '../shared/maps/candy-board';
 import { candyGraph, parseCandyRoutes } from '../shared/maps/candy-train';
 import { baseGameDesign } from '../shared/maps/edit';
@@ -152,6 +152,15 @@ function trainDesign(dots?: number): BoardDesign {
 }
 
 describe('numbers beside a candy train', () => {
+  it('lean toward 3, 4, 10 and 11, keeping 2 and 12 at their usual share', () => {
+    const base = numberMix(0, false);
+    const poorer = poorerMix(base, 1);
+    const share = (mix: Map<number, number>, n: number) => mix.get(n)! / [...mix.values()].reduce((a, b) => a + b, 0);
+    for (const n of [2, 12]) expect(share(poorer, n)).toBeCloseTo(share(base, n), 5);
+    for (const n of [3, 11]) expect(share(poorer, n)).toBeGreaterThan(share(base, n));
+    for (const n of [6, 8]) expect(share(poorer, n)).toBeLessThan(share(base, n));
+  });
+
   /** Dots beside the track (start half, end half), elsewhere, and equal neighbors touching the track, over many boards. */
   function trainStats(boards: () => Board) {
     const sums = { start: [0, 0], end: [0, 0], rest: [0, 0] };
@@ -182,7 +191,7 @@ describe('numbers beside a candy train', () => {
     };
   }
 
-  it('are drawn poorer, about 1.25 dots near the start and 0.5 near the end, with the rest of the board', () => {
+  it('are drawn poorer, about 0.6 dots near the start and 0.2 near the end, with the rest of the board', () => {
     let seed = 7;
     const random = () => {
       seed = (seed * 16807) % 2147483647;
@@ -192,10 +201,10 @@ describe('numbers beside a candy train', () => {
     const designed = trainStats(() => buildBoard(design, random, { trains: true }).board);
     const standard = trainStats(() => boardFor(null, 'random', random, 4, false, undefined, true).board);
     for (const stats of [designed, standard]) {
-      expect(stats.rest - stats.start).toBeGreaterThan(0.8);
-      expect(stats.rest - stats.start).toBeLessThan(1.6);
-      expect(stats.rest - stats.end).toBeGreaterThan(0.25);
-      expect(stats.rest - stats.end).toBeLessThan(0.9);
+      expect(stats.rest - stats.start).toBeGreaterThan(0.3);
+      expect(stats.rest - stats.start).toBeLessThan(0.9);
+      expect(stats.rest - stats.end).toBeGreaterThan(0);
+      expect(stats.rest - stats.end).toBeLessThan(0.45);
       expect(stats.start).toBeLessThan(stats.end);
     }
   });

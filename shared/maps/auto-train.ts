@@ -9,11 +9,18 @@ import type { Board, CandyTrain } from '../types';
 import { trainNumber } from './candy-train';
 
 /** Walks tried per leg; the snakiest that reaches its length wins. */
-const TRIES = 60;
+const TRIES = 150;
 /** Turns the same way in a row before the track must bend back (three would circle a tile). */
 const MAX_RUN = 2;
 /** Most legs on a sea map, each on its own island where there are enough. */
 const SEA_LEGS = 3;
+/**
+ * Score lost per coastal corner (beside fewer than three land tiles), against 20 per tile off the
+ * tile target: a corner by the sea has fewer tiles to build beside, so the track keeps inland where it can.
+ */
+const COAST_COST = 30;
+/** Chance a step picks among inland corners only, when there are any. */
+const INLAND_STEP = 0.9;
 
 interface Graph {
   /** Corner → corners one edge with land beside it away, with the land tiles' centers. */
@@ -92,7 +99,10 @@ function walk(
       return !before || run < MAX_RUN || turn(graph, before, here, c) !== last;
     });
     if (!options.length) break;
-    const pick = options[Math.floor(random() * options.length)]!;
+    // Inland corners are likelier steps, so more walks stay off the coast.
+    const inland = options.filter(c => (graph.tiles.get(c)?.length ?? 0) >= 3);
+    const pool = inland.length && random() < INLAND_STEP ? inland : options;
+    const pick = pool[Math.floor(random() * pool.length)]!;
     if (before) {
       const t = turn(graph, before, here, pick);
       run = t === last ? run + 1 : 1;
@@ -118,6 +128,11 @@ function snakiness(graph: Graph, path: string[]): number {
   return score;
 }
 
+/** Corners of the path beside the sea (or the board's edge). */
+function coastal(graph: Graph, path: string[]): number {
+  return path.filter(c => (graph.tiles.get(c)?.length ?? 0) < 3).length;
+}
+
 /** The land tiles a path borders: those with one of its corners (where its picks come from). */
 function bordered(graph: Graph, path: string[], into = new Set<string>()): Set<string> {
   for (const c of path) for (const h of graph.tiles.get(c) ?? []) into.add(h);
@@ -131,7 +146,8 @@ interface Leg {
 
 /**
  * The best of TRIES walks of `length` corners among `corners` (either rail side): full length
- * first, then bordering closest to `tiles` new land tiles (beyond those in `taken`), then snakiest.
+ * first, then bordering closest to `tiles` new land tiles (beyond those in `taken`) with the fewest
+ * coastal corners, then snakiest.
  */
 function bestLeg(
   graph: Graph,
@@ -149,7 +165,11 @@ function bestLeg(
     const side = random() < 0.5 ? 1 : -1;
     const path = walk(graph, starts[Math.floor(random() * starts.length)]!, length, side, blocked, random);
     const added = bordered(graph, path, new Set(taken)).size - taken.size;
-    const score = Math.min(path.length, length) * 1000 - Math.abs(added - tiles) * 20 + snakiness(graph, path);
+    const score =
+      Math.min(path.length, length) * 1000 -
+      Math.abs(added - tiles) * 20 -
+      coastal(graph, path) * COAST_COST +
+      snakiness(graph, path);
     if (score > bestScore) {
       best = { vertexIds: path, side };
       bestScore = score;

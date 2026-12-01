@@ -1,12 +1,12 @@
 import { Bookmark, LogOut } from 'lucide-react';
-import { isBotGame, SAVED_BOT_GAME_HOURS } from '../../../shared/settings';
+import { isBotGame, SAVED_GAME_HOURS } from '../../../shared/settings';
 import type { GameView } from '../../../shared/types';
 import { GameDialog } from '../TradePanel';
 
 /** Where a saved game can be picked up again: the account's room list, or the room code for a guest. */
 function resumeHint(view: GameView, signedIn: boolean): string {
   const where = signedIn ? 'from My rooms' : `with code ${view.roomId}`;
-  return `Save it and come back ${where} within ${SAVED_BOT_GAME_HOURS} hours, or end it now.`;
+  return `Save it and come back ${where} within ${SAVED_GAME_HOURS} hours, or end it now.`;
 }
 
 /**
