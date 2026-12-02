@@ -130,6 +130,6 @@ describe('guest names', () => {
 
   it('accepts color choices only from the palette', () => {
     expect(validateAction({ type: 'choose-color', color: 'green' })).toEqual({ type: 'choose-color', color: 'green' });
-    expect(() => validateAction({ type: 'choose-color', color: 'yellow' })).toThrow();
+    expect(() => validateAction({ type: 'choose-color', color: 'gold' })).toThrow();
   });
 });

@@ -140,6 +140,7 @@ export const PLAYER_COLOR_IDS = [
   'purple',
   'pink',
   'teal',
+  'yellow',
 ] as const;
 export type PlayerColor = (typeof PLAYER_COLOR_IDS)[number];
 /** Bot strength. Advanced is the default, and also plays turns that time out. */

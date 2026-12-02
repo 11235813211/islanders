@@ -66,7 +66,7 @@ describe('the 7–8 player island', () => {
     expect(g.developmentDeck).toHaveLength(43);
     const total = (r: 'ore') => g.bank[r] + g.players.reduce((n, p) => n + p.resources[r], 0);
     expect(total('ore')).toBe(30);
-    expect(Object.keys(PLAYER_COLORS)).toHaveLength(10);
+    expect(Object.keys(PLAYER_COLORS)).toHaveLength(11);
   });
 });
 

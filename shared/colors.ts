@@ -17,6 +17,7 @@ export const PLAYER_COLORS: Record<PlayerColor, { label: string; fill: string; i
   purple: { label: 'Purple', fill: '#8a3cd8', ink: '#ffffff', accent: '#8a3cd8' },
   pink: { label: 'Pink', fill: '#ee5ea6', ink: '#2e0619', accent: '#d23f8a' },
   teal: { label: 'Teal', fill: '#17b4c6', ink: '#03252b', accent: '#0e8f9e' },
+  yellow: { label: 'Yellow', fill: '#f4c21b', ink: '#2b2100', accent: '#b88d00' },
 };
 
 /** CSS variables for a seat: --player-color, --player-ink, --player-accent. */
@@ -35,6 +36,7 @@ export const DEFAULT_COLOR_ORDER: readonly PlayerColor[] = [
   'purple',
   'pink',
   'teal',
+  'yellow',
   'brown',
   'black',
 ];

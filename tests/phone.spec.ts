@@ -85,6 +85,10 @@ test('the home screen and lobby fit a phone', async ({ page }) => {
   const maps = (await page.locator('.mode-card').getByRole('button', { name: 'Choose map' }).boundingBox())!;
   expect(maps.x + maps.width).toBeLessThanOrEqual(card.x + card.width);
   await page.locator('.mode-card').screenshot({ path: 'test-results/phone-map-card.png' });
+  // Every seat color wraps inside the picker.
+  const colors = page.getByRole('radiogroup', { name: 'Your color' });
+  await expectNoSpill(colors);
+  await colors.screenshot({ path: 'test-results/phone-colors.png' });
   await page.screenshot({ path: 'test-results/iphone-lobby.png', fullPage: true });
 });
 
