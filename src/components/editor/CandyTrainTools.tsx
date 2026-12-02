@@ -1,20 +1,18 @@
-import { ArrowLeftRight, FlipHorizontal2, Pause, Play, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, Eraser, FlipHorizontal2, Pause, Play, Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { BoardDesign } from '../../../shared/maps';
-import {
-  CANDY_LIMITS,
-  canFlipRail,
-  DEFAULT_TRAIN_DOTS,
-  numbersWithDots,
-  replaceCandyRoute,
-  TRAIN_DOTS,
-} from '../../../shared/maps/candy-train';
+import { canFlipRail, deleteCandyRoute, replaceCandyRoute, reverseCandyRoute } from '../../../shared/maps/candy-edit';
+import { CANDY_LIMITS, DEFAULT_TRAIN_DOTS, numbersWithDots, TRAIN_DOTS } from '../../../shared/maps/candy-train';
 import type { CandyRoute } from '../../../shared/maps/types';
 import './candy.css';
 
 export interface CandyTrainControls {
+  /** The train being edited; past the last one while a new train waits for its first edge. */
   route: number;
   select: (route: number) => void;
+  /** Taps remove track (as Shift does). */
+  erasing: boolean;
+  erase: (on: boolean) => void;
   paused: boolean;
   pause: () => void;
 }
@@ -49,10 +47,11 @@ function IconButton({
 }
 
 /** What the hint line says about the selected route. */
-function routeHint(route: CandyRoute | undefined, index: number): string {
-  if (!route) return 'Add a route to begin.';
-  if (!route.corners.length) return 'Tap a corner to start, then tap or drag along the highlighted edges.';
-  return `Train ${index + 1} · ${Math.max(0, route.corners.length - 1)} edges. Drag along a highlighted edge to extend; tap an earlier corner to shorten.`;
+function routeHint(route: CandyRoute | undefined, { route: index, erasing }: CandyTrainControls): string {
+  if (erasing) return 'Tap or drag along track to remove it.';
+  if (!route || route.corners.length < 2) return 'Tap an edge to start a train.';
+  const edges = route.corners.length - 1;
+  return `Train ${index + 1} · ${edges} edge${edges === 1 ? '' : 's'}. Tap or drag on from either end; Shift-click removes track; tap another train to edit it.`;
 }
 
 /** Either roll with the route's dots (drawn each game), or one exact roll. */
@@ -115,7 +114,7 @@ export default function CandyTrainTools({
           onChange={e => controls.select(Number(e.target.value))}
           disabled={!routes.length}
         >
-          {!routes.length && <option value="">No route</option>}
+          {!route && <option value="">{routes.length ? 'New train' : 'No train'}</option>}
           {routes.map((_, i) => (
             <option key={i} value={i}>
               Train {i + 1}
@@ -123,20 +122,20 @@ export default function CandyTrainTools({
           ))}
         </select>
         <IconButton
-          label="New train route"
-          disabled={routes.length >= CANDY_LIMITS.routes}
+          label="New train"
+          disabled={!route || routes.length >= CANDY_LIMITS.routes}
           onClick={() => {
-            edit(d => ({ ...d, candyRoutes: [...(d.candyRoutes ?? []), { corners: [], side: 1 }] }));
             controls.select(routes.length);
+            controls.erase(false);
           }}
         >
           <Plus size={18} />
         </IconButton>
         <IconButton
-          label="Delete route"
+          label="Delete train"
           disabled={!route}
           onClick={() => {
-            edit(d => ({ ...d, candyRoutes: d.candyRoutes?.filter((_, i) => i !== controls.route) }));
+            edit(d => deleteCandyRoute(d, controls.route));
             controls.select(Math.max(0, controls.route - 1));
           }}
         >
@@ -161,11 +160,12 @@ export default function CandyTrainTools({
         </fieldset>
         <RollChoice route={route} dots={dots} update={update} />
         <IconButton
-          label="Remove last"
-          disabled={!route?.corners.length}
-          onClick={() => update(r => ({ ...r, corners: r.corners.slice(0, -1) }))}
+          label="Erase track"
+          disabled={!routes.length}
+          pressed={controls.erasing}
+          onClick={() => controls.erase(!controls.erasing)}
         >
-          <Undo2 size={18} />
+          <Eraser size={18} />
         </IconButton>
         <IconButton
           label="Flip rail side"
@@ -175,9 +175,9 @@ export default function CandyTrainTools({
           <FlipHorizontal2 size={18} />
         </IconButton>
         <IconButton
-          label="Reverse route"
+          label="Flip direction"
           disabled={!route || route.corners.length < 2}
-          onClick={() => update(r => ({ ...r, corners: [...r.corners].reverse(), side: r.side === 1 ? -1 : 1 }))}
+          onClick={() => update(reverseCandyRoute)}
         >
           <ArrowLeftRight size={18} />
         </IconButton>
@@ -189,7 +189,7 @@ export default function CandyTrainTools({
           {controls.paused ? <Play size={18} /> : <Pause size={18} />}
         </IconButton>
       </div>
-      <p>{routeHint(route, controls.route)}</p>
+      <p>{routeHint(route, controls)}</p>
     </section>
   );
 }

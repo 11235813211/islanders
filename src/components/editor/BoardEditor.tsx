@@ -59,18 +59,22 @@ export default function BoardEditor({
   const [tool, setTool] = useState<Tool>('select');
   const [trainRoute, setTrainRoute] = useState(0);
   const [trainPaused, setTrainPaused] = useState(false);
-  const train: CandyTrainControls = {
-    route: trainRoute,
-    select: setTrainRoute,
-    paused: trainPaused,
-    pause: () => setTrainPaused(p => !p),
-  };
+  const [trainErasing, setTrainErasing] = useState(false);
   const [brush, setBrush] = useState<DesignKind>('gold');
   const [linkLetter, setLinkLetter] = useState<string | null>('A');
   const [routeTarget, setRouteTarget] = useState<RouteTarget>({ route: 0, zone: 'start' });
   /** Which version (by player count) is being edited: null for the main layout. */
   const [version, setVersionState] = useState<number | null>(null);
   const shown = useMemo(() => design && showVersion(design, version), [design, version]);
+  const train: CandyTrainControls = {
+    route: trainRoute,
+    select: setTrainRoute,
+    // Without a train there is nothing to erase, so taps start one.
+    erasing: trainErasing && !!shown?.candyRoutes?.length,
+    erase: setTrainErasing,
+    paused: trainPaused,
+    pause: () => setTrainPaused(p => !p),
+  };
   const [message, setMessage] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
   const [panel, setPanel] = useState<'inspector' | null>(null);
@@ -430,8 +434,9 @@ export default function BoardEditor({
           {collapsed ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </button>
         <p className="editor-hint">
-          <strong>{active.label}:</strong> {active.hint}. Space-drag sea · Shift-drag land · Ctrl/⌘-drag{' '}
-          {KIND_LABELS[brush].toLowerCase()} · Alt-drag delete · Click a number to raise it, Shift-click to lower
+          <strong>{active.label}:</strong> {active.hint}. Space-drag sea ·{tool === 'train' ? '' : ' Shift-drag land ·'}{' '}
+          Ctrl/⌘-drag {KIND_LABELS[brush].toLowerCase()} · Alt-drag delete · Click a number to raise it, Shift-click to
+          lower
         </p>
       </section>
       <aside className="editor-inspector" aria-label="Settings">

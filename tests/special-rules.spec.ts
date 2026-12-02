@@ -165,6 +165,8 @@ test('the editor sets setup rounds, extra pieces, and paints routes; the panel f
   page,
 }) => {
   await signIn(page);
+  // Nothing is saved, so don't hold the board's real lock: editor.spec.ts opens the same board.
+  await page.route('**/api/boards/outer-isles/lock', route => route.fulfill({ json: { ok: true } }));
   await page.goto('/#editor');
   await page.getByRole('dialog', { name: 'Boards' }).getByRole('button', { name: 'Edit Outer Isles' }).click();
   const panel = page.getByRole('complementary', { name: 'Settings' });

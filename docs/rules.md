@@ -121,7 +121,7 @@ Christmas, or Christmas Candy. Either Christmas choice brings Christmas pieces a
 (Santa); Christmas Candy also sets `christmas`. Settings: `santa.test.ts`; lobby, game table,
 and phone: `christmas-ui.spec.ts`, `candy-game.spec.ts`, `phone.spec.ts`.
 
-**Candy trains** (our own rule). The board editor's Train tool draws up to four tracks per layout
+**Candy trains** (our own rule). The board editor's Train tool draws up to four tracks per layout (edits in `maps/candy-edit.ts`)
 along land corners; the first corner is the start station. Rails run beside the edges on one side,
 always the land side (`railSideIsLand` in `maps/candy-train.ts`, `candy-train.test.ts`). Each track's number is drawn each game
 from the two rolls with the dots set in the editor, or is the exact roll the editor pinned (`roll`; default four dots: a 5 or a 9; `trainNumber`

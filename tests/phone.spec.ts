@@ -421,10 +421,25 @@ test('Christmas Candy: preview the tiles and draw a train route by touch', async
   await expectNoSpill(dialog);
   await dialog.getByRole('button', { name: 'Close candy art' }).tap();
   await page.getByRole('button', { name: 'Train', exact: true }).tap();
-  await page.getByRole('button', { name: 'New train route' }).tap();
-  await page.getByRole('button', { name: 'Start train at 0,0,0', exact: true }).tap();
-  await page.getByRole('button', { name: 'Train corner 0,0,1', exact: true }).tap();
+  await page
+    .getByRole('button', { name: /^Start train on/ })
+    .first()
+    .tap();
   await expect(page.locator('.candy-station')).toHaveCount(2);
+  await page
+    .getByRole('button', { name: /^Extend train start/ })
+    .first()
+    .tap();
+  const tools = page.getByRole('region', { name: 'Candy train routes' });
+  await expect(tools).toContainText('2 edges');
+  await page.getByRole('button', { name: 'Erase track', exact: true }).tap();
+  await page.getByRole('button', { name: 'Train 1 track 1', exact: true }).tap();
+  await page.getByRole('button', { name: 'Train 1 track 1', exact: true }).tap();
+  await expect(page.locator('.candy-station')).toHaveCount(0);
+  await page
+    .getByRole('button', { name: /^Start train on/ })
+    .first()
+    .tap();
   await expectNoSpill(page.locator('.editor-bar'));
   expect((await page.locator('.editor-canvas').boundingBox())!.height).toBeGreaterThan(220);
   await page.screenshot({ path: 'test-results/phone-candy-train.png' });

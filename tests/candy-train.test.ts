@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { buildBoard } from '../shared/maps';
 import {
+  candyEdgeAt,
+  candyEdges,
+  candyExtensionAt,
   candyExtensions,
-  candyGraph,
-  candyStepAt,
+  candyTracksAt,
   canFlipRail,
+  eraseCandyEdge,
   extendCandyRoute,
-  parseCandyRoutes,
-  railSideIsLand,
-} from '../shared/maps/candy-train';
+  reverseCandyRoute,
+  startCandyRoute,
+} from '../shared/maps/candy-edit';
+import { candyGraph, parseCandyRoutes, railSideIsLand } from '../shared/maps/candy-train';
 import { newDesign, paint } from '../shared/maps/edit';
 import { designFor } from '../shared/maps/types';
 import { parseDesign } from '../shared/maps/validate';
@@ -26,51 +30,83 @@ function design() {
 }
 
 describe('candy railway editing', () => {
-  it('joins aliases of the same physical corner, rejects gaps, and trims earlier corners', () => {
+  it('starts on an edge, grows from either end, and rejects gaps and corners it already has', () => {
     let d = design();
-    const graph = candyGraph(d.tiles);
-    expect(new Set(graph.values()).size).toBe(10);
-    d = extendCandyRoute(d, 0, '0,0,0');
-    const gap = extendCandyRoute(d, 0, '0,0,3');
-    expect(gap).toBe(d);
-    d = extendCandyRoute(d, 0, '0,0,1');
-    d = extendCandyRoute(d, 0, '0,0,2');
-    expect(d.candyRoutes![0]!.corners).toHaveLength(3);
-    d = extendCandyRoute(d, 0, '0,0,1');
-    expect(d.candyRoutes![0]!.corners).toEqual(['0,0,0', '0,0,1']);
+    expect(new Set(candyGraph(d.tiles).values()).size).toBe(10);
+    expect(candyEdges(d)).toHaveLength(11);
+    expect(startCandyRoute(d, 0, '0,0,0', '0,0,3')).toBe(d);
+    d = startCandyRoute(d, 0, '0,0,1', '0,0,2');
+    expect(extendCandyRoute(d, 0, 'end', '0,0,0')).toBe(d);
+    d = extendCandyRoute(d, 0, 'start', '0,0,0');
+    d = extendCandyRoute(d, 0, 'end', '0,0,3');
+    expect(d.candyRoutes![0]!.corners).toEqual(['0,0,0', '0,0,1', '0,0,2', '0,0,3']);
+    expect(extendCandyRoute(d, 0, 'end', '0,0,1')).toBe(d);
+    expect(parseCandyRoutes(d.candyRoutes, d.tiles)).toEqual(d.candyRoutes);
+    // Past the last route, an edge adds a train, up to the limit.
+    for (let i = 1; i < 4; i++) d = startCandyRoute(d, i, '0,0,1', '0,0,2');
+    expect(d.candyRoutes).toHaveLength(4);
+    expect(startCandyRoute(d, 4, '0,0,1', '0,0,2')).toBe(d);
   });
 
-  it('keeps the rails on land: the first edge picks its side, later edges and flips stay dry', () => {
+  it('keeps the rails on land: an edge picks its side, later edges and flips stay dry', () => {
     let d = design();
     const graph = candyGraph(d.tiles);
     // Counterclockwise around tile 0,0 puts side 1 outside, over the sea.
-    d = extendCandyRoute(d, 0, '0,0,3');
-    d = extendCandyRoute(d, 0, '0,0,2');
+    d = startCandyRoute(d, 0, '0,0,3', '0,0,2');
     expect(d.candyRoutes![0]).toMatchObject({ corners: ['0,0,3', '0,0,2'], side: -1 });
     expect(railSideIsLand(d.tiles, graph.get('0,0,3')!, graph.get('0,0,2')!, 1)).toBe(false);
     expect(canFlipRail(d, 0)).toBe(false);
-    // From corner 2 only the edge around tile 0,0 keeps land on the rail side.
-    expect(candyExtensions(d, 0)).toEqual([graph.get('0,0,1')!.key]);
-    // A route along the shared edge has land both ways and may flip.
-    const shared = extendCandyRoute(extendCandyRoute(design(), 0, '0,0,5'), 0, '0,0,0');
+    expect(candyExtensions(d, 0).map(e => [e.end, e.to.key])).toEqual([
+      ['start', graph.get('0,0,4')!.key],
+      ['end', graph.get('0,0,1')!.key],
+    ]);
+    // Reversing keeps the rails where they are.
+    expect(reverseCandyRoute(d.candyRoutes![0]!)).toMatchObject({ corners: ['0,0,2', '0,0,3'], side: 1 });
+    // A route along the shared edge has land both ways, so it may flip, or grow along either coast.
+    const shared = startCandyRoute(design(), 0, '0,0,5', '0,0,0');
     expect(canFlipRail(shared, 0)).toBe(true);
+    expect(candyExtensions(shared, 0)).toHaveLength(4);
+    for (const { end, to } of candyExtensions(shared, 0)) {
+      const next = extendCandyRoute(shared, 0, end, to.key);
+      expect(next.candyRoutes![0]!.corners).toHaveLength(3);
+      expect(parseCandyRoutes(next.candyRoutes, d.tiles)).toEqual(next.candyRoutes);
+    }
     // A saved route over the sea switches to its dry side, or is cut at its first wet edge.
     expect(parseCandyRoutes([{ corners: ['0,0,3', '0,0,2'], side: 1 }], d.tiles)[0]!.side).toBe(-1);
     const wet = parseCandyRoutes([{ corners: ['0,0,4', '0,0,5', '0,0,0', '1,0,1'], side: 1 }], d.tiles)[0]!;
     expect(wet).toEqual({ corners: ['0,0,4', '0,0,5', '0,0,0'], side: 1 });
   });
 
-  it('reads a tap past an edge middle as that edge, and a tap on an earlier corner as a trim', () => {
+  it('erases an edge, keeping the longer part, and removes a train without edges', () => {
+    const d = design();
+    d.candyRoutes = [{ corners: ['0,0,0', '0,0,1', '0,0,2', '0,0,3'], side: 1, dots: 2 }];
+    const corners = (edge: number) => eraseCandyEdge(d, 0, edge).candyRoutes![0]!.corners;
+    expect(corners(0)).toEqual(['0,0,1', '0,0,2', '0,0,3']);
+    expect(corners(1)).toEqual(['0,0,0', '0,0,1']);
+    expect(corners(2)).toEqual(['0,0,0', '0,0,1', '0,0,2']);
+    expect(eraseCandyEdge(d, 0, 3)).toBe(d);
+    d.candyRoutes = [{ corners: ['0,0,0', '0,0,1'], side: 1 }];
+    expect(eraseCandyEdge(d, 0, 0).candyRoutes).toEqual([]);
+  });
+
+  it('finds the edge, extension or train at a point', () => {
     let d = design();
     const graph = candyGraph(d.tiles);
     const at = (key: string) => graph.get(key)!;
-    expect(candyStepAt(d, 0, at('0,0,0'))).toBe('0,0,0');
-    d = extendCandyRoute(d, 0, '0,0,0');
-    const mid = { x: (at('0,0,0').x + at('0,0,1').x) / 2, y: (at('0,0,0').y + at('0,0,1').y) / 2 };
-    expect(candyStepAt(d, 0, mid)).toBe('0,0,1');
-    d = extendCandyRoute(extendCandyRoute(d, 0, '0,0,1'), 0, '0,0,2');
-    expect(candyStepAt(d, 0, at('0,0,0'))).toBe('0,0,0');
-    expect(candyStepAt(d, 0, { x: 9999, y: 0 })).toBeNull();
+    const mid = (a: string, b: string) => ({ x: (at(a).x + at(b).x) / 2, y: (at(a).y + at(b).y) / 2 });
+    const edge = candyEdgeAt(d, mid('0,0,0', '0,0,1'), 24)!;
+    expect(edge.map(p => p.key).sort()).toEqual([at('0,0,0').key, at('0,0,1').key].sort());
+    expect(candyEdgeAt(d, { x: 9999, y: 0 }, 24)).toBeNull();
+    d = startCandyRoute(d, 0, '0,0,1', '0,0,2');
+    expect(candyExtensionAt(d, 0, mid('0,0,0', '0,0,1'), 24)?.item).toMatchObject({ end: 'start' });
+    expect(candyExtensionAt(d, 0, mid('0,0,2', '0,0,3'), 24)?.item).toMatchObject({ end: 'end' });
+    expect(candyExtensionAt(d, 0, mid('0,0,2', '0,0,3'), 24, 'start')).toBeNull();
+    // A point on the rails counts as much as one on the edge.
+    expect(candyTracksAt(d, mid('0,0,1', '0,0,2'), 10, 15)).toMatchObject([{ route: 0, edge: 0, distance: 0 }]);
+    const m = mid('0,0,1', '0,0,2');
+    const r = Math.hypot(m.x, m.y);
+    const rails = { x: m.x * (1 - 15 / r), y: m.y * (1 - 15 / r) };
+    expect(candyTracksAt(d, rails, 10, 15)[0]!.distance).toBeCloseTo(0);
   });
 
   it('round-trips routes through server validation and keeps them out of game board rules', () => {

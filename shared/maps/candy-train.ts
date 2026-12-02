@@ -72,89 +72,8 @@ export function railSideIsLand(tiles: DesignTile[], a: RailPoint, b: RailPoint, 
 }
 
 /** Whether every edge of `corners` has land on `side`. */
-function railDry(tiles: DesignTile[], graph: Map<string, RailCorner>, corners: string[], side: 1 | -1): boolean {
+export function railDry(tiles: DesignTile[], graph: Map<string, RailCorner>, corners: string[], side: 1 | -1): boolean {
   return corners.slice(1).every((key, i) => railSideIsLand(tiles, graph.get(corners[i]!)!, graph.get(key)!, side));
-}
-
-/**
- * Corners the route can grow to from its last corner (all corners while it is empty). The first
- * edge may go either way, since its side is picked to suit it; later ones need land on the rail side.
- */
-export function candyExtensions(design: BoardDesign, index: number): string[] {
-  const route = design.candyRoutes?.[index];
-  if (!route || route.corners.length >= CANDY_LIMITS.corners) return [];
-  const graph = candyGraph(design.tiles);
-  const keys = route.corners.map(k => graph.get(k)?.key);
-  const last = keys.at(-1) ? graph.get(keys.at(-1)!) : undefined;
-  if (!last) return [...new Set([...graph.values()].map(p => p.key))];
-  return [...last.neighbors].filter(
-    key =>
-      !keys.includes(key) && (keys.length === 1 || railSideIsLand(design.tiles, last, graph.get(key)!, route.side)),
-  );
-}
-
-/** Extend a route one edge, or trim back to an already selected corner. */
-export function extendCandyRoute(design: BoardDesign, index: number, key: string): BoardDesign {
-  const routes = design.candyRoutes ?? [];
-  const route = routes[index];
-  if (!route) return design;
-  const graph = candyGraph(design.tiles);
-  const corner = graph.get(key);
-  if (!corner) return design;
-  const canonical = route.corners.map(k => graph.get(k)?.key);
-  const existing = canonical.indexOf(corner.key);
-  if (existing >= 0)
-    return replaceCandyRoute(design, index, { ...route, corners: route.corners.slice(0, existing + 1) });
-  if (!candyExtensions(design, index).includes(corner.key)) return design;
-  const first = route.corners.length === 1 ? graph.get(canonical[0]!) : undefined;
-  // The first edge picks the side with land; the rest of the route keeps it.
-  const side = first && !railSideIsLand(design.tiles, first, corner, route.side) ? (-route.side as 1 | -1) : route.side;
-  return replaceCandyRoute(design, index, { ...route, side, corners: [...route.corners, corner.key] });
-}
-
-/** Whether the route's rails can switch to its other side without running into the sea. */
-export function canFlipRail(design: BoardDesign, index: number): boolean {
-  const route = design.candyRoutes?.[index];
-  if (!route) return false;
-  return railDry(design.tiles, candyGraph(design.tiles), route.corners, -route.side as 1 | -1);
-}
-
-/**
- * Where a tap or drag at `p` takes the route: the corner past the nearer half of a highlighted
- * edge, an earlier corner to trim back to, or (while empty) the corner to start at. `reach` is how
- * close the point must be; a drag passes a smaller one so it extends only once past an edge's middle.
- */
-export function candyStepAt(design: BoardDesign, index: number, p: RailPoint, reach = 26): string | null {
-  const route = design.candyRoutes?.[index];
-  if (!route) return null;
-  const graph = candyGraph(design.tiles);
-  const keys = route.corners.map(k => graph.get(k)?.key).filter((k): k is string => !!k);
-  const last = keys.length ? graph.get(keys.at(-1)!)! : undefined;
-  let best: string | null = null;
-  let distance = reach;
-  const consider = (key: string, d: number) => {
-    if (d < distance) {
-      best = key;
-      distance = d;
-    }
-  };
-  for (const key of candyExtensions(design, index)) {
-    const b = graph.get(key)!;
-    if (!last) consider(key, Math.hypot(p.x - b.x, p.y - b.y));
-    else consider(key, segmentDistance(p, { x: (last.x + b.x) / 2, y: (last.y + b.y) / 2 }, b));
-  }
-  for (const key of keys.slice(0, -1)) {
-    const c = graph.get(key)!;
-    consider(key, Math.hypot(p.x - c.x, p.y - c.y));
-  }
-  return best;
-}
-
-function segmentDistance(p: RailPoint, a: RailPoint, b: RailPoint): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
 }
 
 /**
@@ -169,11 +88,6 @@ function keepDry(tiles: DesignTile[], graph: Map<string, RailCorner>, route: Can
     .slice(1)
     .findIndex((key, i) => !railSideIsLand(tiles, graph.get(route.corners[i]!)!, graph.get(key)!, route.side));
   return { ...route, corners: route.corners.slice(0, wet + 1) };
-}
-
-/** Update one railway while preserving the editor's snapshot undo history. */
-export function replaceCandyRoute(design: BoardDesign, index: number, route: CandyRoute): BoardDesign {
-  return { ...design, candyRoutes: design.candyRoutes?.map((r, i) => (i === index ? route : r)) };
 }
 
 /** Reject malformed, oversized, disconnected, or self-intersecting saved routes; keep their rails off the sea. */

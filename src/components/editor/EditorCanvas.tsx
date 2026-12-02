@@ -10,7 +10,6 @@ import {
 } from 'react';
 import { HEX_RADIUS, hexCenter } from '../../../shared/board';
 import { type BoardDesign, type DesignKind, tileKey } from '../../../shared/maps';
-import { candyExtensions, candyStepAt, extendCandyRoute } from '../../../shared/maps/candy-train';
 import { cellAt, paint, sideAt, stepNumber, toggleHarbor, toggleNoStart, updateTile } from '../../../shared/maps/edit';
 import { inRouteZone, paintRoute, type RouteTarget } from '../../../shared/maps/special-edit';
 import { ArtDefs, SEA } from '../../art';
@@ -20,6 +19,7 @@ import type { CandyTrainControls } from './CandyTrainTools';
 import EditorLayer from './EditorLayer';
 import IslandLeanings from './IslandLeanings';
 import { applyLink, linkChoice } from './LinkPicker';
+import { useTrainTool } from './useTrainTool';
 
 /** Toolbar tools, plus the painting tools held keys switch to (sea, land, brush, erase). */
 export type Tool =
@@ -43,7 +43,7 @@ type Edit = (change: (design: BoardDesign) => BoardDesign, group?: string) => vo
 
 /**
  * The tool a press uses: held keys override the toolbar (Space paints sea, Alt erases, Shift paints
- * land, Ctrl/⌘ paints the brush).
+ * land, Ctrl/⌘ paints the brush). With the train tool, Shift erases track instead.
  */
 function pressTool(
   event: { altKey: boolean; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean },
@@ -52,7 +52,7 @@ function pressTool(
 ): Tool {
   if (space) return 'sea';
   if (event.altKey) return 'erase';
-  if (event.shiftKey) return 'land';
+  if (event.shiftKey && tool !== 'train') return 'land';
   if (event.ctrlKey || event.metaKey) return 'brush';
   return tool;
 }
@@ -131,6 +131,7 @@ export default function EditorCanvas({
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const designRef = useRef(design);
   designRef.current = design;
+  const trainTool = useTrainTool(designRef, edit, train);
 
   useLayoutEffect(() => {
     const element = root.current!;
@@ -244,7 +245,10 @@ export default function EditorCanvas({
     root.current!.setPointerCapture?.(event.pointerId);
     const point = toBoard(event.clientX, event.clientY);
     const active = pressTool(event, tool, space.current);
-    const pan = event.button === 1 || event.button === 2 || active === 'select';
+    const other = event.button === 1 || event.button === 2;
+    // A train press on no track or highlighted edge drags the view.
+    const grabbed = active === 'train' && !other && trainTool.grab(point, event.shiftKey);
+    const pan = other || active === 'select' || (active === 'train' && !grabbed);
     press.current = {
       tool: active,
       group: `stroke-${Date.now()}-${Math.random()}`,
@@ -255,7 +259,6 @@ export default function EditorCanvas({
       screen: { x: event.clientX, y: event.clientY },
       add: !inRouteZone(design, routeTarget, cellAt(point.x, point.y).q, cellAt(point.x, point.y).r),
     };
-    if (!pan && active === 'train') trainStep(point, press.current.group, true);
     // Link and route clicks toggle (see click), so only drags paint them.
     if (!pan && PAINTING.includes(active) && active !== 'link' && active !== 'route') strokeTo(point);
   }
@@ -294,9 +297,10 @@ export default function EditorCanvas({
       return;
     }
     if (current.tool === 'train') {
-      if (Math.hypot(event.clientX - current.screen.x, event.clientY - current.screen.y) > CLICK_SLOP)
-        current.moved = true;
-      trainStep(point, current.group, false);
+      const moved = Math.hypot(event.clientX - current.screen.x, event.clientY - current.screen.y);
+      if (!current.moved && moved <= CLICK_SLOP) return;
+      current.moved = true;
+      trainTool.drag(point, current.group);
       return;
     }
     const start = cellAt(current.start.x, current.start.y);
@@ -305,29 +309,13 @@ export default function EditorCanvas({
     if (PAINTING.includes(current.tool)) strokeTo(point);
   }
 
-  /**
-   * The train tool acts on press, so a tap and the start of a drag are the same step; one press is
-   * one undo. A drag then extends past each highlighted edge's middle, or steps back one corner.
-   */
-  function trainStep(point: { x: number; y: number }, group: string, tap: boolean) {
-    const d = designRef.current;
-    const key = candyStepAt(d, train.route, point, tap ? 26 : 14);
-    if (!key) return;
-    const corners = d.candyRoutes?.[train.route]?.corners ?? [];
-    if (!tap && !candyExtensions(d, train.route).includes(key) && key !== corners.at(-2)) return;
-    const next = extendCandyRoute(d, train.route, key);
-    if (next === d || next.candyRoutes?.[train.route]?.corners.length === corners.length) return;
-    // Until the canvas re-renders, the next move must see this step.
-    designRef.current = next;
-    edit(latest => extendCandyRoute(latest, train.route, key), group);
-  }
-
   function up(event: ReactPointerEvent) {
     touches.current.delete(event.pointerId);
     const current = press.current;
     press.current = null;
-    if (!current || current.moved || current.tool === 'train' || event.button === 1 || event.button === 2) return;
-    click(current.start, current.tool);
+    if (!current || current.moved || event.button === 1 || event.button === 2) return;
+    if (current.tool === 'train') trainTool.tap(current.group);
+    else click(current.start, current.tool);
   }
 
   // The tiles re-render only when the board or tool changes, not on every pan or pinch frame.
@@ -382,11 +370,7 @@ export default function EditorCanvas({
         {defs}
         {layer}
         {tool === 'train' && (
-          <CandyTrainTargets
-            design={design}
-            route={train.route}
-            choose={key => edit(d => extendCandyRoute(d, train.route, key))}
-          />
+          <CandyTrainTargets design={design} route={train.route} erasing={train.erasing} activate={trainTool.act} />
         )}
         {hover && tool !== 'train' && (
           <polygon

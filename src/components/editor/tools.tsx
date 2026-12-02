@@ -38,7 +38,7 @@ export const TOOLS: { tool: Tool; key: string; label: string; icon: ReactNode; h
     key: 't',
     label: 'Train',
     icon: <TrainFront size={17} />,
-    hint: 'Add a train route, tap a corner to start, then tap or drag along the highlighted edges',
+    hint: 'Click an edge to start a train, then click or drag from either end. Shift-click removes track; click a train to edit it',
   },
   {
     tool: 'harbor',
