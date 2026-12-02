@@ -4,18 +4,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { candyGraph, type RailPoint } from '../../../../shared/maps/candy-train';
 import type { BoardDesign, CandyRoute } from '../../../../shared/maps/types';
-import type { ClassicResource } from '../../../../shared/types';
+import { CLASSIC_RESOURCES, type ClassicResource } from '../../../../shared/types';
+import { mergePortals, type Portal, TRAIN_COLORS } from './junctions';
 import { cornerDistance, onRail, type RailSample, railPath } from './rail-geometry';
+import { TrackBeds } from './track-bed';
 import { CAR_GAP, CARGO, Car } from './train-car';
 import {
-  CrossingSigns,
-  crossings,
+  type Box,
   END_TUNNEL,
   EndSign,
-  INTO_TUNNEL,
+  keepClear,
   type RailRoad,
-  RoadDeck,
   StartSign,
+  signBox,
+  stationSpot,
   TUNNEL_COLORS,
   Tunnel,
 } from './train-stations';
@@ -119,6 +121,14 @@ function cornerAlongRun(track: RailTrack, paths: RailSample[][], starts: number[
   return starts.at(-1)! + paths.at(-1)!.at(-1)!.distance;
 }
 
+/** A flatcar per kind of candy, each carrying all of that kind; without a load, one of each (the editor). */
+function carLoads(cards: ClassicResource[] | undefined): { resource: ClassicResource; count: number }[] {
+  if (!cards) return CARGO.map(resource => ({ resource, count: 1 }));
+  return CLASSIC_RESOURCES.map(resource => ({ resource, count: cards.filter(c => c === resource).length })).filter(
+    load => load.count > 0,
+  );
+}
+
 function Train({
   track,
   paths,
@@ -130,9 +140,10 @@ function Train({
   seconds: number;
   parked: boolean;
 }) {
-  const cargo = track.cargo ?? CARGO;
+  const cargo = carLoads(track.cargo);
   const first = paths[0]!.at(-1)!.distance;
-  const cars = Math.max(1, Math.min(5, Math.floor((Math.max(first, 60) - 20) / CAR_GAP)));
+  const fits = Math.max(1, Math.min(5, Math.floor((Math.max(first, 60) - 20) / CAR_GAP)));
+  const cars = Math.max(fits, cargo.length);
   const span = cars * CAR_GAP;
   const { starts, end } = runLayout(paths, span);
   // Wholly inside the start tunnel, and wholly inside the end one.
@@ -172,84 +183,10 @@ function Train({
         .sort((a, b) => a.y - b.y)
         .map(p => (
           <g key={p.i} visibility={p.shown ? undefined : 'hidden'}>
-            <Car {...p} cargo={p.i ? cargo[p.i - 1] : undefined} empty={p.i > cargo.length} />
+            <Car {...p} cargo={cargo[p.i - 1]?.resource} count={cargo[p.i - 1]?.count} empty={p.i > cargo.length} />
           </g>
         ))}
     </g>
-  );
-}
-
-/** Distances along a plain point list, so sleepers can be spaced on it. */
-function withDistances(points: RailPoint[]): RailSample[] {
-  let distance = 0;
-  return points.map((p, i) => {
-    if (i) distance += Math.hypot(p.x - points[i - 1]!.x, p.y - points[i - 1]!.y);
-    return { x: p.x, y: p.y, distance };
-  });
-}
-
-/** The rails' line run on INTO_TUNNEL at both ends, under the tunnel mounds. */
-function intoTunnels(path: RailSample[]): RailSample[] {
-  const a = onRail(path, 0);
-  const b = onRail(path, path.at(-1)!.distance);
-  return withDistances([
-    { x: a.x - Math.cos(a.angle) * INTO_TUNNEL, y: a.y - Math.sin(a.angle) * INTO_TUNNEL },
-    ...path,
-    { x: b.x + Math.cos(b.angle) * INTO_TUNNEL, y: b.y + Math.sin(b.angle) * INTO_TUNNEL },
-  ]);
-}
-
-/** One leg's track bed, sleepers, rails, and level crossings. */
-function Rails({ path, roads }: { path: RailSample[]; roads: RailRoad[] }) {
-  const line = intoTunnels(path);
-  const length = line.at(-1)!.distance;
-  const decks = crossings(path, roads);
-  return (
-    <>
-      <polyline
-        points={line.map(p => `${p.x},${p.y}`).join(' ')}
-        fill="none"
-        stroke="#ecf5f5"
-        strokeWidth="13"
-        strokeLinejoin="round"
-      />
-      {Array.from({ length: Math.floor(length / 7) + 1 }, (_, i) => {
-        const p = onRail(line, i * 7);
-        return (
-          <path
-            key={i}
-            d="M0-4.8V4.8"
-            transform={`translate(${p.x} ${p.y}) rotate(${(p.angle * 180) / Math.PI})`}
-            stroke="#96734f"
-            strokeWidth="2.4"
-          />
-        );
-      })}
-      {decks.map((crossing, i) => (
-        <RoadDeck key={i} crossing={crossing} />
-      ))}
-      {[-1, 1].map(side => {
-        const rail = line
-          .map((p, i) => {
-            const a = line[Math.max(0, i - 1)]!,
-              b = line[Math.min(line.length - 1, i + 1)]!;
-            const angle = Math.atan2(b.y - a.y, b.x - a.x);
-            return `${p.x - Math.sin(angle) * 3 * side},${p.y + Math.cos(angle) * 3 * side}`;
-          })
-          .join(' ');
-        return (
-          <g key={side}>
-            <polyline points={rail} fill="none" stroke="#496373" strokeWidth="2" strokeLinejoin="round" />
-            <polyline points={rail} fill="none" stroke="#d1e4e8" strokeWidth=".8" strokeLinejoin="round" />
-          </g>
-        );
-      })}
-      {decks.map((crossing, i) => (
-        <g key={i} className="candy-crossing">
-          <CrossingSigns crossing={crossing} />
-        </g>
-      ))}
-    </>
   );
 }
 
@@ -262,48 +199,49 @@ function tunnelColor(legs: number, leg: number, end: boolean): string {
   return leg === 0 ? END_TUNNEL : TUNNEL_COLORS[(leg - 1) % TUNNEL_COLORS.length]!;
 }
 
-function Railway({
-  track,
-  paths,
-  seconds,
-  roads,
-  parked,
-  layer,
-}: {
-  track: RailTrack;
-  paths: RailSample[][];
-  seconds: number;
-  roads: RailRoad[];
-  parked: boolean;
-  layer: RailLayer;
-}) {
-  if (!paths.length) return null;
-  const last = paths.length - 1;
-  const rails = (
-    <g className="candy-railway" pointerEvents="none">
-      {paths.map((path, i) => (
-        <Rails key={i} path={path} roads={roads} />
-      ))}
-    </g>
+/** Each leg's tunnel at both ends: a line end's arch is gray, with the train's flag when the board has several. */
+function trackPortals(paths: RailSample[][], train: number, marked: boolean): Portal[] {
+  return paths.flatMap((path, leg) =>
+    [false, true].map(end => {
+      const color = tunnelColor(paths.length, leg, end);
+      const lineEnd = color === END_TUNNEL;
+      const flag = marked && lineEnd ? TRAIN_COLORS[train % TRAIN_COLORS.length]! : color;
+      return { path, end, color, flags: [flag] };
+    }),
   );
-  const cars = (
-    <g className="candy-railway-cars" pointerEvents="none">
-      <Train track={track} paths={paths} seconds={seconds} parked={parked} />
-      {paths.flatMap((path, i) =>
-        [false, true].map(end => (
-          <Tunnel key={`${i}-${end}`} path={path} end={end} color={tunnelColor(paths.length, i, end)} />
-        )),
-      )}
-      <StartSign path={paths[0]!} side={track.legs[0]!.side} number={track.number} dots={track.dots} />
-      <EndSign path={paths[last]!} side={track.legs[last]!.side} />
-    </g>
-  );
-  if (layer === 'rails') return rails;
-  if (layer === 'cars') return cars;
+}
+
+/** The start and END signs of every track, each kept clear of every tunnel and of the signs placed before it. */
+function Stations({ tracks, paths, portals }: { tracks: RailTrack[]; paths: RailSample[][][]; portals: Portal[] }) {
+  const marked = tracks.length > 1;
+  const avoid: Box[] = portals.flatMap(p => keepClear(p.path, p.end));
+  const ends: RailPoint[] = [];
   return (
     <>
-      {rails}
-      {cars}
+      {paths.map((legs, i) => {
+        if (!legs.length) return null;
+        const track = tracks[i]!;
+        const last = legs.length - 1;
+        const start = stationSpot(legs[0]!, false, track.legs[0]!.side, avoid);
+        avoid.push(signBox(start));
+        // Trains ending in the same tunnel share one END sign.
+        const finish = onRail(legs[last]!, legs[last]!.at(-1)!.distance);
+        const shared = ends.some(e => Math.hypot(e.x - finish.x, e.y - finish.y) < 4);
+        ends.push(finish);
+        const end = shared ? null : stationSpot(legs[last]!, true, track.legs[last]!.side, avoid);
+        if (end) avoid.push(signBox(end));
+        return (
+          <g key={i}>
+            <StartSign
+              at={start}
+              number={track.number}
+              dots={track.dots}
+              {...(marked ? { ring: TRAIN_COLORS[i % TRAIN_COLORS.length] } : {})}
+            />
+            {end && <EndSign at={end} />}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -314,6 +252,7 @@ export function designTracks(design: BoardDesign): RailTrack[] {
   return (design.candyRoutes ?? []).map((route: CandyRoute) => ({
     legs: [{ points: route.corners.flatMap(k => graph.get(k) ?? []), side: route.side }],
     ...(route.dots !== undefined ? { dots: route.dots } : {}),
+    ...(route.roll !== undefined ? { number: route.roll } : {}),
   }));
 }
 
@@ -368,19 +307,27 @@ export function CandyRailways({
       media.removeEventListener('change', update);
     };
   }, [paused, parked, paths]);
+  const portals = useMemo(
+    () => mergePortals(paths.flatMap((legs, i) => trackPortals(legs, i, paths.length > 1))),
+    [paths],
+  );
+  const drawn = paths.filter(legs => legs.length);
+  const rails = <TrackBeds paths={drawn} roads={roads} />;
+  const cars = (
+    <g className="candy-railway-cars" pointerEvents="none">
+      {paths.map((legs, i) =>
+        legs.length ? <Train key={i} track={tracks[i]!} paths={legs} seconds={seconds} parked={parked} /> : null,
+      )}
+      {portals.map((portal, i) => (
+        <Tunnel key={i} path={portal.path} end={portal.end} color={portal.color} flags={portal.flags} />
+      ))}
+      <Stations tracks={tracks} paths={paths} portals={portals} />
+    </g>
+  );
   return (
     <g aria-label="Candy trains">
-      {paths.map((legs, i) => (
-        <Railway
-          key={i}
-          track={tracks[i]!}
-          paths={legs}
-          seconds={seconds}
-          roads={roads}
-          parked={parked}
-          layer={layer}
-        />
-      ))}
+      {layer !== 'cars' && rails}
+      {layer !== 'rails' && cars}
     </g>
   );
 }

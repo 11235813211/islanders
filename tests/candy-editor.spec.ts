@@ -32,9 +32,15 @@ test('candy routes draw, animate, pause, undo and persist through save and reope
   await expect(page.locator('.candy-start text')).toHaveText('5/9');
   await page.getByRole('button', { name: '3 dots (4 or 10)', exact: true }).click();
   await expect(page.locator('.candy-start text')).toHaveText('4/10');
+  // Pin the exact roll, then go back to either.
+  await page.getByRole('button', { name: 'Always 10', exact: true }).click();
+  await expect(page.locator('.candy-start text')).toHaveText('10');
+  await page.getByRole('button', { name: 'Either 4 or 10, drawn each game', exact: true }).click();
+  await expect(page.locator('.candy-start text')).toHaveText('4/10');
+  await page.getByRole('button', { name: 'Always 4', exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();
-  expect(board.saved().candyRoutes).toEqual([{ corners, side: -1, dots: 3 }]);
+  expect(board.saved().candyRoutes).toEqual([{ corners, side: -1, dots: 3, roll: 4 }]);
   await page.reload();
   await page.getByRole('button', { name: 'Edit Candy test', exact: true }).click();
   await expect(page.locator('.candy-station')).toHaveCount(2);

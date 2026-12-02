@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { applyAction } from '../shared/engine';
 import type { GameState } from '../shared/types';
-import { candyGame, sequence, TEST_NOW } from './fixtures';
+import { candyGame, sequence, TEST_NOW, twoTrainGame } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
 /** A Christmas Candy game where p0 rolled the train's 4 and p1 has taken the first card: p0 picks next. */
@@ -68,4 +68,67 @@ test('Christmas Candy: the train panel fits a phone', async ({ page }) => {
   await expectNoSpill(panel);
   await expectNoSpill(page.locator('.table-turn'));
   await page.screenshot({ path: 'test-results/phone-candy-game.png' });
+});
+
+/** Two trains on 4 sharing a start station, rolled: train 1 is picked from first, train 2 is loaded and waiting. */
+function twoTrainsRolled(): GameState {
+  let g = twoTrainGame();
+  Object.assign(g.settings, { pieceStyle: 'gingerbread' });
+  g = applyAction(
+    g,
+    'p0',
+    { type: 'roll' },
+    sequence(0.01, 0.4, 0.1, 0.3, 0.5, 0.7, 0.9, 0.2, 0.4, 0.6, 0.8),
+    TEST_NOW,
+  );
+  g.turnDeadline = Date.now() + 120_000;
+  g.candyDeadline = Date.now() + 120_000;
+  return g;
+}
+
+test.describe('two trains', () => {
+  // Sharp enough to review the junction in the screenshot.
+  test.use({ deviceScaleFactor: 3 });
+
+  test('Christmas Candy: two trains share a track and a tunnel, each marked, with their exact loads', async ({
+    page,
+  }) => {
+    const rolled = twoTrainsRolled();
+    expect(rolled.candyLoad!.later).toHaveLength(1);
+    const game = await mountGame(page, rolled, 'p0');
+    // One color line per train between the rails, a switch where they part, and one shared start tunnel with two flags.
+    await expect(page.locator('.candy-train-line')).toHaveCount(2);
+    await expect(page.locator('.candy-switch')).toHaveCount(1);
+    await expect(page.locator('.candy-tunnel')).toHaveCount(3);
+    const flags = await page
+      .locator('.candy-tunnel')
+      .evaluateAll(els => els.map(el => el.querySelectorAll('.candy-flag').length));
+    expect(flags.sort()).toEqual([1, 1, 2]);
+    // Each train's flatcars carry every card on it, one car per kind.
+    const load = rolled.candyLoad!;
+    const carried = await page
+      .locator('.candy-train-car[data-count]')
+      .evaluateAll(els => els.reduce((sum, el) => sum + Number(el.getAttribute('data-count')), 0));
+    expect(carried).toBe(load.cards.length + load.later[0]!.cards.length);
+    // p0 picks after p1 on train 1: the panel shows, greyed out, with a tab per train.
+    const panel = page.getByRole('dialog', { name: 'Candy train' });
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText('1 pick before yours');
+    await expect(panel.locator('.trade-card:not([disabled])')).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Wait' })).toBeDisabled();
+    const tabs = panel.getByRole('group', { name: 'Candy trains' });
+    await expect(tabs.getByRole('button')).toHaveText(['Train 1', 'Train 2']);
+    await tabs.getByRole('button', { name: 'Train 2' }).click();
+    await expect(tabs.getByRole('button', { name: 'Train 2' })).toHaveAttribute('aria-pressed', 'true');
+    // The branch passes only p1's settlement: p0 can see its cards but has no pick there.
+    await expect(panel).toContainText('You have no pick on this train');
+    await expectNoSpill(panel);
+    const at = (await page.locator('.candy-switch').boundingBox())!;
+    await page.screenshot({
+      path: 'test-results/candy-two-trains.png',
+      clip: { x: Math.max(0, at.x - 160), y: Math.max(0, at.y - 120), width: 320, height: 240 },
+    });
+    await page.screenshot({ path: 'test-results/candy-two-trains-panel.png' });
+    expect(game.errors).toEqual([]);
+  });
 });

@@ -24,6 +24,7 @@ import { CandyTile } from './v23/christmas/candy-tiles';
 
 export type { Frame, SeaTileKind } from './types';
 export { CandyTile } from './v23/christmas/candy-tiles';
+export { TRAIN_COLORS } from './v23/christmas/junctions';
 export {
   CandyRailways,
   designTracks,

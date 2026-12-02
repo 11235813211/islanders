@@ -2,7 +2,22 @@ import { trainCorners } from '../../../shared/maps/candy-board';
 import type { Board, CandyLoad } from '../../../shared/types';
 import { CandyRailways, type RailRoad, type RailTrack } from '../../art';
 
-/** The board's trains as tracks to draw; a loaded train carries what is left on it and stops at the next picker. */
+/**
+ * Where a loaded train stands: the train being picked from at its next picker's building, a train
+ * loaded for later just out of its start tunnel, showing its cards.
+ */
+function stopFor(board: Board, load: CandyLoad | null, train: number): Pick<RailTrack, 'cargo' | 'stop'> {
+  if (!load) return { cargo: [] };
+  if (load.train === train)
+    return {
+      cargo: load.cards,
+      ...(load.picks[0] ? { stop: trainCorners(board.trains?.[train]).indexOf(load.picks[0].vertexId) } : {}),
+    };
+  const later = load.later.find(cargo => cargo.train === train);
+  return later ? { cargo: later.cards, stop: 0 } : { cargo: [] };
+}
+
+/** The board's trains as tracks to draw; a loaded train carries what is left on it. */
 export function boardTracks(board: Board, load: CandyLoad | null): RailTrack[] {
   const vertices = new Map(board.vertices.map(v => [v.id, v]));
   return (board.trains ?? []).map((train, i) => ({
@@ -11,8 +26,7 @@ export function boardTracks(board: Board, load: CandyLoad | null): RailTrack[] {
       side: leg.side,
     })),
     number: train.number,
-    cargo: load?.train === i ? load.cards : [],
-    ...(load?.train === i && load.picks[0] ? { stop: trainCorners(train).indexOf(load.picks[0].vertexId) } : {}),
+    ...stopFor(board, load, i),
   }));
 }
 

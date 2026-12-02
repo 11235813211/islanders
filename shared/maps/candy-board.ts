@@ -1,14 +1,14 @@
 // Christmas Candy trains on a built board. A train is like an extra tile its track runs past, and
 // its start station is like a gold field (the first pick has the most choice), so the numbers
 // around the track are drawn poorer: on average TUNING.candyStartCut dots fewer at the start and
-// TUNING.candyEndCut at the end. They are drawn with the rest of the board's numbers
+// TUNING.candyEndCut at the end, scaled by the train number (trainCuts). They are drawn with the rest of the board's numbers
 // (balancedNumbers), so they still avoid matching their neighbors.
 
 import { TUNING } from '../default-settings';
 import type { Board, CandyTrain } from '../types';
 import { autoTrain } from './auto-train';
-import { balancedNumbers } from './balance';
-import { trainNumber } from './candy-train';
+import { balancedNumbers, pips } from './balance';
+import { DEFAULT_TRAIN_DOTS, trainNumber } from './candy-train';
 import type { BoardDesign } from './types';
 import { tileKey } from './types';
 
@@ -28,7 +28,7 @@ function designTrains(design: Pick<BoardDesign, 'candyRoutes'>, board: Board, ra
       return id ? [id] : [];
     });
     if (vertexIds.length < 2) return [];
-    return [{ vertexIds, number: trainNumber(random, route.dots), side: route.side }];
+    return [{ vertexIds, number: route.roll ?? trainNumber(random, route.dots), side: route.side }];
   });
 }
 
@@ -48,26 +48,32 @@ export function layTrains(
 }
 
 /**
- * Tile key → dots fewer its number should average: candyStartCut at a start station down to
- * candyEndCut at the end of the track, by the nearest corner of any train.
+ * Tile key → dots fewer its number should average. Each train cuts its tiles by candyStartCut at
+ * its start station down to candyEndCut at the end (its nearest corner counts), scaled by its
+ * number's dots against the usual 5/9 (a train on 2 cuts a quarter as much, one on 6 a quarter
+ * more). A tile beside several trains takes the root of the sum of their squares, so two equal
+ * cuts make about 1.4 of one rather than double.
  */
 export function trainCuts(board: Board): Map<string, number> {
   const vertices = new Map(board.vertices.map(v => [v.id, v]));
   const hexes = new Map(board.hexes.map(h => [h.id, h]));
   const { candyStartCut: start, candyEndCut: end } = TUNING;
-  const cuts = new Map<string, number>();
+  const squares = new Map<string, number>();
   for (const train of board.trains ?? []) {
     const corners = trainCorners(train);
+    const weight = pips(train.number) / DEFAULT_TRAIN_DOTS;
+    const own = new Map<string, number>();
     corners.forEach((id, i) => {
-      const cut = start + ((end - start) * i) / (corners.length - 1);
+      const cut = (start + ((end - start) * i) / Math.max(1, corners.length - 1)) * weight;
       for (const hexId of vertices.get(id)!.hexIds) {
         const hex = hexes.get(hexId)!;
         const k = tileKey(hex.q, hex.r);
-        cuts.set(k, Math.max(cut, cuts.get(k) ?? 0));
+        own.set(k, Math.max(cut, own.get(k) ?? 0));
       }
     });
+    for (const [k, cut] of own) squares.set(k, (squares.get(k) ?? 0) + cut * cut);
   }
-  return cuts;
+  return new Map([...squares].map(([k, sum]) => [k, Math.sqrt(sum)]));
 }
 
 /**

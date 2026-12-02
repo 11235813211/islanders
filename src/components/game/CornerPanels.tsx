@@ -28,12 +28,15 @@ import {
 /** Header, body and footer shared by every corner panel (and the discovery purchase panel). */
 export function Panel({
   title,
+  heading,
   close,
   status,
   action,
   children,
 }: {
   title: string;
+  /** Shown in the header in place of the title (still the dialog's name), such as tabs. */
+  heading?: ReactNode;
   close?: () => void;
   status: string;
   action: ReactNode;
@@ -49,7 +52,7 @@ export function Panel({
       }}
     >
       <header>
-        <strong>{title}</strong>
+        {heading ?? <strong>{title}</strong>}
         {close && (
           <button className="icon-button" aria-label={`Close ${title}`} onClick={close}>
             <X size={18} />

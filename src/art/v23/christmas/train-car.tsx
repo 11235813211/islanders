@@ -7,18 +7,45 @@ export const CARGO: ClassicResource[] = ['sheep', 'ore', 'brick', 'wood', 'wheat
 const CAR_SCALE = 0.85;
 export const CAR_GAP = 18;
 
+/** Spots across a flatcar's deck: three along by two across, then a second layer on top. */
+const DECK = [-5, 0, 5].flatMap(u => [-1.6, 1.6].map(v => ({ u, v })));
+
+/**
+ * Where each of `count` candies sits on a flatcar, back to front so nearer ones overlap farther
+ * ones: one candy alone sits large in the middle, more are smaller and spread over the deck.
+ */
+function pile(count: number): { u: number; v: number; z: number; scale: number }[] {
+  if (count <= 1) return [{ u: 0, v: 0, z: 0, scale: 0.24 }];
+  const scale = count <= 2 ? 0.19 : 0.15;
+  const spots =
+    count <= 2
+      ? [
+          { u: -3.5, v: 0 },
+          { u: 3.5, v: 0 },
+        ]
+      : DECK;
+  return Array.from({ length: count }, (_, i) => ({
+    ...spots[i % spots.length]!,
+    z: Math.floor(i / spots.length) * 3,
+    scale,
+  }));
+}
+
 /** A small extruded locomotive or flatcar: yaw follows the rail, height stays upright. */
 export function Car({
   x,
   y,
   angle,
   cargo,
+  count = 1,
   empty = false,
 }: {
   x: number;
   y: number;
   angle: number;
   cargo?: ClassicResource;
+  /** How many of `cargo` ride on this car, each drawn. */
+  count?: number;
   /** A flatcar with nothing on it (the train hasn't been loaded, or its load is picked over). */
   empty?: boolean;
 }) {
@@ -51,6 +78,7 @@ export function Car({
     <g
       className="candy-train-car"
       data-cargo={cargo ?? 'engine'}
+      data-count={cargo ? count : 0}
       transform={`translate(${x} ${y}) scale(${CAR_SCALE}) translate(${-x} ${-y})`}
     >
       <ellipse cx={x + 1} cy={y + 2} rx="12" ry="5" fill="#183b47" opacity=".22" />
@@ -69,11 +97,15 @@ export function Car({
       {cargo || empty ? (
         <>
           {box(-8, -4, 16, 1, 4, 2, '#8c3846', '#e4a359')}
-          {cargo && (
-            <g transform={`translate(${x} ${y - 5}) scale(.24)`}>
-              <Candy resource={cargo} />
-            </g>
-          )}
+          {cargo &&
+            pile(count).map((spot, i) => {
+              const [px, py] = point(spot.u, spot.v, 5 + spot.z);
+              return (
+                <g key={i} transform={`translate(${px} ${py}) scale(${spot.scale})`}>
+                  <Candy resource={cargo} />
+                </g>
+              );
+            })}
           {box(-8, 3, 16, 1, 4, 2, '#a34a43', '#f7ca76')}
         </>
       ) : (

@@ -2,8 +2,11 @@
 // number is rolled it is loaded from the bank with one random standard card per pick, plus
 // CANDY_SPARE more. Each settlement on its track picks one card (a city two), from the start
 // station to the end, so the first picks have the most choice. Leftovers go back to the bank.
+// Trains on the same number all load at that roll (so everyone sees every train), then are picked
+// from one after another in board order.
 import { trainCorners } from '../maps/candy-board';
 import {
+  type CandyCargo,
   type CandyLoad,
   CLASSIC_RESOURCES,
   type ClassicResource,
@@ -40,10 +43,10 @@ function drawCards(state: GameState, count: number, random: () => number): Class
   return cards;
 }
 
-/** Load the first of `trains` that anyone is on (the rest wait their turn); none leaves candyLoad null. */
-function loadNext(state: GameState, trains: number[], random: () => number): void {
-  state.candyLoad = null;
-  for (const [i, train] of trains.entries()) {
+/** Load each of `trains` that anyone is on, in order, with a card per pick plus spares (fewer if the bank runs out). */
+export function loadCargo(state: GameState, trains: number[], random: () => number): CandyCargo[] {
+  const loaded: CandyCargo[] = [];
+  for (const train of trains) {
     const picks = candyPicks(state, train);
     if (!picks.length) continue;
     const cards = drawCards(state, picks.length + CANDY_SPARE, random);
@@ -51,10 +54,16 @@ function loadNext(state: GameState, trains: number[], random: () => number): voi
       addLog(state, 'The candy train came, but the bank had nothing left to load.');
       continue;
     }
-    state.candyLoad = { train, cards, picks: picks.slice(0, cards.length), waiting: trains.slice(i + 1) };
+    loaded.push({ train, cards, picks: picks.slice(0, cards.length) });
     addLog(state, `The candy train is loaded with ${cards.length} cards.`);
-    return;
   }
+  return loaded;
+}
+
+/** The first of `cargo` is picked from now, the rest after it; none leaves candyLoad null. */
+function startNext(state: GameState, cargo: CandyCargo[]): void {
+  const [first, ...later] = cargo;
+  state.candyLoad = first ? { ...first, later } : null;
 }
 
 /** After a roll pays out: load the trains showing `total` (Christmas Candy rooms only). */
@@ -62,12 +71,24 @@ export function loadTrains(state: GameState, total: number, random: () => number
   state.candyLoad = null;
   if (!state.settings.christmasCandy) return;
   const rolled = (state.board.trains ?? []).flatMap((train, i) => (train.number === total ? [i] : []));
-  if (rolled.length) loadNext(state, rolled, random);
+  if (rolled.length) startNext(state, loadCargo(state, rolled, random));
 }
 
 /** Cards still on the train go back to the bank. */
-function unload(state: GameState, load: CandyLoad): void {
+function unload(state: GameState, load: CandyCargo): void {
   for (const card of load.cards) state.bank[card]++;
+}
+
+/** Every train still to be picked from this roll: the current one, then the rest in order. */
+export function candyTrainsLeft(load: CandyLoad | null): CandyCargo[] {
+  return load ? [load, ...load.later] : [];
+}
+
+/** How many picks others make before `playerId`'s next one, through every loaded train; null if they have none. */
+export function picksBefore(load: CandyLoad | null, playerId: string): number | null {
+  const picks = candyTrainsLeft(load).flatMap(cargo => cargo.picks);
+  const at = picks.findIndex(pick => pick.playerId === playerId);
+  return at < 0 ? null : at;
 }
 
 /** How many picks in a row are `playerId`'s from the front of the train's line (zero if it isn't their turn). */
@@ -90,7 +111,7 @@ function cardsAsked(action: { resource: ClassicResource; more?: ResourceBag }): 
 
 export const candyHandlers: Pick<Handlers, 'take-candy'> = {
   /** Off-turn too: whoever is next along the track takes a card off the train (or one per pick in their run). */
-  'take-candy'({ next, player, playerId, random }, action) {
+  'take-candy'({ next, player, playerId }, action) {
     needPhase(next, 'candy');
     const load = next.candyLoad!;
     const run = candyRun(load, playerId);
@@ -118,7 +139,7 @@ export const candyHandlers: Pick<Handlers, 'take-candy'> = {
       return;
     }
     unload(next, rest);
-    loadNext(next, rest.waiting, random);
+    startNext(next, rest.later);
     if (!next.candyLoad) next.phase = afterCandy(next);
   },
 };

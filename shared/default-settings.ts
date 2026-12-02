@@ -124,8 +124,9 @@ export const TUNING = {
   // first; among walks of that length the generator picks the one bordering closest to the second.
   candyTrainCornerShare: 0.12,
   candyTrainTileShare: 0.4,
-  // Random numbers on tiles touching a candy train average this many dots fewer than the rest of the
-  // board: the first at the start station, the second at the end of the track.
+  // Random numbers on tiles touching a candy train on 5 or 9 average this many dots fewer than the
+  // rest of the board: the first at the start station, the second at the end of the track. Scaled by
+  // the train number's dots; several trains combine as the root of the sum of squares (trainCuts).
   candyStartCut: 0.6,
   candyEndCut: 0.2,
 } as const;

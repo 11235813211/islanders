@@ -270,3 +270,27 @@ export function candyGame(northPole = false): GameState {
   if (g.northPole) g.northPole = { ...g.northPole, number: 4 };
   return g;
 }
+
+/**
+ * candyGame with a second train on 4 that shares the first one's start station and first edge,
+ * then branches off (a switch) for up to three more corners away from it.
+ */
+export function twoTrainGame(): GameState {
+  const g = candyGame();
+  const first = g.board.trains![0]!;
+  const vertices = new Map(g.board.vertices.map(v => [v.id, v]));
+  const edges = new Map(g.board.edges.map(e => [e.id, e]));
+  const near = (id: string) =>
+    vertices.get(id)!.edgeIds.map(e => {
+      const edge = edges.get(e)!;
+      return edge.a === id ? edge.b : edge.a;
+    });
+  const branch = first.vertexIds.slice(0, 2);
+  for (let i = 0; i < 3; i++) {
+    const next = near(branch.at(-1)!).find(v => !branch.includes(v) && !first.vertexIds.includes(v));
+    if (!next) break;
+    branch.push(next);
+  }
+  g.board = { ...g.board, trains: [first, { vertexIds: branch, number: 4, side: first.side }] };
+  return g;
+}

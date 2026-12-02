@@ -32,7 +32,7 @@ const FLAG = { pole: 14, long: 20, deep: 13 };
 /** A sign's outline around its foot: half its width, and how far it rises. */
 const SIGN = { half: 12, rise: 34 };
 
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -46,7 +46,7 @@ function moundAt(path: RailSample[], end: boolean): RailPoint {
 }
 
 /** Boxes a sign must stay off: the tunnel mouth with the rails the train comes out on, and the flag. */
-function keepClear(path: RailSample[], end: boolean): Box[] {
+export function keepClear(path: RailSample[], end: boolean): Box[] {
   const { x, y, dx, dy } = railEnd(path, end);
   const m = moundAt(path, end);
   const face = { x: x + dx * 2.4, y: y + dy * 2.4 };
@@ -66,16 +66,25 @@ function keepClear(path: RailSample[], end: boolean): Box[] {
   ];
 }
 
+/** The space a sign standing at `spot` takes up. */
+export const signBox = (spot: RailPoint): Box => ({
+  left: spot.x - SIGN.half,
+  right: spot.x + SIGN.half,
+  top: spot.y - SIGN.rise,
+  bottom: spot.y + 3,
+});
+
 const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /**
  * Where a station's sign stands: as close to its tunnel as it can without covering the mouth, the
- * rails the train comes out on, or the flag (the snowy mound may be covered). Ties go to the tile's
- * side of the rails (`side`, as railPath offsets them); failing all, the spot covering the least.
+ * rails the train comes out on, the flag, or `avoid` (signs already placed; the snowy mound may be
+ * covered). Ties go to the tile's side of the rails (`side`, as railPath offsets them); failing all,
+ * the spot covering the least.
  */
-function stationSpot(path: RailSample[], end: boolean, side: 1 | -1): RailPoint {
+export function stationSpot(path: RailSample[], end: boolean, side: 1 | -1, avoid: Box[] = []): RailPoint {
   const { x, y, dx, dy } = railEnd(path, end);
   const m = moundAt(path, end);
   const clear = keepClear(path, end);
@@ -87,8 +96,8 @@ function stationSpot(path: RailSample[], end: boolean, side: 1 | -1): RailPoint 
   for (let a = -28; a <= 16; a += 4)
     for (let b = -24; b <= 24; b += 4) {
       const spot = { x: x + dx * a - dy * b, y: y + dy * a + dx * b };
-      const box = { left: spot.x - SIGN.half, right: spot.x + SIGN.half, top: spot.y - SIGN.rise, bottom: spot.y + 3 };
-      const covered = clear.reduce((sum, c) => sum + overlap(box, c), 0);
+      const box = signBox(spot);
+      const covered = [...clear, ...avoid].reduce((sum, c) => sum + overlap(box, c), 0);
       const away = (spot.x - x) * tile.x + (spot.y - y) * tile.y < 0 ? 6 : 0;
       const score = covered * 100 + Math.hypot(spot.x - m.x, spot.y - m.y) + away;
       if (score < bestScore) {
@@ -108,17 +117,19 @@ const dotsOf = (n: number) => 6 - Math.abs(7 - n);
  * the route's dots, as "5/9".
  */
 export function StartSign({
-  path,
-  side,
+  at,
   number,
   dots = DEFAULT_TRAIN_DOTS,
+  ring = '#cc3d56',
 }: {
-  path: RailSample[];
-  side: 1 | -1;
+  /** Where it stands (stationSpot). */
+  at: RailPoint;
   number?: number;
   dots?: number;
+  /** The train's color when the board has several; candy red otherwise. */
+  ring?: string;
 }) {
-  const { x, y } = stationSpot(path, false, side);
+  const { x, y } = at;
   const count = number === undefined ? dots : dotsOf(number);
   const red = count === 5;
   const label = number ?? numbersWithDots(dots).join('/');
@@ -126,7 +137,7 @@ export function StartSign({
     <g className="candy-station candy-start" transform={`translate(${x} ${y})`} data-number={number ?? ''}>
       <path d="M0 3V-12" stroke="#fff8e4" strokeWidth="3" />
       <path d="M0 3V-12" stroke="#cc3d56" strokeWidth="3" strokeDasharray="2 3" />
-      <circle cy="-22" r="11" fill="#fff6dc" stroke="#cc3d56" strokeWidth="2" />
+      <circle cy="-22" r="11" fill="#fff6dc" stroke={ring} strokeWidth="2" />
       <text
         y={number === undefined ? -19.8 : -20.4}
         textAnchor="middle"
@@ -145,8 +156,8 @@ export function StartSign({
 }
 
 /** The end of the line: a striped post with an END board. */
-export function EndSign({ path, side }: { path: RailSample[]; side: 1 | -1 }) {
-  const { x, y } = stationSpot(path, true, side);
+export function EndSign({ at }: { at: RailPoint }) {
+  const { x, y } = at;
   return (
     <g className="candy-station candy-end" transform={`translate(${x} ${y})`}>
       <path d="M0 3V-13" stroke="#fff8e4" strokeWidth="3" />
@@ -174,7 +185,18 @@ function archPath(at: RailPoint, ux: number, uy: number, half: number, high: num
  * face square to the track, drawn over the cars so the train slips in and out of it. Two tunnels
  * of one color are the same tunnel. A track running down the screen into it hides the face.
  */
-export function Tunnel({ path, end, color }: { path: RailSample[]; end: boolean; color: string }) {
+export function Tunnel({
+  path,
+  end,
+  color,
+  flags = [color],
+}: {
+  path: RailSample[];
+  end: boolean;
+  color: string;
+  /** One pennant per train using this tunnel, stacked on its pole; one in the arch's color by default. */
+  flags?: string[];
+}) {
   const { x, y, dx, dy } = railEnd(path, end);
   const face = { x: x + dx * 2.4, y: y + dy * 2.4 };
   const m = moundAt(path, end);
@@ -182,6 +204,10 @@ export function Tunnel({ path, end, color }: { path: RailSample[]; end: boolean;
   // Across the track, on the ground.
   const ux = -dy;
   const uy = dx;
+  // Several pennants share a taller pole, each a little smaller.
+  const deep = flags.length > 1 ? FLAG.deep * 0.75 : FLAG.deep;
+  const long = flags.length > 1 ? FLAG.long * 0.8 : FLAG.long;
+  const pole = FLAG.pole + (flags.length - 1) * deep;
   const mound = `M${m.x - r},${m.y}C${m.x - r},${m.y - h * 1.3} ${m.x + r},${m.y - h * 1.3} ${m.x + r},${m.y}A${r} ${r * 0.55} 0 0 1 ${m.x - r},${m.y}Z`;
   return (
     <g className="candy-tunnel" data-color={color} pointerEvents="none">
@@ -200,13 +226,17 @@ export function Tunnel({ path, end, color }: { path: RailSample[]; end: boolean;
         strokeWidth="2.6"
       />
       {/* A flag in the tunnel's color on top, so a pair reads even where the arch faces away. */}
-      <path d={`M${m.x + 2},${m.y - h}v-${FLAG.pole}`} stroke="#6b5a4a" strokeWidth="1.4" />
-      <path
-        d={`M${m.x + 2.6},${m.y - h - FLAG.pole}l${FLAG.long} ${FLAG.deep / 2}-${FLAG.long} ${FLAG.deep / 2}Z`}
-        fill={color}
-        stroke="#fff8e4"
-        strokeWidth=".8"
-      />
+      <path d={`M${m.x + 2},${m.y - h}v-${pole}`} stroke="#6b5a4a" strokeWidth="1.4" />
+      {flags.map((flag, i) => (
+        <path
+          key={flag}
+          className="candy-flag"
+          d={`M${m.x + 2.6},${m.y - h - pole + i * deep}l${long} ${deep / 2}-${long} ${deep / 2}Z`}
+          fill={flag}
+          stroke="#fff8e4"
+          strokeWidth=".8"
+        />
+      ))}
       {dy < 0.15 && (
         <>
           <path

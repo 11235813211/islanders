@@ -144,6 +144,8 @@ export interface CandyRoute {
   /** Dots (1–5) of the roll that loads the train, drawn each game from the two with that many;
    * absent is 4 (a 5 or a 9). */
   dots?: number;
+  /** The exact roll that loads the train, when the map sets one (one of the two with `dots` dots). */
+  roll?: number;
 }
 
 /** What a board's version for some player counts replaces; everything else is shared. */

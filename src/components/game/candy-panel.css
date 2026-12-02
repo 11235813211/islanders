@@ -1,0 +1,38 @@
+/* Candy train panel: a tab per loaded train in the header, and the cards greyed out before your pick. */
+.candy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.candy-tabs button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid #b8cec7;
+  border-radius: 14px;
+  background: #fff;
+  color: #243e3b;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.candy-tabs button[aria-pressed="true"] {
+  background: #243e3b;
+  border-color: #243e3b;
+  color: #fff;
+}
+.candy-tab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.candy-waiting .trade-card {
+  filter: grayscale(0.85);
+  opacity: 0.55;
+}

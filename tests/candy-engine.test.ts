@@ -3,7 +3,17 @@ import { Economy } from '../shared/bots/advanced/economy';
 import { makeParams } from '../shared/bots/advanced/params';
 import { candyChoice } from '../shared/bots/candy';
 import { TUNING } from '../shared/default-settings';
-import { advanceTime, applyAction, candyRun, emptyBag, getView, resourceCount } from '../shared/engine';
+import {
+  advanceTime,
+  applyAction,
+  candyRun,
+  candyTrainsLeft,
+  emptyBag,
+  getView,
+  normalizeGame,
+  picksBefore,
+  resourceCount,
+} from '../shared/engine';
 import { CANDY_SPARE, candyPicks } from '../shared/engine/candy';
 import { boardFor } from '../shared/engine/lobby';
 import { buildBoard } from '../shared/maps';
@@ -14,7 +24,7 @@ import { baseGameDesign } from '../shared/maps/edit';
 import { type BoardDesign, tileKey } from '../shared/maps/types';
 import { isLandTerrain } from '../shared/seafaring';
 import { type Board, CLASSIC_RESOURCES, type ClassicResource, type GameState } from '../shared/types';
-import { candyGame, sequence, TEST_NOW } from './fixtures';
+import { candyGame, makeLobby, sequence, TEST_NOW } from './fixtures';
 
 /** p0 rolls `a` + `b` (random dice read floor(v * 6) + 1), then the train loads from later draws. */
 const roll = (g: GameState, a: number, b: number) =>
@@ -136,6 +146,94 @@ describe('the candy train', () => {
   });
 });
 
+describe('two trains on the same number', () => {
+  /** candyGame with a second train on 4: the first train's track run backwards, so p0 picks first there. */
+  function twoTrains(): GameState {
+    const g = candyGame();
+    const first = g.board.trains![0]!;
+    g.board = { ...g.board, trains: [first, { ...first, vertexIds: [...first.vertexIds].reverse() }] };
+    return g;
+  }
+
+  it('load together at the roll, everyone sees both, and picks run through one then the other', () => {
+    const g = twoTrains();
+    const before = total(g);
+    const rolled = roll(g, 1, 3);
+    const load = rolled.candyLoad!;
+    expect(load.train).toBe(0);
+    expect(load.later.map(c => c.train)).toEqual([1]);
+    expect(load.later[0]!.picks.map(p => p.playerId)).toEqual(['p0', 'p0', 'p1']);
+    expect(load.later[0]!.cards).toHaveLength(3 + CANDY_SPARE);
+    expect(totalWithLater(rolled)).toEqual(before);
+    expect(getView(rolled, 'p2').candyLoad).toEqual(load);
+    expect(candyTrainsLeft(load)).toHaveLength(2);
+    // p1 picks first on train 1; p0 waits one pick; p2 is on neither train.
+    expect(picksBefore(load, 'p1')).toBe(0);
+    expect(picksBefore(load, 'p0')).toBe(1);
+    expect(picksBefore(load, 'p2')).toBeNull();
+    let next = rolled;
+    for (const id of ['p1', 'p0', 'p0']) next = take(next, id);
+    expect(next.candyLoad!.train).toBe(1);
+    expect(next.candyLoad!.cards).toEqual(load.later[0]!.cards);
+    for (const id of ['p0', 'p0', 'p1']) next = take(next, id);
+    expect(next.phase).toBe('build');
+    expect(totalWithLater(next)).toEqual(before);
+  });
+
+  it('upgrade a room saved with a train still waiting to load', () => {
+    const rolled = roll(twoTrains(), 1, 3);
+    const legacy = structuredClone(rolled) as unknown as Record<string, unknown> & GameState;
+    for (const card of legacy.candyLoad!.later[0]!.cards) legacy.bank[card]++;
+    const { later: _later, ...rest } = legacy.candyLoad!;
+    (legacy as { candyLoad: unknown }).candyLoad = { ...rest, waiting: [1] };
+    legacy.schemaVersion = 40;
+    const upgraded = normalizeGame(legacy, TEST_NOW, sequence(0.2, 0.4, 0.6, 0.8, 0.1));
+    expect(upgraded.candyLoad!.later.map(c => c.train)).toEqual([1]);
+    expect(upgraded.candyLoad!.later[0]!.cards).toHaveLength(3 + CANDY_SPARE);
+    expect('waiting' in upgraded.candyLoad!).toBe(false);
+    expect(totalWithLater(upgraded)).toEqual(totalWithLater(rolled));
+  });
+});
+
+/** Every standard card: bank, hands, and every loaded train. */
+function totalWithLater(g: GameState) {
+  const onTrains = candyTrainsLeft(g.candyLoad).flatMap(c => c.cards);
+  return CLASSIC_RESOURCES.map(
+    r => g.bank[r] + g.players.reduce((n, p) => n + p.resources[r], 0) + onTrains.filter(c => c === r).length,
+  );
+}
+
+describe('how much a train makes the tiles beside it poorer', () => {
+  /** A board with the given trains (number and corners) on the standard island. */
+  function withTrains(trains: { number: number; corners: number[] }[]): Board {
+    const board = boardFor(null, 'random', sequence(0.3), 4, false).board;
+    const ids = board.vertices.map(v => v.id);
+    return {
+      ...board,
+      trains: trains.map(t => ({ vertexIds: t.corners.map(i => ids[i]!), number: t.number, side: 1 })),
+    };
+  }
+  const cutsOf = (board: Board) => [...trainCuts(board).values()];
+
+  it('scales with the train number’s dots, and two trains add as the root of the sum of squares', () => {
+    const track = [0, 1, 2];
+    const five = cutsOf(withTrains([{ number: 5, corners: track }]));
+    const two = cutsOf(withTrains([{ number: 2, corners: track }]));
+    const six = cutsOf(withTrains([{ number: 6, corners: track }]));
+    five.forEach((cut, i) => {
+      expect(two[i]).toBeCloseTo(cut / 4, 5);
+      expect(six[i]).toBeCloseTo((cut * 5) / 4, 5);
+    });
+    const doubled = cutsOf(
+      withTrains([
+        { number: 5, corners: track },
+        { number: 9, corners: track },
+      ]),
+    );
+    for (const [i, cut] of doubled.entries()) expect(cut).toBeCloseTo(five[i]! * Math.SQRT2, 5);
+  });
+});
+
 /** The base game with a train along the top of its middle tile, unset number. */
 function trainDesign(dots?: number): BoardDesign {
   const base = baseGameDesign('test');
@@ -217,6 +315,41 @@ describe('numbers beside a candy train', () => {
       ),
     );
     expect([...drawn].sort()).toEqual([6, 8]);
+  });
+
+  it('turns on Christmas Candy and its trains when the host picks a map with train routes (or a new room starts on one)', () => {
+    const design = trainDesign();
+    const lobby = makeLobby(3);
+    expect(lobby.settings.christmasCandy).toBe(false);
+    const chosen = applyAction(lobby, 'p0', { type: 'choose-map', mapId: design.id }, sequence(0.3), TEST_NOW, {
+      design,
+    });
+    expect(chosen.settings).toMatchObject({ christmas: true, christmasCandy: true, candyTrains: true });
+    expect(chosen.settings.pieceStyle).toBe('gingerbread');
+    expect(chosen.board.trains).toHaveLength(1);
+    // A map without routes leaves the look as the host set it.
+    const plain = { ...design, id: 'plain', candyRoutes: [] };
+    const other = applyAction(lobby, 'p0', { type: 'choose-map', mapId: 'plain' }, sequence(0.3), TEST_NOW, {
+      design: plain,
+    });
+    expect(other.settings.christmasCandy).toBe(false);
+    // Drawing the same map again keeps what the host set since.
+    const turnedOff = structuredClone(chosen);
+    turnedOff.settings.christmasCandy = false;
+    const again = applyAction(turnedOff, 'p0', { type: 'choose-map', mapId: design.id }, sequence(0.3), TEST_NOW, {
+      design,
+    });
+    expect(again.settings.christmasCandy).toBe(false);
+  });
+
+  it('plays the exact roll the editor set, and rejects one without the route’s dots', () => {
+    const design = trainDesign(5);
+    design.candyRoutes = [{ ...design.candyRoutes![0]!, roll: 8 }];
+    for (let i = 0; i < 10; i++)
+      expect(buildBoard(design, Math.random, { trains: true }).board.trains![0]!.number).toBe(8);
+    const saved = design.candyRoutes[0]!;
+    expect(parseCandyRoutes([saved], design.tiles)[0]!.roll).toBe(8);
+    expect(() => parseCandyRoutes([{ ...saved, roll: 9 }], design.tiles)).toThrow(/dots/);
   });
 
   it('reads a number saved before dots as its dots', () => {

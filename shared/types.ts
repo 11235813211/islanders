@@ -104,15 +104,18 @@ export interface CandyTrain {
    */
   legs?: { vertexIds: string[]; side: 1 | -1 }[];
 }
-/** A loaded candy train waiting to be picked from: the cards on it and who picks next, in order. */
-export interface CandyLoad {
+/** One loaded candy train: the cards on it and who picks, in order. */
+export interface CandyCargo {
   /** Index into `board.trains`. */
   train: number;
   cards: ClassicResource[];
   /** One entry per pick (a city picks twice), from the start of the track to the end. */
   picks: { playerId: string; vertexId: string }[];
-  /** Other trains with the same number, loaded once this one is done. */
-  waiting: number[];
+}
+/** The candy train being picked from, and the other trains on the same number, loaded at the same roll. */
+export interface CandyLoad extends CandyCargo {
+  /** Picked from once this one is done, in board order. */
+  later: CandyCargo[];
 }
 export interface Building {
   playerId: string;

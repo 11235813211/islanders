@@ -30,6 +30,8 @@ import { placeNorthPole } from './santa';
 
 /** Whether the room plays with candy trains: Christmas Candy with its train setting on. */
 export const trainsOn = (settings: GameSettings) => settings.christmasCandy && settings.candyTrains;
+/** Whether a design has a train route long enough to drive (one edge or more). */
+const hasTrainRoutes = (design: BoardDesign | null) => !!design?.candyRoutes?.some(r => r.corners.length >= 2);
 
 /** A fresh board for the room's map: the standard island, or a new draw of the chosen design. */
 export function boardFor(
@@ -406,6 +408,8 @@ export const lobbyHandlers: Pick<
         : layouts.find(l => action.layoutFor! >= l.players.min && action.layoutFor! <= l.players.max)?.players;
     requireRule(layout !== undefined && (!layout || !!chosen), 'That map has no layout for that many players.');
     const before = next.map;
+    // The edited base game shares the standard island's id, so a new design counts as a new map here.
+    const newDesign = (next.design?.id ?? null) !== (chosen?.id ?? null);
     next.design = chosen;
     next.map = chosen ? { id: chosen.id, name: chosen.name, layouts: playerRanges(chosen), layout } : null;
     const newMap = (before?.id ?? 'base') !== action.mapId;
@@ -418,6 +422,9 @@ export const lobbyHandlers: Pick<
     }
     // Sea maps start with Seafarers on; the host may still turn it off.
     if (newMap) next.settings.seafarers = !!chosen && boardExpansions(chosen).includes('seafarers');
+    // A map with drawn train routes starts in Christmas Candy with its trains; the host may turn them off.
+    if ((newMap || newDesign) && hasTrainRoutes(chosen))
+      next.settings = linkChristmas(next.settings, { ...next.settings, christmasCandy: true, candyTrains: true });
     Object.assign(
       next,
       boardFor(

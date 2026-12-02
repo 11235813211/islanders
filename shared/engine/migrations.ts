@@ -5,6 +5,7 @@ import { playerRanges } from '../maps/types';
 import { developmentDeck, updateAwards } from '../rules';
 import { AUTO_ROLL_SECONDS, DEFAULT_SETTINGS } from '../settings';
 import type { GameSettings, GameState } from '../types';
+import { loadCargo } from './candy';
 import { emptyDiceCounts, emptyStats } from './core';
 import { startHandGuess } from './hands';
 
@@ -289,6 +290,14 @@ const MIGRATIONS: Migration[] = [
   next => {
     const pole = next.settings.northPole as unknown;
     if (typeof pole === 'boolean') next.settings.northPole = pole ? 'auto' : 'never';
+  },
+  // 40 → 41: trains on the same number all load at the roll; the ones still waiting load now.
+  (next, { random }) => {
+    const load = next.candyLoad;
+    if (!load) return;
+    const waiting: number[] = load.waiting ?? [];
+    delete load.waiting;
+    load.later = loadCargo(next, waiting, random);
   },
 ];
 

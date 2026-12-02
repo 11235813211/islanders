@@ -108,17 +108,21 @@
   align-items: center;
   justify-content: center;
 }
-.candy-dots {
+.candy-dots,
+.candy-roll {
   margin: 0;
   gap: 3px;
 }
-.candy-train-row .candy-dots button {
+.candy-train-row .candy-dots button,
+.candy-train-row .candy-roll button {
   box-sizing: border-box;
   height: 36px;
   min-width: 30px;
   padding: 4px 5px;
+  white-space: nowrap;
 }
-.candy-dots:disabled button {
+.candy-dots:disabled button,
+.candy-roll:disabled button {
   opacity: 0.5;
   cursor: default;
 }

@@ -197,7 +197,15 @@ export function parseCandyRoutes(value: unknown, tiles: DesignTile[]): CandyRout
     // Boards saved before dots set a number; it keeps its dots.
     const dots = v.dots ?? (Number.isInteger(v.number) && v.number !== 7 ? pips(v.number) : undefined);
     if (dots !== undefined && !TRAIN_DOTS.includes(dots)) throw new Error('Invalid candy train dots.');
-    return keepDry(tiles, graph, { corners, side: v.side, ...(dots !== undefined ? { dots } : {}) });
+    const roll = v.roll;
+    if (roll !== undefined && !numbersWithDots(dots ?? DEFAULT_TRAIN_DOTS).includes(roll))
+      throw new Error('A candy train’s roll must have its dots.');
+    return keepDry(tiles, graph, {
+      corners,
+      side: v.side,
+      ...(dots !== undefined ? { dots } : {}),
+      ...(roll !== undefined ? { roll } : {}),
+    });
   });
 }
 

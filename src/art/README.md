@@ -51,7 +51,11 @@ import from `src/art` and never draw art themselves.
   (`christmas/candy-cards.tsx`, the same sweets as the tiles), and the start station's sign is a
   little locomotive holding up the train's number (`5/9` when unset). `CandyRailways` now takes
   `tracks` (`designTracks(design)` in the editor; the game passes its board's trains, parked, with
-  the loaded cards on the flatcars).
+  the loaded cards on the flatcars, one car per kind with every card drawn). With more than one train,
+  each gets a color (`TRAIN_COLORS` in `christmas/junctions.tsx`): a thin line between its rails,
+  its flags at the line's ends, and its start sign's ring. `track-bed.tsx` draws every track in
+  passes, so a shared stretch is one track with a switch stand where they part; tunnels at the same
+  spot merge into one with a flag per train, and signs keep clear of each other.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;

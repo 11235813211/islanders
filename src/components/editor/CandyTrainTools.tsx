@@ -55,6 +55,42 @@ function routeHint(route: CandyRoute | undefined, index: number): string {
   return `Train ${index + 1} · ${Math.max(0, route.corners.length - 1)} edges. Drag along a highlighted edge to extend; tap an earlier corner to shorten.`;
 }
 
+/** Either roll with the route's dots (drawn each game), or one exact roll. */
+function RollChoice({
+  route,
+  dots,
+  update,
+}: {
+  route: CandyRoute | undefined;
+  dots: number;
+  update: (change: (r: CandyRoute) => CandyRoute) => void;
+}) {
+  const [low, high] = numbersWithDots(dots);
+  const choices: { roll: number | undefined; label: string; name: string }[] = [
+    { roll: undefined, label: `${low}/${high}`, name: `Either ${low} or ${high}, drawn each game` },
+    ...(low === high ? [] : [low, high].map(n => ({ roll: n, label: String(n), name: `Always ${n}` }))),
+  ];
+  return (
+    <fieldset className="dot-limit candy-roll" aria-label="Train number" disabled={!route}>
+      {choices.map(choice => (
+        <button
+          key={choice.label}
+          type="button"
+          aria-pressed={route ? route.roll === choice.roll : false}
+          aria-label={choice.name}
+          data-tip={choice.name}
+          className={dots === 5 ? 'hot' : ''}
+          onClick={() =>
+            update(({ roll: _old, ...r }) => (choice.roll === undefined ? r : { ...r, roll: choice.roll }))
+          }
+        >
+          {choice.label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 /** Route editing controls stay in the toolbar so phone users can draw without a settings drawer. */
 export default function CandyTrainTools({
   design,
@@ -115,12 +151,15 @@ export default function CandyTrainTools({
               aria-label={`${n} dot${n === 1 ? '' : 's'} (${numbersWithDots(n).join(' or ')})`}
               data-tip={numbersWithDots(n).join(' or ')}
               className={n === 5 ? 'hot' : ''}
-              onClick={() => update(({ dots: _old, ...r }) => (n === DEFAULT_TRAIN_DOTS ? r : { ...r, dots: n }))}
+              onClick={() =>
+                update(({ dots: _old, roll: _roll, ...r }) => (n === DEFAULT_TRAIN_DOTS ? r : { ...r, dots: n }))
+              }
             >
               {'•'.repeat(n)}
             </button>
           ))}
         </fieldset>
+        <RollChoice route={route} dots={dots} update={update} />
         <IconButton
           label="Remove last"
           disabled={!route?.corners.length}
