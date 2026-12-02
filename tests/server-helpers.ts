@@ -105,14 +105,25 @@ export class PlayerConnection {
    */
   autoPlay() {
     let answered = -1;
-    this.socket.on('message', () => {
-      const view = this.messages.at(-1)?.type === 'state' ? this.state : null;
-      if (!view || view.version === answered || !mustAct(view)) return;
+    const act = () => {
+      if (this.socket.readyState !== WebSocket.OPEN) return;
+      const view = this.state;
+      if (view.version === answered || !mustAct(view)) return;
       answered = view.version;
       const offer = view.tradeOffers[0];
       if (offer?.to.includes(view.selfId) && !offer.declinedBy.includes(view.selfId))
         this.send({ type: 'decline-trade', offerId: offer.id });
       else this.send(chooseBotAction(view, { level: 'beginner', builds: 99, allowOffers: false }));
+    };
+    this.socket.on('message', () => {
+      const last = this.messages.at(-1);
+      if (last?.type === 'state') act();
+      // A refused move (the action rate limit, or a state that changed under it) leaves the seat
+      // stuck on the same version, so try again from the latest state.
+      else if (last?.type === 'error') {
+        answered = -1;
+        setTimeout(act, 500);
+      }
     });
   }
 

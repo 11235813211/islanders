@@ -57,7 +57,8 @@ test('a game is saved when the host chose to and nobody opted out, and the saved
     await host.action({ type: 'start' });
     await expect.poll(() => host.state.phase, { timeout: 100_000 }).toBe('finished');
 
-    await expect.poll(async () => (await listed()).length, { timeout: 15_000 }).toBe(before + 1);
+    // More than one can land when a retry follows a first try whose game finished late.
+    await expect.poll(async () => (await listed()).length, { timeout: 15_000 }).toBeGreaterThan(before);
     const latest = (await listed()).at(-1)!;
     const response = await request.get(`${server}/api/records/${latest.id}`, { headers: exporter });
     const text = await response.text();
