@@ -43,6 +43,7 @@ const HANDLERS: Handlers = {
 const OFF_TURN = new Set<GameAction['type']>([
   'start',
   'new-board',
+  'back-to-lobby',
   'show-board',
   'want-board',
   'configure',

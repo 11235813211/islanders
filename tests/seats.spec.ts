@@ -63,6 +63,30 @@ test('the host sees who asks to play which board and can go to it', async ({ pag
   expect(game.errors).toEqual([]);
 });
 
+test('the host goes back from choosing the board to the lobby', async ({ page }) => {
+  // Twelve boards drawn, so the board count is at its widest.
+  let lobby = makeLobby(3);
+  for (let i = 0; i < 12; i++) lobby = applyAction(lobby, 'p0', { type: 'new-board' }, seeded(i), TEST_NOW);
+  const game = await mountGame(page, lobby);
+  const pick = page.getByRole('region', { name: 'Choose the board' });
+  for (const width of [1600, 1280, 1024, 820, 390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoSpill(pick);
+    for (const name of ['Back to the lobby', 'Play']) {
+      const button = pick.getByRole('button', { name });
+      // Short desktop windows scroll to the controls; on phones they are always on screen.
+      if (width > 720) await button.scrollIntoViewIfNeeded();
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+    await page.screenshot({ path: `test-results/board-pick-back-${width}.png` });
+  }
+  await pick.getByRole('button', { name: 'Back to the lobby' }).click();
+  await expect.poll(() => game.state().phase).toBe('lobby');
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(pick).toBeVisible();
+  expect(game.errors).toEqual([]);
+});
+
 test('a map with nothing random offers only Play', async ({ page }) => {
   const fixed = testDesign(['~ ~ ~ ~', ' ~ w8 h6 ~', '~ o5 d@ b4 ~', ' ~ s9 s10 ~', '~ ~ ~ ~'], {
     harbors: [{ q: 0, r: 1, side: 3, kind: 'any' }],

@@ -119,9 +119,10 @@
     width: 32px;
   }
   .board-pick-row > .button:not(.board-pick-step) {
-    padding-inline: 12px;
+    padding-inline: 9px;
   }
-  .board-pick-word {
+  .board-pick-word,
+  .board-pick-icon {
     display: none;
   }
   .board-pick-wants {

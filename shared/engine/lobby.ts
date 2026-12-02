@@ -6,7 +6,7 @@ import { type BoardDesign, boardExpansions, designFor, layoutsOf, playerRange, p
 import { developmentDeck } from '../rules';
 import { DEFAULT_SETTINGS, guestName, linkChristmas, pointRewards } from '../settings';
 import { DEFAULT_BOT_LEVEL, type GameState, type Player } from '../types';
-import { boardFor, drawBoard, endBoardPick, firstDraw, layoutCount, trainsOn } from './board-pick';
+import { boardFor, drawBoard, drawFor, endBoardPick, firstDraw, layoutCount } from './board-pick';
 import {
   addLog,
   bankFor,
@@ -279,19 +279,7 @@ export const lobbyHandlers: Pick<
         : DEFAULT_SETTINGS.victoryPoints;
     next.settings = linkChristmas(state.settings, next.settings);
     // Turning Seafarers on or off redraws the preview (the standard island gains or loses its sea).
-    if (state.settings.seafarers !== next.settings.seafarers)
-      Object.assign(
-        next,
-        boardFor(
-          next.design,
-          next.settings.numberLayout,
-          random,
-          next.players.length,
-          next.settings.seafarers,
-          next.map?.layout?.min,
-          trainsOn(next.settings),
-        ),
-      );
+    if (state.settings.seafarers !== next.settings.seafarers) Object.assign(next, drawFor(next, random));
     else if (state.settings.numberLayout !== next.settings.numberLayout && !next.design) {
       ownBoard(next);
       assignNumbers(next.board, next.settings.numberLayout, random);
@@ -339,18 +327,7 @@ export const lobbyHandlers: Pick<
     // A map with drawn train routes starts in Christmas Candy with its trains; the host may turn them off.
     if ((newMap || newDesign) && hasTrainRoutes(chosen))
       next.settings = linkChristmas(next.settings, { ...next.settings, christmasCandy: true, candyTrains: true });
-    Object.assign(
-      next,
-      boardFor(
-        chosen,
-        next.settings.numberLayout,
-        random,
-        next.players.length,
-        next.settings.seafarers,
-        next.map?.layout?.min,
-        trainsOn(next.settings),
-      ),
-    );
+    Object.assign(next, drawFor(next, random));
     const which = layout && layouts.length > 1 ? ` (the ${playerRange(layout)} player map)` : '';
     addLog(next, `${player.name} chose ${chosen ? chosen.name : 'the standard island'}${which}.`);
     next.mapProposals = next.mapProposals.filter(p => p.mapId !== action.mapId);

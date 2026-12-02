@@ -129,6 +129,7 @@ const SELF_ACTIONS = new Set<GameAction['type']>([
   'configure',
   'start',
   'new-board',
+  'back-to-lobby',
   'show-board',
   'want-board',
   'choose-color',

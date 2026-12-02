@@ -41,6 +41,7 @@ type FieldSpec = Field | `${Field}?`;
 const SPEC = {
   start: {},
   'new-board': {},
+  'back-to-lobby': {},
   'show-board': { board: 'count' },
   'want-board': { board: 'count' },
   roll: {},

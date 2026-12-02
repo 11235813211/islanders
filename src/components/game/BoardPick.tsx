@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Shuffle, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import type { GameAction, GameView } from '../../../shared/types';
 import type { BoardPeek } from '../../hooks/useRoom';
@@ -33,7 +33,7 @@ type Wants = NonNullable<GameView['boardPick']>['wants'];
 
 /**
  * Before setup: everyone can step through the drawn boards. The host's steps change the board on
- * the table; the host can also draw another and start. Everyone else's Play asks the host to play
+ * the table; the host can also draw another, start, or go back to the lobby. Everyone else's Play asks the host to play
  * the board they are looking at. A map with nothing random has one board: just Play.
  */
 export default function BoardPick({
@@ -68,6 +68,18 @@ export default function BoardPick({
           </p>
         )}
         <div className="board-pick-row">
+          {host && (
+            <button
+              type="button"
+              className="button secondary"
+              aria-label="Back to the lobby"
+              disabled={busy}
+              onClick={() => send({ type: 'back-to-lobby' })}
+            >
+              <Undo2 size={17} className="board-pick-icon" />
+              Back
+            </button>
+          )}
           {host && !pick.fixed && (
             <button
               type="button"
@@ -76,14 +88,14 @@ export default function BoardPick({
               disabled={busy}
               onClick={() => send({ type: 'new-board' })}
             >
-              <Shuffle size={17} />
+              <Shuffle size={17} className="board-pick-icon" />
               New<span className="board-pick-word"> board</span>
             </button>
           )}
           {host && (
             <button type="button" className="button primary" disabled={busy} onClick={() => send({ type: 'start' })}>
               Play
-              <ArrowRight size={17} />
+              <ArrowRight size={17} className="board-pick-icon" />
             </button>
           )}
           {!host && seated && (

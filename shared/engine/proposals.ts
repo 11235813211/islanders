@@ -13,10 +13,10 @@ export function boardPlayerCount(room: Pick<GameView, 'boardPlayers' | 'players'
   return room.boardPlayers ?? room.players.length;
 }
 
-/** Map proposals only live in the lobby, and only count people still seated. */
+/** Map proposals last until setup (the host may go back to the lobby), and only count people still seated. */
 export function pruneMapProposals(next: GameState): void {
   if (!next.mapProposals.length) return;
-  const seated = new Set(next.phase === 'lobby' ? next.players.map(p => p.id) : []);
+  const seated = new Set(next.phase === 'lobby' || next.phase === 'pick-board' ? next.players.map(p => p.id) : []);
   next.mapProposals = next.mapProposals
     .map(p => ({ ...p, by: p.by.filter(id => seated.has(id)) }))
     .filter(p => p.by.length);

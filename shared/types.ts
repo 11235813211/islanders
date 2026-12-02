@@ -760,6 +760,8 @@ export type GameAction =
   | { type: 'start' }
   /** Host: draw a board (from the lobby, this fixes the seats and opens the pick-board phase). */
   | { type: 'new-board' }
+  /** Host, in the pick-board phase: return to the lobby to change seats, settings, or the map. */
+  | { type: 'back-to-lobby' }
   /** Host: show an earlier drawn board again, 1-based. */
   | { type: 'show-board'; board: number }
   /** Not the host: ask the host to play this drawn board (1-based); again takes it back. */

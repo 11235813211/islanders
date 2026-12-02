@@ -473,6 +473,33 @@ describe('pick-board phase', () => {
     expect(() => peekBoard(act(g, 'p0', { type: 'start' }), 1)).toThrow(GameError);
   });
 
+  it('lets the host go back to the lobby to change the room, then start again', () => {
+    let g = draw(makeLobby(3), 1);
+    g = act(g, 'p1', { type: 'want-board', board: 1 });
+    expect(() => act(g, 'p1', { type: 'back-to-lobby' })).toThrow(/host/);
+    g = act(g, 'p0', { type: 'back-to-lobby' });
+    expect(g).toMatchObject({ phase: 'lobby', boardSeeds: [], boardWants: [], northPole: null });
+    expect(() => act(g, 'p0', { type: 'back-to-lobby' })).toThrow(GameError);
+    for (let i = 0; i < 2; i++) g = act(g, 'p0', { type: 'add-bot', level: 'beginner' });
+    g = draw(g, 2);
+    // Five seats now: the bigger island is drawn and dealt.
+    expect(g.board.hexes).toHaveLength(30);
+    expect(g.bank.wood).toBe(24);
+    g = act(g, 'p0', { type: 'start' });
+    expect(g.phase).toBe('setup-settlement');
+    expect(() => act(g, 'p0', { type: 'back-to-lobby' })).toThrow(GameError);
+  });
+
+  it('keeps map proposals, and the map’s own points, when the host goes back', () => {
+    const rows = ['~ ~ ~ ~', ' ~ w8 h6 ~', '~ o5 d@ b4 ~', ' ~ s9 s10 ~', '~ ~ ~ ~'];
+    let g = seaLobby(testDesign(rows));
+    const points = g.settings.victoryPoints;
+    g = act(g, 'p1', { type: 'propose-map', mapId: 'base' });
+    g = act(draw(g, 1), 'p0', { type: 'back-to-lobby' });
+    expect(g.mapProposals).toHaveLength(1);
+    expect(g.settings.victoryPoints).toBe(points);
+  });
+
   it('keeps at most 19 boards to go back to', () => {
     let g = draw(makeLobby(2), 1);
     for (let seed = 2; seed <= 25; seed++) g = draw(g, seed);

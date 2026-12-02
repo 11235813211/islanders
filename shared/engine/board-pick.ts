@@ -3,7 +3,7 @@ import { layTrains, trainStandardBoard } from '../maps/candy-board';
 import { buildBoard } from '../maps/generate';
 import { type BoardDesign, designFor } from '../maps/types';
 import type { Board, GameSettings, GameState, GameView } from '../types';
-import { type Handlers, humanPlayers, needPhase, requireRule } from './core';
+import { addLog, type Handlers, humanPlayers, needPhase, requireRule } from './core';
 import { placeNorthPole } from './santa';
 
 /** Whether the room plays with candy trains: Christmas Candy with its train setting on. */
@@ -49,18 +49,23 @@ const MAX_BOARD_DRAWS = 19;
 /** Extra draws compared to tell a map with nothing random; more makes a false "fixed" rarer. */
 const FIXED_CHECK_DRAWS = 3;
 
-/** The board drawn from `seed`. The same seed always draws the same board. */
-function drawFrom(state: GameState, seed: number): ReturnType<typeof boardFor> {
-  const { players, settings } = state;
+/** A board for the room's map, seats, and settings. */
+export function drawFor(state: GameState, random: () => number): ReturnType<typeof boardFor> {
+  const { design, players, settings } = state;
   return boardFor(
-    state.design,
+    design,
     settings.numberLayout,
-    seededRandom(seed),
+    random,
     players.length,
     settings.seafarers,
     layoutCount(state),
     trainsOn(settings),
   );
+}
+
+/** The board drawn from `seed`. The same seed always draws the same board. */
+function drawFrom(state: GameState, seed: number): ReturnType<typeof boardFor> {
+  return drawFor(state, seededRandom(seed));
 }
 
 /** The board, robber, pirate, and North Pole drawn from `seed`. */
@@ -141,8 +146,8 @@ export function boardPickView(state: GameState): GameView['boardPick'] {
   return { shown: state.boardShown + 1, count: state.boardSeeds.length, fixed: state.boardFixed, wants };
 }
 
-/** The pick-board moves besides drawing: the host shows a drawn board; anyone else asks to play one. */
-export const boardPickHandlers: Pick<Handlers, 'show-board' | 'want-board'> = {
+/** The pick-board moves besides drawing: the host shows a drawn board or goes back to the lobby; anyone else asks to play one. */
+export const boardPickHandlers: Pick<Handlers, 'show-board' | 'want-board' | 'back-to-lobby'> = {
   'show-board'({ next, playerId }, action) {
     needPhase(next, 'pick-board');
     requireRule(next.hostId === playerId, 'Only the host can choose the board.');
@@ -150,6 +155,20 @@ export const boardPickHandlers: Pick<Handlers, 'show-board' | 'want-board'> = {
     requireRule(seed !== undefined, 'That board is gone.');
     next.boardShown = action.board - 1;
     showDraw(next, seed);
+  },
+
+  /** Reopen the lobby (seats, settings, map). Starting again deals the table afresh. */
+  'back-to-lobby'({ next, player, playerId, random }) {
+    needPhase(next, 'pick-board');
+    requireRule(next.hostId === playerId, 'Only the host can go back to the lobby.');
+    endBoardPick(next);
+    // The points a version for this many players brought go back to the map's own, as the seats may change.
+    const { design, settings } = next;
+    if (design && settings.victoryPoints === designFor(design, layoutCount(next)).victoryPoints && !next.map?.layout)
+      settings.victoryPoints = design.victoryPoints;
+    Object.assign(next, drawFor(next, random), { northPole: null });
+    next.phase = 'lobby';
+    addLog(next, `${player.name} went back to the lobby.`);
   },
 
   /** Ask the host to play this board; asking for the same board again takes it back. */
