@@ -19,20 +19,20 @@ import { cartographers as splitCartographers } from './v16/cartographers';
 import { knights as fallbackKnights } from './v18/knights';
 import { MegacityPiece as fallbackMegacity } from './v19/pieces';
 import { art as christmasPack } from './v20';
-import { art } from './v23';
-import { CandyTile } from './v23/christmas/candy-tiles';
+import { art } from './v24';
+import { CandyTile } from './v24/christmas/candy-tiles';
 
 export type { Frame, SeaTileKind } from './types';
-export { CandyTile } from './v23/christmas/candy-tiles';
-export { TRAIN_COLORS } from './v23/christmas/junctions';
-export { RAIL_OFFSET } from './v23/christmas/rail-geometry';
+export { CandyTile } from './v24/christmas/candy-tiles';
+export { TRAIN_COLORS } from './v24/christmas/junctions';
+export { RAIL_OFFSET } from './v24/christmas/rail-geometry';
 export {
   CandyRailways,
   designTracks,
   type RailRoad,
   type RailTrack,
   trainInFront,
-} from './v23/christmas/train';
+} from './v24/christmas/train';
 export const ART_VERSION = art.version;
 export const ROAD_INSET = art.roadInset ?? 0.19;
 export const { ArtDefs, SeaBackdrop, HexTile, NumberToken, Road, BuildingPiece, SeaDecorations } = art;

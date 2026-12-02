@@ -56,6 +56,11 @@ import from `src/art` and never draw art themselves.
   its flags at the line's ends, and its start sign's ring. `track-bed.tsx` draws every track in
   passes, so a shared stretch is one track with a switch stand where they part; tunnels at the same
   spot merge into one with a flag per train, and signs keep clear of each other.
+  `v24/` is a calmer Christmas Candy. Each tile is one
+  color family with one small accent (`GROUND` in `christmas/candy-ground.tsx`), with fewer sweets, no
+  snow pockets, garland, or loose flakes (snow falls on a tile when it pays out), one warm color of lights, and only seat colors on gingerbread candy, and v23's kisses and cards (gumdrops all yellow).
+  With several trains, each color line is centered between its rails and eases aside only on shared track (`christmas/color-lines.ts`). Compare it with
+  v23: `npx playwright test tests/candy-compare.spec.ts` writes `test-results/candy-compare-*.png`.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;
