@@ -299,6 +299,11 @@ const MIGRATIONS: Migration[] = [
     delete load.waiting;
     load.later = loadCargo(next, waiting, random);
   },
+  // 41 → 42: players may ask the host to play a drawn board; a room already choosing can still redraw.
+  next => {
+    next.boardFixed ??= false;
+    next.boardWants ??= [];
+  },
 ];
 
 /** Give every resource bag found under `value` a lodestone count of 0 (a bag has wood and ore counts). */

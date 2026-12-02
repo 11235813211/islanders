@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generateBoard, islandSize, seededRandom } from '../shared/board';
 import { TUNING } from '../shared/default-settings';
+import { boardFor } from '../shared/engine/board-pick';
 import { candyPicks } from '../shared/engine/candy';
-import { boardFor } from '../shared/engine/lobby';
 import { BUILTIN_BOARDS } from '../shared/maps';
 import { autoTrain } from '../shared/maps/auto-train';
 import { pips } from '../shared/maps/balance';

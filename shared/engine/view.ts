@@ -6,6 +6,7 @@ import { boardExpansions, type Pool } from '../maps/types';
 import { longestRoad, megacityCount, tradeRates, victoryPoints } from '../rules';
 import { bankShown } from '../settings';
 import { type GameState, type GameView, type PlayerStats, RESOURCES, type Resource } from '../types';
+import { boardPickView } from './board-pick';
 import {
   cartographersRules,
   discoveriesLeft,
@@ -204,7 +205,7 @@ export function getView(state: GameState, selfId: string): GameView {
     testMode: state.testMode,
     map: state.map,
     seafaring: seaRules(state),
-    boardPick: state.phase === 'pick-board' ? { shown: state.boardShown + 1, count: state.boardSeeds.length } : null,
+    boardPick: boardPickView(state),
     ck: knightsView(state, selfId),
   } satisfies GameView);
   view.board = freezeBoard(state.board);

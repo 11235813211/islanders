@@ -1,6 +1,7 @@
 // Public API of the rules engine. Import from 'shared/engine', not from the files inside.
 export { DEFAULT_SETTINGS } from '../settings';
 export { applyAction } from './apply';
+export { peekBoard } from './board-pick';
 export { candyRun, candyTrainsLeft, picksBefore } from './candy';
 export {
   BUILD_COSTS,
@@ -21,7 +22,7 @@ export {
 export { barbarianAttack, knightReach, knightsRules, levelOf } from './knights';
 export { improvementCost, knightSites, openRoads } from './knights-legal';
 export { affordsSplit, chartHexes, splitCost } from './legal';
-export { addPlayer, addSpectator, createGame, peekBoard } from './lobby';
+export { addPlayer, addSpectator, createGame } from './lobby';
 export { normalizeGame, SCHEMA_VERSION } from './migrations';
 export { boardPlayerCount, proposalsBy } from './proposals';
 export { NORTH_POLE_NUMBERS, type SantaNetwork, santaNetworks, santaTargets } from './santa';

@@ -1,13 +1,12 @@
-import { assignNumbers, generateBoard, islandSize, seededRandom, shuffled } from '../board';
+import { assignNumbers, islandSize, shuffled } from '../board';
 import { firstFreeColor } from '../colors';
 import { KNIGHTS_LIMITS } from '../knights';
-import { layTrains, trainStandardBoard } from '../maps/candy-board';
-import { buildBoard } from '../maps/generate';
 import { DEFAULT_SETUP, setupPieces, setupSequence } from '../maps/special';
 import { type BoardDesign, boardExpansions, designFor, layoutsOf, playerRange, playerRanges } from '../maps/types';
 import { developmentDeck } from '../rules';
 import { DEFAULT_SETTINGS, guestName, linkChristmas, pointRewards } from '../settings';
-import { type Board, DEFAULT_BOT_LEVEL, type GameSettings, type GameState, type Player } from '../types';
+import { DEFAULT_BOT_LEVEL, type GameState, type Player } from '../types';
+import { boardFor, drawBoard, endBoardPick, firstDraw, layoutCount, trainsOn } from './board-pick';
 import {
   addLog,
   bankFor,
@@ -26,99 +25,15 @@ import {
 } from './core';
 import { startKnights } from './knights';
 import { SCHEMA_VERSION } from './migrations';
-import { placeNorthPole } from './santa';
 
-/** Whether the room plays with candy trains: Christmas Candy with its train setting on. */
-export const trainsOn = (settings: GameSettings) => settings.christmasCandy && settings.candyTrains;
 /** Whether a design has a train route long enough to drive (one edge or more). */
 const hasTrainRoutes = (design: BoardDesign | null) => !!design?.candyRoutes?.some(r => r.corners.length >= 2);
-
-/** A fresh board for the room's map: the standard island, or a new draw of the chosen design. */
-export function boardFor(
-  design: BoardDesign | null,
-  layout: GameSettings['numberLayout'],
-  random: () => number,
-  players = 4,
-  seafarers = !!design,
-  /** Play the layout made for this many players instead of the one that fits `players`. */
-  layoutFor?: number,
-  /** Christmas Candy: lay the map's candy train tracks, or a generated one on a map without any. */
-  trains = false,
-): { board: Board; robber: string; pirate: string | null; fog: GameState['fog'] } {
-  if (design) {
-    const built = buildBoard(designFor(design, layoutFor ?? players), random, { trains });
-    return seafarers ? built : { ...built, pirate: null };
-  }
-  const board = generateBoard(random, layout, islandSize(players), seafarers);
-  // The standard spiral's numbers are the printed ones; a random layout's are drawn again around the track.
-  if (trains && layout === 'ordered') layTrains({}, board, random);
-  else if (trains) trainStandardBoard(board, random);
-  return {
-    board,
-    robber: board.hexes.find(hex => hex.terrain === 'desert')!.id,
-    // One ring of sea is all coast, so the pirate starts off the board until a 7 or a knight.
-    pirate: null,
-    fog: {},
-  };
-}
-
-/**
- * How many players the map's layout is picked for: the host's chosen layout, or the table's size
- * (designFor then plays the layout that fits it).
- */
-const layoutCount = (next: GameState) => next.map?.layout?.min ?? next.players.length;
 
 /** The log line that opens setup: the usual two settlements, or what this map places instead. */
 function setupLogLine(pieces: string[]): string {
   if (pieces.join() === DEFAULT_SETUP.join())
     return 'Setup: each player places two settlements and roads, in snake order.';
   return `Setup: each player places ${pieces.length} pieces (${pieces.join(', ')}), each with a road.`;
-}
-
-/** Most boards kept to go back to in the pick-board phase (the oldest is dropped). */
-const MAX_BOARD_DRAWS = 19;
-
-/** The board drawn from `seed`. The same seed always draws the same board. */
-function drawFrom(state: GameState, seed: number): ReturnType<typeof boardFor> {
-  const { players, settings } = state;
-  return boardFor(
-    state.design,
-    settings.numberLayout,
-    seededRandom(seed),
-    players.length,
-    settings.seafarers,
-    layoutCount(state),
-    trainsOn(settings),
-  );
-}
-
-/** Put the board drawn from `seed` on the table. */
-function showDraw(next: GameState, seed: number): void {
-  Object.assign(next, drawFrom(next, seed));
-  // Its own stream, so the board drawn from a seed stays the same with or without Santa.
-  const pole = placeNorthPole(next, seededRandom(seed ^ 0x5a17a));
-  next.northPole = pole?.northPole ?? null;
-  if (pole) next.board = pole.board;
-}
-
-/**
- * Pick-board phase: one of the drawn boards (1-based), for anyone to look at without changing what
- * the host shows. Only public parts: fog tiles stay hidden.
- */
-export function peekBoard(state: GameState, board: number): Pick<GameState, 'board' | 'robber' | 'pirate'> {
-  requireRule(state.phase === 'pick-board', 'The board has been chosen.');
-  const seed = state.boardSeeds[board - 1];
-  requireRule(seed !== undefined, 'That board is gone.');
-  const { board: drawn, robber, pirate } = drawFrom(state, seed);
-  return { board: drawn, robber, pirate };
-}
-
-/** Draw a fresh board and keep its seed, so the host can come back to it. */
-function drawBoard(next: GameState, random: () => number): void {
-  const seed = Math.floor(random() * 2 ** 32);
-  next.boardSeeds = [...next.boardSeeds.slice(-(MAX_BOARD_DRAWS - 1)), seed];
-  next.boardShown = next.boardSeeds.length - 1;
-  showDraw(next, seed);
 }
 
 /** The room's extra pieces go on a board that has none of its own, where the engine reads them. */
@@ -132,8 +47,7 @@ function addRoomRewards(next: GameState): void {
 /** The board, bank, and development deck for the seats at the table (bigger tables get more of each). */
 function dealTable(next: GameState, random: () => number): void {
   const players = next.players.length;
-  next.boardSeeds = [];
-  drawBoard(next, random);
+  firstDraw(next, random);
   // A version for this many players brings its own points to win, unless the host changed them.
   const played = next.design && designFor(next.design, layoutCount(next));
   if (played && next.settings.victoryPoints === next.design!.victoryPoints)
@@ -173,6 +87,8 @@ export function createGame(
     stealHex: null,
     boardSeeds: [],
     boardShown: 0,
+    boardFixed: false,
+    boardWants: [],
     bank: bankFor(4),
     setupOrder: [],
     setupIndex: 0,
@@ -343,7 +259,6 @@ export const lobbyHandlers: Pick<
   | 'answer-color-swap'
   | 'start'
   | 'new-board'
-  | 'show-board'
   | 'leave'
   | 'remove-player'
   | 'transfer-host'
@@ -486,23 +401,13 @@ export const lobbyHandlers: Pick<
     addLog(next, `${player.name} is choosing the board.`);
   },
 
-  'show-board'({ next, playerId }, action) {
-    needPhase(next, 'pick-board');
-    requireHost(next, playerId, 'choose the board');
-    const seed = next.boardSeeds[action.board - 1];
-    requireRule(seed !== undefined, 'That board is gone.');
-    next.boardShown = action.board - 1;
-    showDraw(next, seed);
-  },
-
   /** Begin setup on the board shown (from the lobby, a board is drawn first). */
   start({ next, playerId, random }) {
     needPhase(next, 'lobby', 'pick-board');
     requireHost(next, playerId, 'start the game');
     requireStartable(next);
     if (next.phase === 'lobby') dealTable(next, random);
-    next.boardSeeds = [];
-    next.boardShown = 0;
+    endBoardPick(next);
     addRoomRewards(next);
     startKnights(next, random);
     // Seats are drawn at random so the host (or whoever joined first) does not always go first.

@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import type { GameAction, GameView } from '../../../shared/types';
 import type { BoardPeek } from '../../hooks/useRoom';
@@ -29,9 +29,12 @@ export function useBoardLook(view: GameView, peek: BoardPeek | null, fetch: (boa
   };
 }
 
+type Wants = NonNullable<GameView['boardPick']>['wants'];
+
 /**
  * Before setup: everyone can step through the drawn boards. The host's steps change the board on
- * the table; the host can also draw another and start.
+ * the table; the host can also draw another and start. Everyone else's Play asks the host to play
+ * the board they are looking at. A map with nothing random has one board: just Play.
  */
 export default function BoardPick({
   view,
@@ -50,38 +53,115 @@ export default function BoardPick({
   const pick = view.boardPick;
   if (!pick) return null;
   const host = view.hostId === view.selfId;
+  const seated = view.players.some(p => p.id === view.selfId);
   const shown = host ? pick.shown : (looking ?? pick.shown);
   const step = host ? (board: number) => send({ type: 'show-board', board }) : look;
-  const stepper = <BoardStepper shown={shown} count={pick.count} disabled={host && busy} step={step} />;
-  if (!host)
-    return (
-      <section className="board-pick" aria-label="Drawn boards">
-        {stepper}
-        <p className="board-pick-wait">
-          {shown === pick.shown ? 'The host is choosing' : `The host is on board ${pick.shown}`}
-        </p>
-      </section>
-    );
+  const asked = pick.wants.some(w => w.playerId === view.selfId && w.board === shown);
   return (
-    <section className="board-pick" aria-label="Choose the board">
-      {stepper}
-      <div className="board-pick-row">
-        <button
-          type="button"
-          className="button secondary"
-          aria-label="New board"
-          disabled={busy}
-          onClick={() => send({ type: 'new-board' })}
-        >
-          <Shuffle size={17} />
-          New<span className="board-pick-word"> board</span>
-        </button>
-        <button type="button" className="button primary" disabled={busy} onClick={() => send({ type: 'start' })}>
-          Play
-          <ArrowRight size={17} />
-        </button>
+    <section className="board-pick" aria-label={host ? 'Choose the board' : 'Drawn boards'}>
+      <BoardWants view={view} wants={pick.wants} shown={shown} host={host} go={step} busy={busy} />
+      <div className="board-pick-controls">
+        {!pick.fixed && <BoardStepper shown={shown} count={pick.count} disabled={host && busy} step={step} />}
+        {!host && (
+          <p className="board-pick-wait">
+            {shown === pick.shown ? 'The host is choosing' : `The host is on board ${pick.shown}`}
+          </p>
+        )}
+        <div className="board-pick-row">
+          {host && !pick.fixed && (
+            <button
+              type="button"
+              className="button secondary"
+              aria-label="New board"
+              disabled={busy}
+              onClick={() => send({ type: 'new-board' })}
+            >
+              <Shuffle size={17} />
+              New<span className="board-pick-word"> board</span>
+            </button>
+          )}
+          {host && (
+            <button type="button" className="button primary" disabled={busy} onClick={() => send({ type: 'start' })}>
+              Play
+              <ArrowRight size={17} />
+            </button>
+          )}
+          {!host && seated && (
+            <button
+              type="button"
+              className={`button ${asked ? 'secondary board-pick-asked' : 'primary'}`}
+              aria-pressed={asked}
+              aria-label={asked ? 'Take back asking to play this board' : 'Ask the host to play this board'}
+              disabled={busy}
+              onClick={() => send({ type: 'want-board', board: shown })}
+            >
+              {asked ? <Check size={17} /> : <ArrowRight size={17} />}
+              Play
+            </button>
+          )}
+        </div>
       </div>
     </section>
+  );
+}
+
+/** "Ana", "Ana and Bo", "Ana, Bo, and Cy"; this player is "You". */
+function namesOf(view: GameView, ids: string[]): string {
+  const names = ids.map(id => (id === view.selfId ? 'You' : (view.players.find(p => p.id === id)?.name ?? '')));
+  return new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
+}
+
+/** Group the asks by board, the board on this screen first. */
+function wantsByBoard(wants: Wants, shown: number): [number, string[]][] {
+  const groups = new Map<number, string[]>();
+  for (const { playerId, board } of wants) groups.set(board, [...(groups.get(board) ?? []), playerId]);
+  return [...groups].sort(([a], [b]) => Number(b === shown) - Number(a === shown) || a - b);
+}
+
+/**
+ * A bubble above the buttons: who asks to play which board, with a button to go to a board that
+ * is not on this screen. It floats over the board so the buttons stay put on a phone.
+ */
+function BoardWants({
+  view,
+  wants,
+  shown,
+  host,
+  go,
+  busy,
+}: {
+  view: GameView;
+  wants: Wants;
+  shown: number;
+  host: boolean;
+  go: (board: number) => void;
+  busy: boolean;
+}) {
+  if (!wants.length) return null;
+  return (
+    <ul className="board-pick-wants" aria-live="polite">
+      {wantsByBoard(wants, shown).map(([board, ids]) => {
+        const plural = ids.length > 1 || ids[0] === view.selfId;
+        const here = board === shown;
+        return (
+          <li key={board}>
+            <span className="board-pick-want">
+              {namesOf(view, ids)} {plural ? 'want' : 'wants'} to play {here ? 'this board' : `board ${board}`}
+            </span>
+            {!here && (
+              <button
+                type="button"
+                className="button secondary board-pick-go"
+                disabled={host && busy}
+                onClick={() => go(board)}
+              >
+                {host ? 'Show' : 'Look'}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -351,7 +351,7 @@ test('mid-game: anyone peeks at drawn boards, a guest signs in and keeps the sea
     b!.socket.send(JSON.stringify({ type: 'peek-board', board: 1 }));
     const peek = await b!.waitMessage(m => m.type === 'board-peek', after);
     expect(peek.type === 'board-peek' && peek.peek.board).toEqual(first);
-    expect(a!.state.boardPick).toEqual({ shown: 2, count: 2 });
+    expect(a!.state.boardPick).toMatchObject({ shown: 2, count: 2 });
     await a!.action({ type: 'start' });
 
     // Signing in mid-game claims the guest seat instead of joining as a spectator.

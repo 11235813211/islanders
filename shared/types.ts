@@ -487,6 +487,10 @@ export interface GameState {
   boardSeeds: number[];
   /** Which of `boardSeeds` is on the table (0-based). */
   boardShown: number;
+  /** Pick-board phase: every draw of this map looks the same, so there is no other board to draw. */
+  boardFixed: boolean;
+  /** Pick-board phase: players (not the host) asking to play a drawn board, by its seed. */
+  boardWants: { playerId: string; seed: number }[];
   bank: ResourceBag;
   setupOrder: string[];
   setupIndex: number;
@@ -750,8 +754,11 @@ export interface GameView {
   map: MapInfo | null;
   /** True on maps with sea tiles: ships, the pirate, and island bonuses are in play. */
   seafaring: boolean;
-  /** Pick-board phase: which drawn board is shown (1-based) of how many. Null in other phases. */
-  boardPick: { shown: number; count: number } | null;
+  /**
+   * Pick-board phase: which drawn board is shown (1-based) of how many, whether the map has only
+   * one board, and who asks to play which board. Null in other phases.
+   */
+  boardPick: { shown: number; count: number; fixed: boolean; wants: { playerId: string; board: number }[] } | null;
   /** Cities & Knights: the public expansion state, your progress cards, and your moves. */
   ck: KnightsView | null;
 }
@@ -761,6 +768,8 @@ export type GameAction =
   | { type: 'new-board' }
   /** Host: show an earlier drawn board again, 1-based. */
   | { type: 'show-board'; board: number }
+  /** Not the host: ask the host to play this drawn board (1-based); again takes it back. */
+  | { type: 'want-board'; board: number }
   | { type: 'configure'; settings: Partial<GameSettings> & Pick<GameSettings, 'autoRollSeconds' | 'trackDice'> }
   | { type: 'choose-color'; color: PlayerColor }
   | { type: 'ask-color-swap'; playerId: string }

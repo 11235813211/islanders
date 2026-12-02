@@ -4,6 +4,7 @@ import { CHOICE_SECONDS, TUNING } from '../default-settings';
 import type { BoardDesign } from '../maps/types';
 import { choiceMs, type ShortChoice, timedChoosers, timeFactor, updateAwards, victoryPoints } from '../rules';
 import type { GameAction, GameState } from '../types';
+import { boardPickHandlers } from './board-pick';
 import { candyHandlers } from './candy';
 import { cartographersHandlers } from './cartographers';
 import { type ActionContext, addLog, cloneState, getActivePlayerId, type Handlers, requireRule } from './core';
@@ -24,6 +25,7 @@ import { afterRobber, turnHandlers } from './turn';
 
 const HANDLERS: Handlers = {
   ...lobbyHandlers,
+  ...boardPickHandlers,
   ...turnHandlers,
   ...seaHandlers,
   ...tradeHandlers,
@@ -42,6 +44,7 @@ const OFF_TURN = new Set<GameAction['type']>([
   'start',
   'new-board',
   'show-board',
+  'want-board',
   'configure',
   'choose-color',
   'ask-color-swap',

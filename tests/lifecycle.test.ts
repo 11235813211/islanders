@@ -24,7 +24,17 @@ import { emptyBag } from '../shared/engine/core';
 import { hasAnswered } from '../shared/rules';
 import { EMPTY_ROOM_MS, emptyRoomMs, isBotGame, isSavedGame, SAVED_GAME_HOURS } from '../shared/settings';
 import type { GameState } from '../shared/types';
-import { conserved, grant, inSeatOrder, makeLobby, TEST_NOW as now, seeded, settled } from './fixtures';
+import {
+  conserved,
+  grant,
+  inSeatOrder,
+  makeLobby,
+  TEST_NOW as now,
+  seaLobby,
+  seeded,
+  settled,
+  testDesign,
+} from './fixtures';
 
 const act = (g: ReturnType<typeof makeLobby>, id: string, action: Parameters<typeof applyAction>[2]) =>
   applyAction(g, id, action, seeded(), now);
@@ -433,12 +443,12 @@ describe('pick-board phase', () => {
   it('fixes the seats, lets the host redraw and go back, then starts setup on the board shown', () => {
     let g = draw(makeLobby(3), 1);
     expect(g.phase).toBe('pick-board');
-    expect(getView(g, 'p1').boardPick).toEqual({ shown: 1, count: 1 });
+    expect(getView(g, 'p1').boardPick).toEqual({ shown: 1, count: 1, fixed: false, wants: [] });
     expect(getActivePlayerId(g)).toBeNull();
     const first = layout(g);
     g = draw(g, 2);
     expect(layout(g)).not.toBe(first);
-    expect(getView(g, 'p0').boardPick).toEqual({ shown: 2, count: 2 });
+    expect(getView(g, 'p0').boardPick).toMatchObject({ shown: 2, count: 2 });
     g = act(g, 'p0', { type: 'show-board', board: 1 });
     expect(layout(g)).toBe(first);
     expect(() => act(g, 'p1', { type: 'new-board' })).toThrow(GameError);
@@ -468,5 +478,40 @@ describe('pick-board phase', () => {
     for (let seed = 2; seed <= 25; seed++) g = draw(g, seed);
     expect(g.boardSeeds).toHaveLength(19);
     expect(g.boardShown).toBe(18);
+  });
+
+  it('lets other players ask to play a board, and follows that board when old draws drop off', () => {
+    let g = draw(makeLobby(3), 1);
+    g = draw(g, 2);
+    g = act(g, 'p1', { type: 'want-board', board: 1 });
+    g = act(g, 'p2', { type: 'want-board', board: 2 });
+    expect(getView(g, 'p0').boardPick!.wants).toEqual([
+      { playerId: 'p1', board: 1 },
+      { playerId: 'p2', board: 2 },
+    ]);
+    // Asking for another board replaces the ask; asking again for the same one takes it back.
+    g = act(g, 'p1', { type: 'want-board', board: 2 });
+    g = act(g, 'p2', { type: 'want-board', board: 2 });
+    expect(getView(g, 'p2').boardPick!.wants).toEqual([{ playerId: 'p1', board: 2 }]);
+    expect(() => act(g, 'p0', { type: 'want-board', board: 1 })).toThrow(GameError);
+    expect(() => act(g, 'p1', { type: 'want-board', board: 3 })).toThrow(GameError);
+    for (let seed = 3; seed <= 20; seed++) g = draw(g, seed);
+    expect(getView(g, 'p0').boardPick!.wants).toEqual([{ playerId: 'p1', board: 1 }]);
+    g = draw(g, 21);
+    expect(getView(g, 'p0').boardPick!.wants).toEqual([]);
+    g = act(g, 'p0', { type: 'start' });
+    expect(g.boardWants).toEqual([]);
+  });
+
+  it('draws no other board for a map with nothing random', () => {
+    const fixed = testDesign(['~ ~ ~ ~', ' ~ w8 h6 ~', '~ o5 d@ b4 ~', ' ~ s9 s10 ~', '~ ~ ~ ~'], {
+      harbors: [{ q: 0, r: 1, side: 3, kind: 'any' }],
+    });
+    let g = applyAction(seaLobby(fixed), 'p0', { type: 'new-board' }, seeded(1), now);
+    expect(getView(g, 'p1').boardPick).toMatchObject({ count: 1, fixed: true });
+    expect(() => act(g, 'p0', { type: 'new-board' })).toThrow(/same every game/);
+    g = act(g, 'p0', { type: 'start' });
+    expect(g.phase).toBe('setup-settlement');
+    expect(getView(draw(makeLobby(3), 1), 'p1').boardPick!.fixed).toBe(false);
   });
 });

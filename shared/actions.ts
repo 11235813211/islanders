@@ -41,6 +41,7 @@ const SPEC = {
   start: {},
   'new-board': {},
   'show-board': { board: 'count' },
+  'want-board': { board: 'count' },
   roll: {},
   'roll-volcanoes': {},
   'end-turn': {},

@@ -14,8 +14,8 @@ import {
   picksBefore,
   resourceCount,
 } from '../shared/engine';
+import { boardFor } from '../shared/engine/board-pick';
 import { CANDY_SPARE, candyPicks } from '../shared/engine/candy';
-import { boardFor } from '../shared/engine/lobby';
 import { buildBoard } from '../shared/maps';
 import { neighborKeys, numberMix, pips, poorerMix } from '../shared/maps/balance';
 import { trainCuts } from '../shared/maps/candy-board';

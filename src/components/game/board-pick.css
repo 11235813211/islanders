@@ -1,11 +1,18 @@
 /* The pick-board controls in the action bar, in place of the build buttons (see BoardPick.tsx). */
 .board-pick {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.board-pick-controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px 16px;
-  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
@@ -33,16 +40,71 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Who asks to play which board: a bubble just above the buttons, over the board (adds no height). */
+.board-pick-wants {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 6px 20px #0f3a4a33;
+  font-size: 14px;
+}
+.board-pick-wants > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.board-pick-want {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
 .board-pick-wait {
   margin: 0;
   min-width: 0;
   font-size: 14px;
   text-align: center;
 }
+.board-pick-go {
+  flex: none;
+  white-space: nowrap;
+}
 
-/* Phones: one row, so Play stays on screen; the label drops "Board". */
+/* A player who asked to play the board on their screen: green, pressed again to take it back. */
+.button.secondary.board-pick-asked {
+  border-color: #0b7a69;
+  background: #17a589;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #0b7a69;
+}
+.button.secondary.board-pick-asked:hover:not(:disabled) {
+  background: #1bb998;
+}
+
+/* Phones: one row of buttons, so Play stays on screen; the label drops "Board". */
 @media (max-width: 720px) and (orientation: portrait), (orientation: landscape) and (max-height: 600px) {
-  .board-pick {
+  .board-pick-controls {
     flex-wrap: nowrap;
     gap: 6px;
   }
@@ -61,5 +123,14 @@
   }
   .board-pick-word {
     display: none;
+  }
+  .board-pick-wants {
+    font-size: 13px;
+  }
+  .board-pick-wait {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
   }
 }
