@@ -2,7 +2,9 @@ import { type IslandSize, islandSize } from '../board';
 import { scoutRules } from '../cartographers';
 import { copyData } from '../copy';
 import { ownEdges } from '../crossings';
-import { PIECE_LIMITS, rewardTotals } from '../maps/special';
+import { KNIGHTS_LIMITS } from '../knights';
+import { rewardTotals } from '../maps/milestones';
+import { PIECE_LIMITS } from '../maps/special';
 
 export { PIECE_LIMITS };
 
@@ -200,8 +202,12 @@ export const chartCost = (state: Pick<GameState, 'settings'>): ResourceBag =>
   scoutRules(state) ? BUILD_COSTS.survey : BUILD_COSTS.chart;
 
 /** A player's supply: the map's (or the usual) pieces plus any its rewards gave them. */
-export function pieceLimits(state: Pick<GameState, 'board' | 'peakPoints'>, playerId: string) {
-  const extra = rewardTotals(state.board.rules?.rewards, state.peakPoints?.[playerId] ?? 0);
+export function pieceLimits(
+  state: Pick<GameState, 'board' | 'peakPoints'> & Partial<Pick<GameState, 'pendingBurns'>>,
+  playerId: string,
+) {
+  const waiting = state.pendingBurns?.find(b => b.playerId === playerId)?.index;
+  const extra = rewardTotals(state.board.rules?.rewards, state.peakPoints?.[playerId] ?? 0, waiting);
   const base = { ...PIECE_LIMITS, ...state.board.rules?.supply };
   return {
     ...base,
@@ -209,6 +215,9 @@ export function pieceLimits(state: Pick<GameState, 'board' | 'peakPoints'>, play
     ships: base.ships + extra.ships,
     settlements: base.settlements + extra.settlements,
     cities: base.cities + extra.cities,
+    relays: base.relays + extra.relays,
+    walls: KNIGHTS_LIMITS.walls + extra.walls,
+    knights: KNIGHTS_LIMITS.knightsPerLevel + extra.knights,
   };
 }
 
@@ -262,6 +271,7 @@ export function getActivePlayerId(state: GameState): string | null {
   if (state.phase === 'setup-settlement' || state.phase === 'setup-road')
     return state.setupOrder[state.setupIndex] ?? null;
   if (state.phase === 'special-build') return state.specialBuilder;
+  if (state.phase === 'catastrophe' && state.resumePhase === 'special-build') return state.specialBuilder;
   // Road Building played while special building.
   if (state.phase === 'free-roads' && state.resumePhase === 'special-build') return state.specialBuilder;
   return state.players[state.turnIndex]?.id ?? null;

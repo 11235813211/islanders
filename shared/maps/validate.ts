@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, VICTORY_POINT_RANGE, validReward } from '../settings';
+import { MAX_PLAYERS, VICTORY_POINT_RANGE, validCatastrophe, validReward } from '../settings';
 import {
   CLASSIC_RESOURCES,
   type ClassicResource,
@@ -28,6 +28,7 @@ import {
   type LinkRule,
   NUMBER_KINDS,
   type NumberLevels,
+  PIECE_KINDS,
   type PieceSupply,
   type Pool,
   type RouteGoal,
@@ -365,15 +366,10 @@ function parseSpecial(value: Record<string, unknown>): Partial<BoardDesign> {
     if (!Array.isArray(rewards) || rewards.length > SPECIAL_LIMITS.rewards) fail('Invalid piece rewards.');
     out.pieceRewards = (rewards as unknown[]).map(r => {
       if (!record(r)) return fail('Invalid piece reward.');
-      const reward = {
-        points: r.points,
-        settlements: r.settlements,
-        cities: r.cities,
-        roads: r.roads,
-        ...(r.ships === undefined ? {} : { ships: r.ships }),
-      };
-      if (!validReward(reward)) return fail('Invalid piece reward.');
-      return reward;
+      const known = ['points', 'burn', 'players', ...('burn' in r ? ['roads'] : PIECE_KINDS)];
+      const milestone = Object.fromEntries(known.filter(k => r[k] !== undefined).map(k => [k, r[k]]));
+      if (!validReward(milestone) && !validCatastrophe(milestone)) return fail('Invalid piece reward.');
+      return milestone;
     });
   }
   if (value.supply !== undefined) out.supply = parseSupply(value.supply, out.setupPieces ?? DEFAULT_SETUP);

@@ -78,6 +78,8 @@ export const CHOICE_SECONDS = {
   gold: 30,
   // Each pick off a candy train.
   candy: 30,
+  // Choosing what burns in a catastrophe.
+  burn: 30,
   // Choosing whose buildings Santa visits.
   santa: 30,
   // Cities & Knights Wedding: picking the cards to give.

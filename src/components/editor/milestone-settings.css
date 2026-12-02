@@ -1,0 +1,55 @@
+/* Extra pieces and catastrophes in the editor's Special rules panel (MilestoneSettings.tsx). */
+.milestone-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.milestone-head .special-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.milestone-actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+.milestone-actions .icon-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.reward-row.burns {
+  border-color: #dfa59c;
+  background: #fff8f6;
+}
+.reward-row.burns .milestone-head svg {
+  flex: none;
+}
+.reward-row > select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.reward-row > .chip-row button {
+  box-sizing: border-box;
+  height: 30px;
+  white-space: nowrap;
+}
+.reward-row > .chip-row {
+  overflow: visible;
+}
+.reward-piece > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.milestone-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

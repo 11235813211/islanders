@@ -3,6 +3,7 @@ export { DEFAULT_SETTINGS } from '../settings';
 export { applyAction } from './apply';
 export { peekBoard } from './board-pick';
 export { candyRun, candyTurns, picksBefore } from './candy';
+export { burnedRoads } from './catastrophe';
 export {
   BUILD_COSTS,
   bankFor,

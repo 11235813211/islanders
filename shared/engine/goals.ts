@@ -1,7 +1,9 @@
-import { chosenRoute, openRoutes, rewardText, routeFinished, setupLeft } from '../maps/special';
+import { scoutRules } from '../cartographers';
+import { isCatastrophe, milestoneText } from '../maps/milestones';
+import { chosenRoute, openRoutes, routeFinished, setupLeft } from '../maps/special';
 import { victoryPoints } from '../rules';
 import type { GameState } from '../types';
-import { addLog, seaRules } from './core';
+import { addLog, cartographersRules, seaRules } from './core';
 
 /**
  * Map goals beyond points: routes (where starting settlements must go, and the finish area each
@@ -39,7 +41,15 @@ export function routeMet(state: GameState, playerId: string): boolean {
   return routeFinished(state.board, state.buildings, playerId, state.routeOf[playerId]);
 }
 
-/** Record each player's highest public points, logging any piece rewards newly earned. */
+/** Which expansions' pieces this game has. */
+const pieceContext = (state: GameState) => ({
+  sea: seaRules(state),
+  cartographers: cartographersRules(state),
+  knights: !!state.ck,
+  lookouts: scoutRules(state),
+});
+
+/** Record each player's highest public points, logging any extra pieces earned and queueing catastrophes reached. */
 export function updatePeaks(next: GameState): void {
   const rewards = next.board.rules?.rewards ?? [];
   for (const player of next.players) {
@@ -47,8 +57,10 @@ export function updatePeaks(next: GameState): void {
     const now = victoryPoints(next, player.id, false);
     if (now <= before) continue;
     next.peakPoints[player.id] = now;
-    for (const r of rewards)
-      if (r.points > before && r.points <= now)
-        addLog(next, `${player.name} reached ${r.points} points: ${rewardText(r, seaRules(next))}.`);
+    rewards.forEach((m, index) => {
+      if (m.points <= before || m.points > now) return;
+      if (isCatastrophe(m)) next.pendingBurns.push({ playerId: player.id, index });
+      addLog(next, `${player.name} reached ${m.points} points: ${milestoneText(m, pieceContext(next))}.`);
+    });
   }
 }

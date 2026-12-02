@@ -318,6 +318,10 @@ const MIGRATIONS: Migration[] = [
     next.paths ??= [];
     next.watchtowers ??= [];
   },
+  // 44 → 45: catastrophes.
+  next => {
+    next.pendingBurns ??= [];
+  },
 ];
 
 /** Give every resource bag found under `value` a lodestone count of 0 (a bag has wood and ore counts). */

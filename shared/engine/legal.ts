@@ -13,6 +13,7 @@ import {
   terrainResource,
 } from '../seafaring';
 import { type GameState, type LegalMoves, type Player, RESOURCES, type Resource, type ResourceBag } from '../types';
+import { burnNow, burnSites } from './catastrophe';
 import {
   BUILD_COSTS,
   canAfford,
@@ -276,6 +277,7 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
     megacities: [],
     paths: [],
     watchtowers: [],
+    burns: state.phase === 'catastrophe' && burnNow(state)?.playerId === selfId ? burnSites(state) : [],
     peekHexes: [],
     shipMoves: {},
     development: false,

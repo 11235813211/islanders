@@ -239,6 +239,8 @@ export type Phase =
   | 'place-knight'
   /** Christmas: the North Pole's number came up; the roller picks another player's building for Santa. */
   | 'santa'
+  /** A player reached a catastrophe's points and picks what burns (resumePhase says what follows). */
+  | 'catastrophe'
   /** Christmas Candy: a candy train's number came up; the players on its track take cards in order. */
   | 'candy'
   | 'finished';
@@ -265,6 +267,15 @@ export type GameEvent =
   | { kind: 'steal'; thiefId: string; victimId: string; resource: Tradable | null }
   | { kind: 'development'; playerId: string; card: DevelopmentType; gains: TradeBag | null }
   | { kind: 'gold'; playerId: string; resources: ResourceBag }
+  /** A catastrophe burned a building (`left`: what stands there now). */
+  | {
+      kind: 'burn';
+      playerId: string;
+      vertexId: string;
+      piece: 'settlement' | 'city';
+      left: 'settlement' | null;
+      roads: number;
+    }
   /** Santa flew from the North Pole to `vertexId` and gave its owner one card. */
   | { kind: 'santa'; playerId: string; targetId: string; vertexId: string; resource: ClassicResource }
   /** A player took one card off a candy train, for the building at `vertexId`. */
@@ -517,6 +528,8 @@ export interface GameState {
   pendingGold: Record<string, number>;
   /** The part of each player's `pendingGold` that split tiles limit to their two resources. */
   pendingSplit: Record<string, SplitChoice[]>;
+  /** Catastrophes to handle, in order: who burns, and which of `board.rules.rewards` it is. */
+  pendingBurns: { playerId: string; index: number }[];
   /** When gold choices are made for whoever hasn't chosen. */
   goldDeadline: number | null;
   /** Christmas Candy: every loaded train, all picked from at once, in board order; null without any. */
@@ -628,6 +641,9 @@ export interface PublicPlayer {
   watchtowers: number;
   settlementsLeft: number;
   citiesLeft: number;
+  /** Cities & Knights: city walls, and knights of each rank, the player may have in all. */
+  wallLimit: number;
+  knightLimit: number;
   developmentCount: number;
   knights: number;
   discoveries: number;
@@ -660,6 +676,8 @@ export interface LegalMoves {
   /** Cartographers Variant 2: edges for a path, and your lookouts that can become watchtowers now. */
   paths: string[];
   watchtowers: string[];
+  /** A catastrophe is yours to handle: your buildings that may burn. */
+  burns: string[];
   /** Fog tiles you may pay a lodestone to peek at. */
   peekHexes: string[];
   /** Ship edge → edges it may move to this turn. */
@@ -736,6 +754,7 @@ export interface GameView {
   pendingDiscards: Record<string, number>;
   pendingGold: Record<string, number>;
   pendingSplit: Record<string, SplitChoice[]>;
+  pendingBurns: { playerId: string; index: number }[];
   goldDeadline: number | null;
   candyLoad: CandyCargo[] | null;
   robberDeadline: number | null;
@@ -852,6 +871,7 @@ export type GameAction =
   | { type: 'build-relay'; edgeId: string }
   | { type: 'build-megacity'; vertexId: string }
   | { type: 'build-path'; edgeId: string }
+  | { type: 'burn'; vertexId: string }
   | { type: 'build-watchtower'; edgeId: string }
   | { type: 'set-bot-personality'; playerId: string; personality: BotPersonality }
   /** Cartographers: pay a lodestone to see what a fog tile hides (only you see it). */

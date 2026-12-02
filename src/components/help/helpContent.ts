@@ -1,5 +1,6 @@
 import { scoutRules } from '../../../shared/cartographers';
 import { isHugeGame, isLargeGame } from '../../../shared/engine';
+import type { PieceContext } from '../../../shared/maps';
 import { setupPieces, specialRules } from '../../../shared/maps/special';
 import type { GameView, Terrain } from '../../../shared/types';
 import { knightsHowTo, knightsRules } from './helpKnights';
@@ -75,6 +76,10 @@ function rightNow(view: GameView, v: Verbs): string | null {
       return 'Choose the player to take a card from.';
     case 'eruption':
       return 'Press Roll volcanoes.';
+    case 'catastrophe':
+      return view.pendingBurns[0]?.playerId === view.selfId
+        ? `A catastrophe: ${v.tap.toLowerCase()} one of your glowing buildings to burn it, then the check mark.`
+        : 'Another player is choosing what burns.';
     case 'santa':
       return `${v.tap} another player’s settlement or city to send Santa there.`;
     case 'special-build':
@@ -210,9 +215,20 @@ export function gameHelp(view: GameView, touch: boolean): HelpSection[] {
   ];
 }
 
+/** Which expansions' pieces this game has. */
+export const pieceContext = (view: GameView): PieceContext => ({
+  sea: view.seafaring,
+  cartographers: view.cartographers,
+  knights: !!view.ck,
+  lookouts: scoutRules(view),
+});
+
 /** The chosen map's special rules (setup pieces, extra pieces, routes), one section each. */
 function mapRules(view: GameView): HelpSection[] {
-  return specialRules(view.board.rules, view.seafaring).map(r => ({ title: `This map: ${r.title}`, lines: r.lines }));
+  return specialRules(view.board.rules, pieceContext(view)).map(r => ({
+    title: `This map: ${r.title}`,
+    lines: r.lines,
+  }));
 }
 
 /** Help for the room lobby, for the host or a guest. */

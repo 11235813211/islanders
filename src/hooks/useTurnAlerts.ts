@@ -7,6 +7,7 @@ const BASE_TITLE = 'Islanders · Join the game';
 /** What, if anything, needs this player now. */
 function needsMe(view: GameView): string | null {
   if (view.role !== 'player' || view.pausedAt !== null) return null;
+  if (view.legal.burns.length) return 'burn';
   if ((view.pendingDiscards[view.selfId] ?? 0) > 0) return 'discard';
   const offer = [...view.tradeOffers]
     .reverse()

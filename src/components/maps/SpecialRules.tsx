@@ -2,7 +2,7 @@ import { Boxes, Flag, ListOrdered, type LucideIcon, PackagePlus } from 'lucide-r
 import type { CSSProperties } from 'react';
 import {
   type BoardDesign,
-  boardExpansions,
+  designContext,
   layoutsOf,
   type RouteZone,
   rulesOf,
@@ -61,7 +61,7 @@ function ZoneLegend() {
 
 /** The layout's special rules, each in a colored card with its icon, for the map detail view. */
 export default function SpecialRulesList({ layout, design }: { layout: BoardDesign; design: BoardDesign }) {
-  const rules = specialRules(rulesOf(layout), boardExpansions(design).includes('seafarers'));
+  const rules = specialRules(rulesOf(layout), designContext(design));
   if (!rules.length) return null;
   return (
     <section className="special-rules" aria-label="Special rules">

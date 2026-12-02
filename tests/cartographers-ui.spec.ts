@@ -194,18 +194,6 @@ test('Variant 2: paths, a lookout, and a watchtower are built from the bar', asy
   test.skip(!relays.length, 'No lookout spot on this seed');
   const room = await mountGame(page, initial);
   await expect(page.getByRole('button', { name: /^Megacity|^Split a tile/ })).toHaveCount(0);
-  for (const [width, height] of [
-    [1600, 900],
-    [1280, 800],
-    [1024, 768],
-    [820, 1100],
-    [390, 844],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await expectNoSpill(page.locator('.table-actions'));
-    await page.screenshot({ path: `test-results/scouting-bar-${width}.png` });
-  }
-  await page.setViewportSize({ width: 1280, height: 800 });
   const path = paths.find(id => id !== relays[0])!;
   await page.getByRole('button', { name: /^Path:/ }).click();
   await page.getByRole('button', { name: `Build path at ${path}` }).click();
@@ -238,16 +226,10 @@ test('an admin picks the variant and a bot personality in the lobby', async ({ p
   await expect(personality).toHaveCount(1);
   await personality.selectOption('lodestone');
   await expect.poll(() => room.state().players[1]!.personality).toBe('lodestone');
-  for (const width of [1600, 1280, 1024, 820, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expectNoSpill(page.locator('.setup-players'));
-    await expectNoSpill(page.locator('.theme-cartographers'));
-    await page.screenshot({ path: `test-results/scouting-lobby-${width}.png`, fullPage: true });
-  }
   expect(room.errors).toEqual([]);
 });
 
-test('Variant 2 pieces, large, in every seat color', async ({ page }) => {
+test('Variant 2 pieces, large, in every seat color @local', async ({ page }) => {
   const ends = { from: { x: -28, y: 14 }, to: { x: 28, y: -14 }, inset: ROAD_INSET };
   const cells = Object.values(PLAYER_COLORS).flatMap(({ fill: color }, x) =>
     [Path, Lookout, Watchtower].map((Piece, y) =>
@@ -258,4 +240,33 @@ test('Variant 2 pieces, large, in every seat color', async ({ page }) => {
     renderToStaticMarkup(h('svg', { viewBox: '0 0 760 260', width: 1520, style: { background: '#93b45f' } }, cells)),
   );
   await page.locator('svg').screenshot({ path: 'test-results/scouting-pieces.png' });
+});
+
+test('Variant 2: the build bar and the admin lobby never spill @local', async ({ page }) => {
+  const initial = game();
+  initial.settings.cartographersVariant = 2;
+  await mountGame(page, initial);
+  for (const [width, height] of [
+    [1600, 900],
+    [1280, 800],
+    [1024, 768],
+    [820, 1100],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expectNoSpill(page.locator('.table-actions'));
+    await page.screenshot({ path: `test-results/scouting-bar-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const lobby = seaLobby(COMPASS_SEA, 3);
+  lobby.settings.cartographersVariant = 2;
+  Object.assign(lobby.players[1]!, { bot: 'advanced' });
+  await page.goto('about:blank');
+  await mountGame(page, lobby);
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(page.locator('.setup-players'));
+    await expectNoSpill(page.locator('.theme-cartographers'));
+    await page.screenshot({ path: `test-results/scouting-lobby-${width}.png`, fullPage: true });
+  }
 });

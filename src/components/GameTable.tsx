@@ -17,6 +17,7 @@ import BoardViewport from './BoardViewport';
 import { santaSpots } from './christmas/santa';
 import BoardPick, { useBoardLook } from './game/BoardPick';
 import BuildBar from './game/BuildBar';
+import { burnSpots } from './game/burn';
 import CandyPanel, { picksCandy } from './game/CandyPanel';
 import CardFlights from './game/CardFlights';
 import { addDiscard, cardsOwed, DiscardPanel, GoldPanel, MonopolyPanel, PlentyPanel } from './game/CornerPanels';
@@ -27,6 +28,7 @@ import DiscoveryPanel from './game/DiscoveryPanel';
 import EndGame from './game/EndGame';
 import GiveTimeButton from './game/GiveTimeButton';
 import LeaveDialog from './game/LeaveDialog';
+import Milestones from './game/Milestones';
 import { PausedNotice, ProposalNotice, StealChooser } from './game/Overlays';
 import PlayerPanel from './game/PlayerPanel';
 import ResourceFlights, { useLandedView } from './game/ResourceFlights';
@@ -150,6 +152,12 @@ function instructionFor(view: GameView, ownTurn: boolean, clock: number): string
         : `Choosing gold${countdown(secondsUntil(view.goldDeadline, clock))}`;
     case 'eruption':
       return ownTurn ? 'Roll the volcano dice' : `${active?.name} rolls for the volcanoes…`;
+    case 'catastrophe': {
+      const id = view.pendingBurns[0]?.playerId;
+      const who = view.players.find(p => p.id === id)?.name ?? 'Someone';
+      const text = id === view.selfId ? 'Choose what burns' : `${who} is choosing what burns`;
+      return `${text}${countdown(secondsUntil(view.discardDeadline, clock))}`;
+    }
     case 'santa':
       return ownTurn
         ? `Pick a player’s network for Santa${countdown(secondsUntil(view.robberDeadline, clock))}`
@@ -279,11 +287,13 @@ export default function GameTable({
     const next =
       view.phase === 'discard'
         ? Object.keys(view.pendingDiscards).find(id => (view.pendingDiscards[id] ?? 0) > 0)
-        : view.phase === 'gold'
-          ? Object.keys(view.pendingGold)[0]
-          : view.phase === 'candy'
-            ? nextCandySeat(view)
-            : view.activePlayerId;
+        : view.phase === 'catastrophe'
+          ? view.pendingBurns[0]?.playerId
+          : view.phase === 'gold'
+            ? Object.keys(view.pendingGold)[0]
+            : view.phase === 'candy'
+              ? nextCandySeat(view)
+              : view.activePlayerId;
     if (next && next !== view.selfId && !view.players.find(p => p.id === next)?.bot) room.viewAs(next);
   }, [view, follow, busy, room.viewAs, spectator, paused]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset local choices when the seat or phase changes.
@@ -585,7 +595,7 @@ export default function GameTable({
         onHex={setHexPick}
         hexPick={hexPick}
         tiles={busy ? null : (knights.tiles ?? tiles.picking)}
-        spots={busy ? null : (knights.spots ?? santaSpots(view, send))}
+        spots={busy ? null : (knights.spots ?? burnSpots(view, send) ?? santaSpots(view, send))}
         onKnight={knights.onKnight}
         onChart={tiles.startChart}
         onHexConfirm={confirm => {
@@ -601,6 +611,7 @@ export default function GameTable({
         <BarbarianTrack view={view} />
         <ProposalNotice view={view} busy={busy} send={send} />
         <SetupOrder view={view} />
+        <Milestones view={view} />
         {view.phase === 'eruption' && (
           <div className="eruption-banner" role="alert">
             <Flame size={20} />

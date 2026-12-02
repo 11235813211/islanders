@@ -130,7 +130,7 @@ export function GroupTargets({
       {picked && (
         <HexConfirm
           at={picked.at}
-          piece="santa"
+          piece={spots.confirmName ?? 'santa'}
           text={text(picked.target)}
           onConfirm={yes => {
             onPicked(null);

@@ -1,5 +1,15 @@
 import { DEFAULT_ROUTE_GOAL, DEFAULT_SETUP, SPECIAL_LIMITS } from './special';
-import { type BoardDesign, type PieceReward, type RouteGoal, type RouteZone, type RouteZones, tileKey } from './types';
+import {
+  type BoardDesign,
+  boardExpansions,
+  type Catastrophe,
+  type Milestone,
+  type PieceReward,
+  type RouteGoal,
+  type RouteZone,
+  type RouteZones,
+  tileKey,
+} from './types';
 
 /** Board editor changes to special rules (pure; the editor applies them through its history). */
 
@@ -79,16 +89,32 @@ export function setSetupPieces(design: BoardDesign, pieces: BoardDesign['setupPi
 }
 
 /** Set the piece rewards, dropping the field when there are none. */
-export function setRewards(design: BoardDesign, rewards: PieceReward[]): BoardDesign {
+export function setRewards(design: BoardDesign, rewards: Milestone[]): BoardDesign {
   const { pieceRewards: _p, ...rest } = design;
   return rewards.length ? { ...rest, pieceRewards: rewards } : rest;
+}
+
+/** Swap a milestone with the nearest one before (-1) or after (1) it at the same points, which happen in list order. */
+export function moveMilestone(list: readonly Milestone[], index: number, by: -1 | 1): Milestone[] | null {
+  let to = index + by;
+  while (list[to] && list[to]!.points !== list[index]!.points) to += by;
+  if (!list[to]) return null;
+  const next = [...list];
+  [next[index], next[to]] = [next[to]!, next[index]!];
+  return next;
 }
 
 /** A new reward a few points past the last one (or the points to win less two). */
 export function nextReward(design: BoardDesign): PieceReward {
   const last = Math.max(0, ...(design.pieceRewards ?? []).map(r => r.points));
   const points = last ? last + 3 : Math.max(3, design.victoryPoints - 2);
-  return { points, settlements: 1, cities: 1, roads: 2 };
+  return { points, settlements: 1, cities: 1, roads: 2, ships: boardExpansions(design).includes('seafarers') ? 2 : 0 };
+}
+
+/** A new catastrophe at the last milestone's points, so it sits beside it. */
+export function nextCatastrophe(design: BoardDesign): Catastrophe {
+  const points = design.pieceRewards?.at(-1)?.points ?? Math.max(3, design.victoryPoints - 2);
+  return { points, burn: 'downgrade' };
 }
 
 /** Problems that make a route unplayable, in words for the editor. */

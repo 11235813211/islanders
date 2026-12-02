@@ -321,7 +321,7 @@ export default function BuildBar({
           )}
         </>
       )}
-      {knights && view.ck && <KnightsBuildButtons view={view} blocked={blocked} buttons={knights} />}
+      {knights && view.ck && <KnightsBuildButtons view={view} self={self} blocked={blocked} buttons={knights} />}
       {!view.ck && (
         <BuildButton
           kind="development"
@@ -405,7 +405,17 @@ export interface KnightButtons {
 }
 
 /** Knight, wall, and city improvements: the first two pick a corner on the board, the last opens a panel. */
-function KnightsBuildButtons({ view, blocked, buttons }: { view: GameView; blocked: boolean; buttons: KnightButtons }) {
+function KnightsBuildButtons({
+  view,
+  self,
+  blocked,
+  buttons,
+}: {
+  view: GameView;
+  self: PublicPlayer;
+  blocked: boolean;
+  buttons: KnightButtons;
+}) {
   const ck = view.ck!;
   const mine = Object.values(ck.knights).filter(k => k.playerId === view.selfId && k.level === 1).length;
   const walls = ck.walls.filter(v => view.buildings[v]?.playerId === view.selfId).length;
@@ -413,14 +423,14 @@ function KnightsBuildButtons({ view, blocked, buttons }: { view: GameView; block
     <>
       <BuildButton
         kind="knight"
-        remaining={2 - mine}
+        remaining={self.knightLimit - mine}
         selected={buttons.picking === 'knight'}
         disabled={blocked || !ck.legal.build.length}
         onClick={buttons.knight}
       />
       <BuildButton
         kind="wall"
-        remaining={3 - walls}
+        remaining={self.wallLimit - walls}
         selected={buttons.picking === 'wall'}
         disabled={blocked || !ck.legal.walls.length}
         onClick={buttons.wall}

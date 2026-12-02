@@ -20,6 +20,8 @@ function decisionDeadline(view: GameView): Decision | null {
   if (view.phase === 'steal' && mine) return { deadline: view.robberDeadline!, label: 'Steal', kind: 'steal' };
   if (view.phase === 'discard' && (view.pendingDiscards[view.selfId] ?? 0) > 0 && view.discardDeadline !== null)
     return { deadline: view.discardDeadline, label: 'Discard', kind: 'discard' };
+  if (view.phase === 'catastrophe' && view.pendingBurns[0]?.playerId === view.selfId && view.discardDeadline !== null)
+    return { deadline: view.discardDeadline, label: 'Catastrophe', kind: 'burn' };
   if (view.phase === 'gold' && (view.pendingGold[view.selfId] ?? 0) > 0 && view.goldDeadline !== null)
     return { deadline: view.goldDeadline, label: 'Gold', kind: 'gold' };
   const candy = view.phase === 'candy' ? candyTurns(view.candyLoad, view.selfId)[0]?.deadline : null;

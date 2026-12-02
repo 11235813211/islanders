@@ -23,7 +23,7 @@ export function HexConfirm({
   onConfirm,
 }: {
   at: { x: number; y: number };
-  piece: 'robber' | 'pirate' | 'peek' | 'chart' | 'santa';
+  piece: 'robber' | 'pirate' | 'peek' | 'chart' | 'santa' | 'burn';
   text?: string;
   onConfirm: (confirm: boolean) => void;
 }) {

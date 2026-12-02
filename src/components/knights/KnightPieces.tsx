@@ -12,6 +12,8 @@ export interface SpotPicking {
   onPick: (id: string) => void;
   /** Whole networks picked as one (Santa's gift): any of a group's corners or edges picks its id. */
   groups?: SpotGroup[];
+  /** With groups: what the confirm card is for (Santa when absent). */
+  confirmName?: 'santa' | 'burn';
   /** With groups: the confirm card's text once a group is tapped. */
   confirmText?: (id: string) => string;
 }

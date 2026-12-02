@@ -105,6 +105,7 @@ const SPEC = {
   'build-city': { vertexId: 'id' },
   'build-relay': { edgeId: 'id' },
   'build-megacity': { vertexId: 'id' },
+  burn: { vertexId: 'id' },
   'build-path': { edgeId: 'id' },
   'build-watchtower': { edgeId: 'id' },
   'set-bot-personality': { playerId: 'id', personality: 'botPersonality' },

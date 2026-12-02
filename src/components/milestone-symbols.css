@@ -1,0 +1,19 @@
+/* Milestones as symbols (MilestoneSymbols.tsx): the board's badges and the editor. */
+.milestone-symbols {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.milestone-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.milestone-flame {
+  color: #c8301f;
+  fill: #f08a3c;
+}

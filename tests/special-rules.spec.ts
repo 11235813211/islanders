@@ -3,7 +3,7 @@ import { hexCenter } from '../shared/board';
 import { applyAction, getActivePlayerId, getView } from '../shared/engine';
 import { type BoardDesign, BUILTIN_BOARDS, tileKey } from '../shared/maps';
 import type { GameState } from '../shared/types';
-import { inSeatOrder, seaLobby, seeded, TEST_NOW } from './fixtures';
+import { grant, inSeatOrder, seaLobby, seeded, settled, TEST_NOW } from './fixtures';
 import { server, signIn } from './server-helpers';
 import { expectNoSpill, mountGame } from './ui-harness';
 
@@ -220,6 +220,94 @@ test('the editor sets setup rounds, extra pieces, and paints routes; the panel f
     await routes.screenshot({ path: `test-results/special-routes-${width}.png` });
     if (narrow) await drawer.click();
   }
+  page.once('dialog', dialog => void dialog.accept());
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+});
+
+/** p0 to build at 2 points, a city away from 3, with milestones at 3, 4, and 6. */
+function milestoneGame() {
+  const g = settled(3);
+  g.testMode = true;
+  g.phase = 'build';
+  g.rollDeadline = null;
+  g.turnDeadline = Date.now() + 120_000;
+  const extra = { settlements: 1, cities: 1, roads: 3, ships: 0 };
+  g.board = {
+    ...structuredClone(g.board),
+    rules: {
+      rewards: [
+        { points: 3, burn: 'either', roads: true },
+        { points: 3, ...extra },
+        { points: 4, ...extra, cities: 0 },
+        { points: 6, burn: 'city', roads: true },
+      ],
+    },
+  };
+  for (const p of g.players) g.peakPoints[p.id] = 2;
+  grant(g, 'p0', { wheat: 2, ore: 3 });
+  return g;
+}
+
+test('badges show the milestones coming up, and a catastrophe is picked on the board', async ({ page }) => {
+  const room = await mountGame(page, milestoneGame());
+  const badges = page.locator('.milestones');
+  await expect(badges.getByRole('button')).toHaveText(['3', '4', '6']);
+  const both = badges.getByRole('button', { name: /^At 3 points/ });
+  await expect(both).toHaveAccessibleName(/Catastrophe: .*, then \+1 settlement, \+1 city, \+3 roads$/);
+  await expect(both).toHaveClass(/burns-first/);
+  await both.click();
+  await expect(badges.locator('.milestone.open .milestone-chip')).toHaveCount(2);
+  await page.screenshot({ path: 'test-results/milestones-badges-1280.png' });
+  const [city] = Object.entries(room.state().buildings).find(([, b]) => b.playerId === 'p0')!;
+  await page.getByRole('button', { name: 'Build city', exact: true }).click();
+  await page.getByRole('button', { name: `Upgrade to city at ${city}` }).click();
+  await expect(page.locator('.turn-instruction', { hasText: 'Choose what burns' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/milestones-choose.png' });
+  await page.getByRole('button', { name: `Burn the city at ${city}` }).press('Enter');
+  await page.getByRole('button', { name: 'Confirm burn' }).click();
+  await expect.poll(() => room.state().buildings[city]?.kind).toBe('settlement');
+  await expect(badges.getByRole('button')).toHaveText(['4', '6']);
+  expect(room.errors).toEqual([]);
+});
+
+test('milestone badges fit a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const room = await mountGame(page, milestoneGame());
+  await page.getByRole('button', { name: /^At 6 points/ }).click();
+  const detail = page.locator('.milestone.open .milestone-detail');
+  await expect(detail).toBeVisible();
+  await expectNoSpill(page.locator('.board-notices'));
+  await page.screenshot({ path: 'test-results/milestones-badges-390.png' });
+  expect(room.errors).toEqual([]);
+});
+
+test('the editor adds ships, catastrophes, player counts, and their order', async ({ page }) => {
+  await signIn(page);
+  await page.route('**/api/boards/outer-isles/lock', route => route.fulfill({ json: { ok: true } }));
+  await page.goto('/#editor');
+  await page.getByRole('dialog', { name: 'Boards' }).getByRole('button', { name: 'Edit Outer Isles' }).click();
+  const panel = page.getByRole('complementary', { name: 'Settings' });
+  const special = panel.getByRole('region', { name: 'Special rules' });
+  await special.getByRole('button', { name: 'Add extra pieces' }).click();
+  const rows = special.locator('.reward-row');
+  // Outer Isles needs Seafarers: ships, but no Cartographers or Cities & Knights pieces.
+  await expect(rows.first().getByRole('group', { name: 'ships' })).toBeVisible();
+  await expect(rows.first().getByRole('group', { name: /relays|walls|knights/ })).toHaveCount(0);
+  await special.getByRole('button', { name: 'Add catastrophe' }).click();
+  await expect(rows).toHaveCount(2);
+  const fire = special.locator('.reward-row.burns');
+  await fire.getByLabel('What burns').selectOption('city');
+  await fire.getByRole('button', { name: 'Burn the roads touching it' }).click();
+  await fire.getByRole('button', { name: /^Happens earlier/ }).click();
+  await expect(rows.first()).toHaveClass(/burns/);
+  const chips = fire.getByRole('group', { name: 'Player counts' }).getByRole('button');
+  if (await chips.count()) {
+    await chips.first().click();
+    await expect(chips.first()).toHaveAttribute('aria-pressed', 'false');
+  }
+  await special.scrollIntoViewIfNeeded();
+  await expectNoSpill(special);
+  await special.screenshot({ path: 'test-results/milestones-editor.png' });
   page.once('dialog', dialog => void dialog.accept());
   await page.getByRole('button', { name: 'Home', exact: true }).click();
 });

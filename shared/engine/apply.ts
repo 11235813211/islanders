@@ -7,6 +7,7 @@ import type { GameAction, GameState } from '../types';
 import { boardPickHandlers } from './board-pick';
 import { candyHandlers, startCandyClocks } from './candy';
 import { cartographersHandlers } from './cartographers';
+import { catastropheHandlers, startCatastrophe } from './catastrophe';
 import { type ActionContext, addLog, cloneState, getActivePlayerId, type Handlers, requireRule } from './core';
 import { developmentHandlers } from './development';
 import { routeMet, updatePeaks } from './goals';
@@ -31,6 +32,7 @@ const HANDLERS: Handlers = {
   ...tradeHandlers,
   ...developmentHandlers,
   ...cartographersHandlers,
+  ...catastropheHandlers,
   ...knightHandlers,
   ...progressHandlers,
   ...seatHandlers,
@@ -58,6 +60,8 @@ const OFF_TURN = new Set<GameAction['type']>([
   'add-bot',
   'set-bot-level',
   'set-bot-personality',
+  // Catastrophes wait for whoever reached the points, on any turn.
+  'burn',
   'play-again',
   'choose-map',
   'propose-map',
@@ -101,6 +105,7 @@ const REVERSIBLE = new Set<GameAction['type']>([
   'build-city',
   'build-relay',
   'build-megacity',
+  'burn',
   'build-path',
   'build-watchtower',
   'trade',
@@ -218,7 +223,7 @@ function earnsTime(state: GameState, next: GameState, action: GameAction): boole
 }
 
 /** Phases where others may be the ones choosing, on their own short clock. */
-const HELD_PHASES: readonly GameState['phase'][] = ['discard', 'gold', 'gift', 'candy'];
+const HELD_PHASES: readonly GameState['phase'][] = ['discard', 'gold', 'gift', 'candy', 'catastrophe'];
 
 /**
  * The turn clock stops while players discard or pick gold, so their choices never use up the
@@ -235,7 +240,11 @@ function holdTurnClock(next: GameState, now: number): void {
 
 /** Phases timed by robberDeadline and discardDeadline, and which short choice each is. */
 const AIMING: Partial<Record<GameState['phase'], ShortChoice>> = { robber: 'robber', steal: 'steal', santa: 'santa' };
-const PICKING: Partial<Record<GameState['phase'], ShortChoice>> = { discard: 'discard', gift: 'gift' };
+const PICKING: Partial<Record<GameState['phase'], ShortChoice>> = {
+  discard: 'discard',
+  gift: 'gift',
+  catastrophe: 'burn',
+};
 
 /** Bookkeeping shared by every move: awards, winning, trade validity, clocks, and undo history. */
 function afterAction(state: GameState, next: GameState, playerId: string, action: GameAction, now: number): void {
@@ -252,13 +261,16 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
   next.watchtowers = next.watchtowers.filter(id => next.relays.includes(id));
   updateAwards(next);
   updatePeaks(next);
+  startCatastrophe(next);
   trackHands(next);
   const activeId = getActivePlayerId(next);
   if (
     next.turn > 0 &&
     activeId &&
     victoryPoints(next, activeId) >= next.settings.victoryPoints &&
-    routeMet(next, activeId)
+    routeMet(next, activeId) &&
+    // A catastrophe reached on the way comes before the win.
+    !next.pendingBurns.some(b => b.playerId === activeId)
   ) {
     const points = victoryPoints(next, activeId);
     next.phase = 'finished';
@@ -295,7 +307,8 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
   else if (!aiming) next.robberDeadline = null;
   // Wedding gifts are picked like discards, on the same deadline field.
   const picking = PICKING[next.phase];
-  if (picking && next.phase !== state.phase) next.discardDeadline = choice(picking);
+  const nextBurn = next.phase === 'catastrophe' && next.pendingBurns.length !== state.pendingBurns.length;
+  if (picking && (next.phase !== state.phase || nextBurn)) next.discardDeadline = choice(picking);
   else if (!picking) next.discardDeadline = null;
   if (next.phase !== 'roll') next.rollHeldMs = null;
   holdTurnClock(next, now);

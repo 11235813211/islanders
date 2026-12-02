@@ -86,6 +86,7 @@ const EVENT_ICONS: Partial<Record<GameEvent['kind'], LucideIcon>> = {
   development: Sparkles,
   gold: Coins,
   eruption: Flame,
+  burn: Flame,
   iceberg: Snowflake,
   discover: Compass,
   chart: Compass,

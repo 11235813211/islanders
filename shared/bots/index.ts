@@ -11,6 +11,7 @@ import {
 import { advanced } from './advanced';
 import { goldChoice, keepRoutePiece, specialBuild } from './analysis';
 import { beginner } from './beginner';
+import { burnChoice } from './burn';
 import { candyChoice } from './candy';
 import { cartographersTurn, keepsLodestone } from './cartographers';
 import { splitGoldChoice } from './charting';
@@ -55,6 +56,7 @@ export function botThink(
 /** The same, for any brain (training plays candidate brains this way). */
 export function actWith(brain: Brain, given: GameView, options: TurnOptions = {}): GameAction {
   const view = keepRoutePiece(given);
+  if (view.phase === 'catastrophe') return burnChoice(view);
   const knights = knightsAct(view, () => cartographersTurn(view, brain.turn(view, options), brain.tiles));
   if (knights) return knights;
   if (view.phase === 'discard') {

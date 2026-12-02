@@ -1,5 +1,6 @@
 import type { Board, Building } from '../types';
-import { type BoardDesign, type BoardRules, type PieceReward, type RouteGoal, type SetupPiece, tileKey } from './types';
+import { isCatastrophe, milestoneText, type PieceContext } from './milestones';
+import { type BoardDesign, type BoardRules, boardExpansions, type RouteGoal, type SetupPiece, tileKey } from './types';
 
 /**
  * A board's special rules: what each setup round places and in what order, pieces added at some
@@ -69,31 +70,14 @@ export function rulesOf(design: BoardDesign): BoardRules | undefined {
   return Object.keys(rules).length ? rules : undefined;
 }
 
-/** Pieces a player's rewards add, for the most points they have had. */
-export function rewardTotals(rewards: PieceReward[] | undefined, peak: number) {
-  const total = { settlements: 0, cities: 0, roads: 0, ships: 0 };
-  for (const r of rewards ?? []) {
-    if (r.points > peak) continue;
-    total.settlements += r.settlements;
-    total.cities += r.cities;
-    total.roads += r.roads;
-    total.ships += rewardShips(r);
-  }
-  return total;
-}
-
-/** Ships one reward adds: its own count, or (older rewards) as many as its roads. */
-export const rewardShips = (reward: PieceReward): number => reward.ships ?? reward.roads;
-
-/** "+1 city, +2 roads": what one reward adds. `sea` also names its ships. */
-export function rewardText(reward: PieceReward, sea = false): string {
-  const part = (n: number, one: string, many: string) => (n ? [`+${n} ${n === 1 ? one : many}`] : []);
-  return [
-    ...part(reward.settlements, 'settlement', 'settlements'),
-    ...part(reward.cities, 'city', 'cities'),
-    ...part(reward.roads, 'road', 'roads'),
-    ...(sea ? part(rewardShips(reward), 'ship', 'ships') : []),
-  ].join(', ');
+/** The expansions whose pieces a board's rules mention. */
+export function designContext(design: BoardDesign): PieceContext {
+  const needs = boardExpansions(design);
+  return {
+    sea: needs.includes('seafarers'),
+    cartographers: needs.includes('cartographers'),
+    knights: needs.includes('cities-knights'),
+  };
 }
 
 /** Corners touching each zone of each route, per board (boards never change their rules). */
@@ -172,8 +156,9 @@ const ordinal = (n: number) => ['first', 'second', 'third', 'fourth'][n] ?? `${n
 /** Words for one setup round's order. */
 const roundOrder = (round: number) => (roundForward(round) ? 'first to last' : 'last to first');
 
-/** A board's special rules, explained in a few short lines each. `sea` mentions ships. */
-export function specialRules(rules: BoardRules | undefined, sea = false): SpecialRule[] {
+/** A board's special rules, explained in a few short lines each. `context` says which expansions' pieces to mention. */
+export function specialRules(rules: BoardRules | undefined, context: PieceContext = {}): SpecialRule[] {
+  const { sea } = context;
   const out: SpecialRule[] = [];
   if (rules?.setup) {
     const pieces = rules.setup;
@@ -201,11 +186,17 @@ export function specialRules(rules: BoardRules | undefined, sea = false): Specia
     out.push({ kind: 'supply', title: 'Different pieces', lines });
   }
   if (rules?.rewards?.length) {
-    const lines = [...rules.rewards]
-      .sort((a, b) => a.points - b.points)
-      .map(r => `At ${r.points} points: ${rewardText(r, sea)}.`);
-    lines.push('Counts points everyone can see. Kept once earned.');
-    out.push({ kind: 'rewards', title: 'Extra pieces', lines });
+    const list = [...rules.rewards].sort((a, b) => a.points - b.points);
+    const lines = list.map(m => {
+      const seats = m.players ? ` (${m.players.join(', ')} players)` : '';
+      return `At ${m.points} points${seats}: ${milestoneText(m, context)}.`;
+    });
+    lines.push('Counts points everyone can see. Each happens once.');
+    const burns = list.some(isCatastrophe);
+    if (burns) lines.push('Burned pieces go back to your supply.');
+    const pieces = !list.every(isCatastrophe);
+    const title = !burns ? 'Extra pieces' : pieces ? 'Extra pieces and catastrophes' : 'Catastrophes';
+    out.push({ kind: 'rewards', title, lines });
   }
   if (rules?.routes?.length) {
     const goal = rules.routeGoal ?? DEFAULT_ROUTE_GOAL;

@@ -487,7 +487,11 @@ export class GameRoom extends DurableObject<Env> {
         phase: game.phase,
         players: game.players.map(p => p.name),
         yourTurn:
-          !!seat && !seat.bot && (getActivePlayerId(game) === playerId || (game.pendingDiscards[playerId] ?? 0) > 0),
+          !!seat &&
+          !seat.bot &&
+          (getActivePlayerId(game) === playerId ||
+            (game.pendingDiscards[playerId] ?? 0) > 0 ||
+            (game.phase === 'catastrophe' && game.pendingBurns[0]?.playerId === playerId)),
         winner: game.players.find(p => p.id === game.winnerId)?.name ?? null,
       };
     });

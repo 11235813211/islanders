@@ -1,0 +1,82 @@
+/* Badges for coming milestones, pinned to the board's top left (Milestones.tsx, inside .board-notices). */
+.board-notices > .milestones {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  pointer-events: none;
+}
+/* The short-choice countdown sits in the same corner. */
+.board-notices:has(> .decision-timer) > .milestones {
+  top: 44px;
+}
+.milestone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.milestone-badge {
+  --gives: #198144;
+  --burns: #c8301f;
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #fffdf4;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #0d556e55;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.milestone-badge.gives {
+  background: var(--gives);
+}
+.milestone-badge.burns {
+  background: var(--burns);
+}
+.milestone-badge.burns-first {
+  background: linear-gradient(90deg, var(--burns) 50%, var(--gives) 50%);
+}
+.milestone-badge.gives-first {
+  background: linear-gradient(90deg, var(--gives) 50%, var(--burns) 50%);
+}
+.milestone-detail {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: min(420px, 80vw);
+  padding: 4px 6px;
+  border: 1px solid #779caa;
+  border-radius: 9px;
+  background: #fffdf4f5;
+  box-shadow: 0 3px 15px #0d556e25;
+  color: #163c50;
+}
+.milestone.open .milestone-detail {
+  display: flex;
+}
+.milestone-chip {
+  padding: 1px 6px;
+  border: 1.5px solid #198144;
+  border-radius: 7px;
+}
+.milestone-chip.burns {
+  border-color: #c8301f;
+}
+@media (hover: hover) {
+  .milestone:has(.milestone-badge:hover) .milestone-detail {
+    display: flex;
+  }
+}

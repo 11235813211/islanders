@@ -108,8 +108,11 @@ export function getView(state: GameState, selfId: string): GameView {
         relaysLeft: limits.relays - pieces.relays,
         megacities: megacityCount(state, candidate.id),
         watchtowers: watchtowerCount(state, candidate.id),
-        settlementsLeft: limits.settlements - pieces.settlements,
+        // A city burned to a settlement may leave more settlements than the supply holds.
+        settlementsLeft: Math.max(0, limits.settlements - pieces.settlements),
         citiesLeft: limits.cities - pieces.cities,
+        wallLimit: limits.walls,
+        knightLimit: limits.knights,
         stats: publicStats(state, candidate.id),
       };
     }),
@@ -157,6 +160,7 @@ export function getView(state: GameState, selfId: string): GameView {
     pendingDiscards: state.pendingDiscards,
     pendingGold: state.pendingGold,
     pendingSplit: state.pendingSplit,
+    pendingBurns: state.pendingBurns,
     goldDeadline: state.goldDeadline,
     candyLoad: state.candyLoad,
     robberDeadline: state.robberDeadline,

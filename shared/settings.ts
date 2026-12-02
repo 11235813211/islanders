@@ -1,8 +1,9 @@
 import { CARTOGRAPHERS_VARIANTS } from './cartographers';
 import { DEFAULT_SETTINGS, POINT_REWARDS } from './default-settings';
 import { GUEST_NAMES } from './guest-names';
+import { BURNS } from './maps/milestones';
 import { SPECIAL_LIMITS } from './maps/special';
-import type { PieceReward } from './maps/types';
+import { type Catastrophe, PIECE_KINDS, type PieceReward } from './maps/types';
 import {
   type BotLevel,
   type DiscoveryRule,
@@ -75,15 +76,41 @@ export const VICTORY_POINT_RANGE = { min: 3, max: 50 } as const;
 export function validReward(value: unknown): value is PieceReward {
   if (!value || typeof value !== 'object') return false;
   const r = value as Record<string, unknown>;
-  const most = SPECIAL_LIMITS.rewardPieces;
   const int = (n: unknown, max: number, min = 0) => Number.isInteger(n) && Number(n) >= min && Number(n) <= max;
+  const optional = ['ships', 'relays', 'walls', 'knights', 'players'];
+  const required = ['points', 'settlements', 'cities', 'roads'];
   return (
-    Object.keys(r).length === (r.ships === undefined ? 4 : 5) &&
+    Object.keys(r).every(key => required.includes(key) || optional.includes(key)) &&
     int(r.points, VICTORY_POINT_RANGE.max, 1) &&
-    int(r.settlements, most) &&
-    int(r.cities, most) &&
-    int(r.roads, most * 3) &&
-    (r.ships === undefined || int(r.ships, most * 3))
+    validPlayers(r.players) &&
+    PIECE_KINDS.every(kind => (r[kind] === undefined && optional.includes(kind)) || int(r[kind], rewardMax(kind)))
+  );
+}
+
+/** Most of one kind a reward may add. */
+export const rewardMax = (kind: (typeof PIECE_KINDS)[number]): number =>
+  kind === 'roads' || kind === 'ships' ? SPECIAL_LIMITS.rewardPieces * 3 : SPECIAL_LIMITS.rewardPieces;
+
+/** The player counts a milestone is for: absent, or some different counts. */
+const validPlayers = (value: unknown): boolean =>
+  value === undefined ||
+  (Array.isArray(value) &&
+    value.length > 0 &&
+    new Set(value).size === value.length &&
+    value.every(n => Number.isInteger(n) && n >= 2 && n <= MAX_PLAYERS));
+
+/** One catastrophe within limits (maps only). */
+export function validCatastrophe(value: unknown): value is Catastrophe {
+  if (!value || typeof value !== 'object') return false;
+  const c = value as Record<string, unknown>;
+  return (
+    Object.keys(c).every(key => ['points', 'burn', 'roads', 'players'].includes(key)) &&
+    Number.isInteger(c.points) &&
+    Number(c.points) >= 1 &&
+    Number(c.points) <= VICTORY_POINT_RANGE.max &&
+    Object.hasOwn(BURNS, c.burn as string) &&
+    (c.roads === undefined || c.roads === true) &&
+    validPlayers(c.players)
   );
 }
 

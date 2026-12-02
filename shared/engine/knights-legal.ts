@@ -4,7 +4,6 @@ import {
   KNIGHTS_LIMITS,
   type KnightLevel,
   type KnightMoves,
-  type KnightsState,
   type PROGRESS,
   TRACK_INFO,
   TRACKS,
@@ -40,9 +39,9 @@ const NO_MOVES = (): KnightMoves => ({
 });
 
 /** Knight pieces of this strength the player still has to place. */
-export function knightsLeft(ck: Pick<KnightsState, 'knights'>, playerId: string, level: KnightLevel): number {
-  const used = Object.values(ck.knights).filter(k => k.playerId === playerId && k.level === level).length;
-  return KNIGHTS_LIMITS.knightsPerLevel - used;
+export function knightsLeft(state: GameState, playerId: string, level: KnightLevel): number {
+  const used = Object.values(state.ck!.knights).filter(k => k.playerId === playerId && k.level === level).length;
+  return pieceLimits(state, playerId).knights - used;
 }
 
 /** Open corners on land touching one of your roads: where a new knight may stand. */
@@ -168,7 +167,7 @@ export function knightMoves(state: GameState, selfId: string): KnightMoves {
   if (state.phase !== 'build' && state.phase !== 'roll') return moves;
   const mine = Object.entries(ck.knights).filter(([, k]) => k.playerId === selfId);
   if (state.phase === 'build') {
-    if (knightsLeft(ck, selfId, 1) > 0 && canAfford(player, KNIGHTS_COSTS.knight))
+    if (knightsLeft(state, selfId, 1) > 0 && canAfford(player, KNIGHTS_COSTS.knight))
       moves.build = knightSites(state, selfId);
     if (canAfford(player, KNIGHTS_COSTS.activate)) moves.activate = mine.filter(([, k]) => !k.active).map(([v]) => v);
     const fortress = levelOf(ck, selfId, 'politics') >= 3;
@@ -178,7 +177,7 @@ export function knightMoves(state: GameState, selfId: string): KnightMoves {
           k.level < 3 &&
           k.promotedTurn !== state.turn &&
           (k.level < 2 || fortress) &&
-          knightsLeft(ck, selfId, (k.level + 1) as KnightLevel) > 0 &&
+          knightsLeft(state, selfId, (k.level + 1) as KnightLevel) > 0 &&
           (ck.smith > 0 || canAfford(player, KNIGHTS_COSTS.promote)),
       )
       .map(([v]) => v);
@@ -195,7 +194,7 @@ export function knightMoves(state: GameState, selfId: string): KnightMoves {
     const wallSpots = Object.entries(state.buildings)
       .filter(([v, b]) => b.playerId === selfId && b.kind === 'city' && !ck.walls.includes(v))
       .map(([v]) => v);
-    if (ownWalls < KNIGHTS_LIMITS.walls) {
+    if (ownWalls < pieceLimits(state, selfId).walls) {
       if (canAfford(player, KNIGHTS_COSTS.wall)) moves.walls = wallSpots;
       moves.targets.engineer = wallSpots;
     }

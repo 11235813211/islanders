@@ -1,6 +1,7 @@
 import { assignNumbers, islandSize, shuffled } from '../board';
 import { firstFreeColor } from '../colors';
 import { KNIGHTS_LIMITS } from '../knights';
+import { isReward, milestonesFor } from '../maps/milestones';
 import { DEFAULT_SETUP, setupPieces, setupSequence } from '../maps/special';
 import { type BoardDesign, boardExpansions, designFor, layoutsOf, playerRange, playerRanges } from '../maps/types';
 import { developmentDeck } from '../rules';
@@ -36,12 +37,16 @@ function setupLogLine(pieces: string[]): string {
   return `Setup: each player places ${pieces.length} pieces (${pieces.join(', ')}), each with a road.`;
 }
 
-/** The room's extra pieces go on a board that has none of its own, where the engine reads them. */
-function addRoomRewards(next: GameState): void {
-  const rewards = next.settings.pieceRewards;
-  if (!rewards.length || next.board.rules?.rewards?.length) return;
+/**
+ * Fix the board's milestones for the seats at the table, where the engine reads them. The room's
+ * extra pieces go on a board with none of its own.
+ */
+function dealMilestones(next: GameState): void {
+  const own = next.board.rules?.rewards ?? [];
+  const list = own.some(isReward) ? own : [...own, ...next.settings.pieceRewards];
+  if (!list.length) return;
   ownBoard(next);
-  next.board.rules = { ...next.board.rules, rewards };
+  next.board.rules = { ...next.board.rules, rewards: milestonesFor(list, next.players.length) };
 }
 
 /** The board, bank, and development deck for the seats at the table (bigger tables get more of each). */
@@ -101,6 +106,7 @@ export function createGame(
     pendingDiscards: {},
     pendingGold: {},
     pendingSplit: {},
+    pendingBurns: [],
     goldDeadline: null,
     candyLoad: null,
     robberDeadline: null,
@@ -387,7 +393,7 @@ export const lobbyHandlers: Pick<
     requireStartable(next);
     if (next.phase === 'lobby') dealTable(next, random);
     endBoardPick(next);
-    addRoomRewards(next);
+    dealMilestones(next);
     startKnights(next, random);
     // Seats are drawn at random so the host (or whoever joined first) does not always go first.
     next.players = shuffled(next.players, random);

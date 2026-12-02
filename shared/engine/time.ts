@@ -1,4 +1,5 @@
 import { type BotThought, botThink, chooseBotAction } from '../bots';
+import { burnChoice } from '../bots/burn';
 import { candyChoice } from '../bots/candy';
 import { choiceGroups, fillChoice } from '../choices';
 import { candyPickers, hasAnswered } from '../rules';
@@ -50,6 +51,10 @@ export function pendingBotActor(state: GameState): string | null {
   if (state.phase === 'gold') return Object.keys(state.pendingGold).find(id => isBot(state, id)) ?? null;
   if (state.phase === 'candy') {
     return candyPickers(state.candyLoad).find(id => isBot(state, id)) ?? null;
+  }
+  if (state.phase === 'catastrophe') {
+    const id = state.pendingBurns[0]?.playerId;
+    return id && isBot(state, id) ? id : null;
   }
   if (state.phase === 'gift') return Object.keys(state.ck?.gifts ?? {}).find(id => isBot(state, id)) ?? null;
   const offers = state.phase === 'build' ? state.tradeOffers : [];
@@ -200,7 +205,7 @@ function candyDue(state: GameState): CandyCargo | null {
 /** The phase deadline that is running, if any: the roll (or volcano dice), discards, gold picks, the robber, or a steal. */
 function phaseDeadline(state: GameState): number | null {
   if (state.phase === 'roll' || state.phase === 'eruption') return state.rollDeadline;
-  if (state.phase === 'discard' || state.phase === 'gift') return state.discardDeadline;
+  if (['discard', 'gift', 'catastrophe'].includes(state.phase)) return state.discardDeadline;
   if (state.phase === 'gold') return state.goldDeadline;
   if (state.phase === 'candy') return candyDue(state)?.deadline ?? null;
   if (state.phase === 'robber' || state.phase === 'steal' || state.phase === 'santa') return state.robberDeadline;
@@ -231,6 +236,7 @@ const TAKEOVER_TEXT: Partial<Record<GameAction['type'], string>> = {
   'choose-gold': 'picked gold',
   'take-candy': 'took from the candy train',
   'give-cards': 'gave cards',
+  burn: 'picked what burned',
   'place-knight': 'placed a knight',
   'build-settlement': 'placed a settlement',
   'build-road': 'placed a road',
@@ -280,6 +286,10 @@ export function advanceTime(
       return discardForAll(next, now, random);
     if (next.phase === 'gift' && next.discardDeadline !== null && next.discardDeadline <= now)
       return giveForAll(next, now, random);
+    if (next.phase === 'catastrophe' && next.discardDeadline !== null && next.discardDeadline <= now) {
+      const id = next.pendingBurns[0]!.playerId;
+      return forced(next, id, burnChoice(getView(next, id)), random, now);
+    }
     if (next.phase === 'gold' && next.goldDeadline !== null && next.goldDeadline <= now)
       return chooseGoldForAll(next, now, random);
     const late = next.phase === 'candy' ? candyDue(next) : null;
@@ -384,6 +394,7 @@ function nextChooser(state: GameState): string {
   if (state.phase === 'gold') return Object.keys(state.pendingGold)[0]!;
   if (state.phase === 'candy') return candyPickers(state.candyLoad)[0]!;
   if (state.phase === 'gift') return Object.keys(state.ck!.gifts)[0]!;
+  if (state.phase === 'catastrophe') return state.pendingBurns[0]!.playerId;
   return getActivePlayerId(state)!;
 }
 

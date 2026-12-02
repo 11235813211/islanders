@@ -1,6 +1,6 @@
 import { PackagePlus, Plus, Trash2 } from 'lucide-react';
 import { POINT_REWARDS } from '../../../shared/default-settings';
-import { type PieceReward, rewardShips, SPECIAL_LIMITS } from '../../../shared/maps';
+import { isReward, type PieceReward, rewardCount, SPECIAL_LIMITS } from '../../../shared/maps';
 import { VICTORY_POINT_RANGE } from '../../../shared/settings';
 import type { GameSettings, GameView, PlayerColor } from '../../../shared/types';
 import CountStepper from '../editor/CountStepper';
@@ -24,12 +24,11 @@ type Piece = (typeof PIECES)[number];
 /** The pieces this room's rewards can add: ships only with Seafarers. */
 const piecesFor = (sea: boolean): readonly Piece[] => PIECES.filter(p => sea || p.key !== 'ships');
 /** How many of `piece` a reward adds (older rewards give as many ships as roads). */
-const countOf = (reward: PieceReward, piece: Piece) =>
-  piece.key === 'ships' ? rewardShips(reward) : reward[piece.key];
+const countOf = (reward: PieceReward, piece: Piece) => rewardCount(reward, piece.key);
 
 /** Shown when the map has no extra pieces of its own and the room has some, or plays long enough for them. */
 export function showsRoomRewards(view: GameView): boolean {
-  if (view.board.rules?.rewards?.length) return false;
+  if (view.board.rules?.rewards?.some(isReward)) return false;
   return (
     view.settings.pieceRewards.length > 0 || view.settings.victoryPoints >= POINT_REWARDS.first + POINT_REWARDS.ahead
   );
@@ -169,7 +168,7 @@ function RewardEditor({
               value={countOf(reward, p)}
               min={0}
               max={p.max}
-              set={n => set({ ...reward, ships: rewardShips(reward), [p.key]: n })}
+              set={n => set({ ...reward, ships: rewardCount(reward, 'ships'), [p.key]: n })}
             />
           </div>
         ))}

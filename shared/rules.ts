@@ -36,6 +36,7 @@ const GIVE_TIME_PHASES: readonly GameState['phase'][] = [
 export const CHOICE_CLOCKS = {
   discard: 'discardDeadline',
   gift: 'discardDeadline',
+  catastrophe: 'discardDeadline',
   gold: 'goldDeadline',
 } as const satisfies Partial<Record<GameState['phase'], keyof GameState>>;
 
@@ -47,6 +48,7 @@ type ClockTable = Pick<
   | 'turnHeldAt'
   | 'pendingDiscards'
   | 'pendingGold'
+  | 'pendingBurns'
   | 'candyLoad'
   | 'discardDeadline'
   | 'goldDeadline'
@@ -66,6 +68,7 @@ export function timedChoosers(game: ClockTable, activeId: string | null): string
     if (game.phase === 'discard') return owing(game.pendingDiscards);
     if (game.phase === 'gold') return owing(game.pendingGold);
     if (game.phase === 'gift') return owing(game.ck?.gifts);
+    if (game.phase === 'catastrophe') return game.pendingBurns.slice(0, 1).map(b => b.playerId);
     if (game.phase === 'candy') return candyPickers(game.candyLoad);
     return GIVE_TIME_PHASES.includes(game.phase) && activeId ? [activeId] : [];
   })();

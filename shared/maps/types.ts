@@ -90,15 +90,37 @@ export type LinkRule = { kind: 'in'; links: string[]; terrains: FillKind[] } | {
 /** What a player places in one setup round. */
 export type SetupPiece = 'settlement' | 'city';
 
-/** Pieces added to a player's supply the first time their public points reach `points`. */
-export interface PieceReward {
+/** Pieces a reward may add. Ships need Seafarers, relays (lookouts) Cartographers, and the last two Cities & Knights. */
+export const PIECE_KINDS = ['settlements', 'cities', 'roads', 'ships', 'relays', 'walls', 'knights'] as const;
+
+/** What milestones share: the points they come at, and the player counts they are for (absent: all). */
+interface MilestoneAt {
   points: number;
+  players?: number[];
+}
+
+/** Pieces added to a player's supply the first time their public points reach `points`. */
+export interface PieceReward extends MilestoneAt {
   settlements: number;
   cities: number;
   roads: number;
   /** Ships added. Absent (older rewards): as many as `roads`. */
   ships?: number;
+  relays?: number;
+  /** City walls, and knights of each rank. */
+  walls?: number;
+  knights?: number;
 }
+
+/** What a catastrophe burns: a city to a settlement, a whole city, a settlement, or (either) a settlement or a city to one. */
+export type BurnKind = 'downgrade' | 'city' | 'settlement' | 'either';
+
+/** A building of the player's choice burns; `roads`: one that is gone takes the roads touching it. */
+export interface Catastrophe extends MilestoneAt {
+  burn: BurnKind;
+  roads?: true;
+}
+export type Milestone = PieceReward | Catastrophe;
 
 /** How many of each piece a player has in all; absent kinds keep the usual count (PIECE_LIMITS). */
 export type PieceSupply = Partial<Record<'settlements' | 'cities' | 'roads' | 'ships' | 'relays', number>>;
@@ -127,7 +149,8 @@ export interface RouteGoal {
 /** A board's special rules as the game plays them, carried on the built Board (absent parts: usual rules). */
 export interface BoardRules {
   setup?: SetupPiece[];
-  rewards?: PieceReward[];
+  /** In the order they happen (milestonesFor). */
+  rewards?: Milestone[];
   routes?: RouteZones[];
   routeGoal?: RouteGoal;
   supply?: PieceSupply;
@@ -206,8 +229,8 @@ export interface BoardDesign {
   noStart?: CornerKey[];
   /** What each player places in each setup round (2–4 rounds). Absent: two settlements. */
   setupPieces?: SetupPiece[];
-  /** Pieces added to every player's supply once they reach some points (see shared/maps/special.ts). */
-  pieceRewards?: PieceReward[];
+  /** Extra pieces and catastrophes at some points, in order for the same points (see shared/maps/milestones.ts). */
+  pieceRewards?: Milestone[];
   /** Routes players are held to (see RouteZones). Tile-based, so each version has its own. */
   routes?: RouteZones[];
   /** Whether finishing a route is needed to win, and the points it gives. Absent: 2 bonus points. */
