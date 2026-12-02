@@ -28,5 +28,6 @@ Object.assign(DEFAULT_SETTINGS, {
   volcanoDice: 'balanced',
   routeLinks: 'anywhere',
   chartSpecial: false,
+  cartographersVariant: 1,
   citiesKnights: false,
 } satisfies typeof DEFAULT_SETTINGS);

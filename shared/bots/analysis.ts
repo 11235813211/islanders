@@ -1,3 +1,4 @@
+import { scoutRules } from '../cartographers';
 import { crosses, edgeOpen, pieceOn } from '../crossings';
 import { emptyBag } from '../engine/core';
 import { routeCorners } from '../maps/special';
@@ -32,12 +33,13 @@ export const pips = (n: number | null) => (n ? 6 - Math.abs(7 - n) : 0);
 /** Dice combinations (out of 36) a tile pays on: its own number plus any charted ones (Cartographers). */
 export const hexPips = (hex: Pick<Hex, 'number' | 'extra'>) => hexNumbers(hex).reduce((sum, n) => sum + pips(n), 0);
 
-/** Pips a tile's buildings still earn on, robber counted (it blocks only the most likely number). */
-export const paidPips = (hex: Pick<Hex, 'number' | 'extra'>, robbed: boolean) =>
-  payingNumbers(hex, robbed).reduce((sum, n) => sum + pips(n), 0);
+/** Pips a tile's buildings still earn on, robber counted (it blocks the most likely number, or with `blocksAll`, Variant 2, all of them). */
+export const paidPips = (hex: Pick<Hex, 'number' | 'extra'>, robbed: boolean, blocksAll = false) =>
+  payingNumbers(hex, robbed, blocksAll).reduce((sum, n) => sum + pips(n), 0);
 
 /** Pips the robber takes from each building on this tile. */
-export const blockedPips = (hex: Pick<Hex, 'number' | 'extra'>) => hexPips(hex) - paidPips(hex, true);
+export const blockedPips = (hex: Pick<Hex, 'number' | 'extra'>, blocksAll = false) =>
+  hexPips(hex) - paidPips(hex, true, blocksAll);
 
 /**
  * Add `amount` of a tile's payout to `bag`. A split tile pays one of its two resources per card, so
@@ -72,7 +74,11 @@ export class Board {
   yieldAt(vertexId: string): ResourceBag {
     const bag = emptyBag();
     for (const hex of this.hexesAt(vertexId))
-      addTileYield(bag, hex, hexPips(hex) - (hex.id === this.view.robber ? 0.7 * blockedPips(hex) : 0));
+      addTileYield(
+        bag,
+        hex,
+        hexPips(hex) - (hex.id === this.view.robber ? 0.7 * blockedPips(hex, scoutRules(this.view)) : 0),
+      );
     return bag;
   }
 

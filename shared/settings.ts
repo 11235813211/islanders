@@ -1,3 +1,4 @@
+import { CARTOGRAPHERS_VARIANTS } from './cartographers';
 import { DEFAULT_SETTINGS, POINT_REWARDS } from './default-settings';
 import { GUEST_NAMES } from './guest-names';
 import { SPECIAL_LIMITS } from './maps/special';
@@ -157,6 +158,8 @@ export function validSettings(
     (s.volcanoDice === undefined || ['random', 'balanced'].includes(s.volcanoDice as string)) &&
     (s.routeLinks === undefined || ['anywhere', 'settlement'].includes(s.routeLinks as string)) &&
     (s.chartSpecial === undefined || typeof s.chartSpecial === 'boolean') &&
+    (s.cartographersVariant === undefined ||
+      (typeof s.cartographersVariant === 'number' && Object.hasOwn(CARTOGRAPHERS_VARIANTS, s.cartographersVariant))) &&
     (s.citiesKnights === undefined || typeof s.citiesKnights === 'boolean')
   );
 }

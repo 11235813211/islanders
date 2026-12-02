@@ -2,7 +2,14 @@ import { type BotThought, botThink, chooseBotAction } from '../bots';
 import { candyChoice } from '../bots/candy';
 import { choiceGroups, fillChoice } from '../choices';
 import { candyPickers, hasAnswered } from '../rules';
-import { type BotLevel, type CandyCargo, DEFAULT_BOT_LEVEL, type GameAction, type GameState } from '../types';
+import {
+  type BotLevel,
+  type BotPersonality,
+  type CandyCargo,
+  DEFAULT_BOT_LEVEL,
+  type GameAction,
+  type GameState,
+} from '../types';
 import { applyAction } from './apply';
 import { addLog, cloneState, GameError, getActivePlayerId, undoEndsTurn } from './core';
 import { reproposeDeferred } from './trade';
@@ -116,15 +123,27 @@ function placementKey(state: GameState, id: string): string {
 const thoughtFor = (state: GameState, id: string, thinking?: BotThinking | null) =>
   thinking?.key === placementKey(state, id) ? thinking.thought : undefined;
 
+/** A bot seat's personality (people have none, whoever plays for them). */
+const personalityOf = (state: GameState, id: string): BotPersonality | undefined => {
+  const seat = state.players.find(p => p.id === id);
+  return seat?.bot ? seat.personality : undefined;
+};
+
 /** The level whose placement is due now (a bot's, or one made for a seat out of time), or null. */
-function placementDue(state: GameState, now: number): { id: string; level: BotLevel } | null {
+function placementDue(
+  state: GameState,
+  now: number,
+): { id: string; level: BotLevel; personality?: BotPersonality } | null {
   if (state.phase !== 'setup-settlement' || state.pausedAt !== null) return null;
   const id = getActivePlayerId(state);
   if (!id) return null;
-  if (state.turnDeadline !== null && state.turnDeadline <= now) return { id, level: DEFAULT_BOT_LEVEL };
+  if (state.turnDeadline !== null && state.turnDeadline <= now) {
+    const personality = personalityOf(state, id);
+    return { id, level: DEFAULT_BOT_LEVEL, personality };
+  }
   const due = botDueAt(state);
   const bot = state.players.find(p => p.id === id)?.bot;
-  return bot && due !== null && due <= now ? { id, level: bot } : null;
+  return bot && due !== null && due <= now ? { id, level: bot, personality: personalityOf(state, id) } : null;
 }
 
 /**
@@ -135,7 +154,7 @@ function placementDue(state: GameState, now: number): { id: string; level: BotLe
 export function thinkAhead(state: GameState, now: number, held?: BotThinking | null): BotThinking | null {
   const due = placementDue(state, now);
   if (!due) return null;
-  const thought = botThink(getView(state, due.id), due.level, thoughtFor(state, due.id, held));
+  const thought = botThink(getView(state, due.id), due.level, thoughtFor(state, due.id, held), due.personality);
   return thought && { key: placementKey(state, due.id), thought };
 }
 
@@ -149,7 +168,11 @@ function runBotStep(state: GameState, now: number, random: () => number, thinkin
     () =>
       builds > MAX_BOT_STEPS_PER_TURN && state.phase === 'build'
         ? { type: 'end-turn' }
-        : chooseBotAction(view, { level, thought: thoughtFor(state, id, thinking) }),
+        : chooseBotAction(view, {
+            level,
+            personality: personalityOf(state, id),
+            thought: thoughtFor(state, id, thinking),
+          }),
     () => chooseBotAction(view, { level: 'beginner', builds: 99 }),
     () => bankGold(state, id),
   ];
@@ -395,7 +418,14 @@ function finishTimedTurn(
     const thought = thoughtFor(next, id, thinking);
     const choices: (() => GameAction | null)[] = active.bot
       ? [
-          () => chooseBotAction(view, { level: DEFAULT_BOT_LEVEL, builds, allowOffers: false, thought }),
+          () =>
+            chooseBotAction(view, {
+              level: DEFAULT_BOT_LEVEL,
+              personality: active.personality,
+              builds,
+              allowOffers: false,
+              thought,
+            }),
           () => chooseBotAction(view, { level: 'beginner', builds: 99 }),
         ]
       : [() => forcedChoice(next, id, DEFAULT_BOT_LEVEL, thought), () => forcedChoice(next, id, 'beginner')];

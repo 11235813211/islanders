@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useId, useState } from 'react';
+import { scoutRules } from '../../shared/cartographers';
 import { playerColor } from '../../shared/colors';
 import { allPieces } from '../../shared/crossings';
 import type { GameLog, GameView } from '../../shared/types';
@@ -6,13 +7,16 @@ import {
   ArtDefs,
   BuildingPiece,
   CARTOGRAPHERS,
+  Lookout,
   MegacityPiece,
+  Path,
   ROAD_INSET,
   Road,
   SEA,
   SeaDecorations,
   TERRAIN,
   trainInFront,
+  Watchtower,
 } from '../art';
 import { sinceLatestRoll, useFreshLog } from '../hooks/useFreshLog';
 import { boardFrame, cameraViewBox } from '../lib/boardCamera';
@@ -33,7 +37,7 @@ import { KnightPieces, KnightWalls, type SpotPicking, SpotTargets } from './knig
 import RouteZones from './RouteZones';
 import './Board.css';
 
-export type PlaceKind = 'road' | 'ship' | 'settlement' | 'city' | 'relay' | 'megacity';
+export type PlaceKind = 'road' | 'ship' | 'settlement' | 'city' | 'relay' | 'megacity' | 'path' | 'watchtower';
 export type BoardMode = PlaceKind | 'robber' | 'move-ship' | 'peek' | 'chart' | 'split' | 'knights' | null;
 /** Pieces that go on an edge. */
 export const isEdgeKind = (kind: PlaceKind) => kind !== 'settlement' && kind !== 'city' && kind !== 'megacity';
@@ -83,6 +87,17 @@ function icebergDrifts(rolled: GameLog[]): Drift[] {
   return drifts;
 }
 
+/** Art of the pieces a road edge can hold besides a plain road. */
+const STATION_ART = { 'relay station': CARTOGRAPHERS.Relay, lookout: Lookout, watchtower: Watchtower, path: Path };
+
+/** What a player's road edge holds. */
+function roadKind(view: GameView, edgeId: string, owner: string): keyof typeof STATION_ART | 'road' {
+  if (view.roads[edgeId] !== owner) return 'road';
+  if (view.paths.includes(edgeId)) return 'path';
+  if (view.watchtowers.includes(edgeId)) return 'watchtower';
+  return view.relays.includes(edgeId) ? stationName(view) : 'road';
+}
+
 /** Edges to highlight for the current phase and mode. */
 function edgeTargetsFor(view: GameView, mode: BoardMode, moveFrom: string | null | undefined): string[] {
   const { legal } = view;
@@ -90,9 +105,12 @@ function edgeTargetsFor(view: GameView, mode: BoardMode, moveFrom: string | null
   if (mode === 'road') return legal.roads;
   if (mode === 'ship') return legal.ships;
   if (mode === 'relay') return legal.relays;
+  if (mode === 'path') return legal.paths;
+  if (mode === 'watchtower') return legal.watchtowers;
   const linking = view.phase === 'setup-road' || view.phase === 'free-roads';
-  // Relay station spots are road spots too, so a tap there asks which to build.
-  if (mode === null && (linking || buildingPhase(view))) return [...legal.roads, ...legal.ships, ...legal.relays];
+  // Relay station and path spots are road spots too, so a tap there asks which to build.
+  if (mode === null && (linking || buildingPhase(view)))
+    return [...legal.roads, ...legal.ships, ...legal.relays, ...legal.paths, ...legal.watchtowers];
   return [];
 }
 
@@ -101,6 +119,9 @@ function vertexAction(view: GameView, vertexId: string): string {
   if (view.legal.megacities.includes(vertexId)) return 'Build megacity';
   return view.legal.cities.includes(vertexId) ? 'Upgrade to city' : 'Build settlement';
 }
+
+/** What this room calls the relay station piece. */
+const stationName = (view: GameView) => (scoutRules(view) ? 'lookout' : 'relay station');
 
 function hintFor(
   view: GameView,
@@ -114,7 +135,9 @@ function hintFor(
   if (mode === 'peek') return 'Choose a fog tile to peek at';
   if (hexes) return view.seafaring ? 'Choose a tile for the robber or the pirate' : 'Choose a tile for the robber';
   if (mode === 'move-ship') return moveFrom ? 'Choose where the ship goes' : 'Choose a ship to move';
-  if (mode === 'relay') return 'Place your relay station';
+  if (mode === 'relay') return `Place your ${stationName(view)}`;
+  if (mode === 'path') return 'Place your path';
+  if (mode === 'watchtower') return 'Choose a lookout to upgrade';
   if (edges) return mode === 'ship' ? 'Place your ship' : 'Place your road';
   if (mode === 'megacity') return 'Choose a city to make a megacity';
   return mode === 'city' ? 'Choose a settlement to upgrade' : 'Choose a highlighted corner';
@@ -198,8 +221,10 @@ export default function Board({
     });
   const edgeLabel = (edgeId: string) => {
     if (mode === 'move-ship') return moveFrom ? `Move ship to ${edgeId}` : `Move the ship at ${edgeId}`;
-    if (mode === 'relay') return `Build relay station at ${edgeId}`;
-    if (!mode && view.legal.relays.includes(edgeId)) return `Build relay station at ${edgeId}`;
+    if (mode === 'path') return `Build path at ${edgeId}`;
+    if (view.legal.watchtowers.includes(edgeId)) return `Upgrade to watchtower at ${edgeId}`;
+    if (mode === 'relay') return `Build ${stationName(view)} at ${edgeId}`;
+    if (!mode && view.legal.relays.includes(edgeId)) return `Build ${stationName(view)} at ${edgeId}`;
     const road = view.legal.roads.includes(edgeId) && mode !== 'ship';
     const ship = view.legal.ships.includes(edgeId) && mode !== 'road';
     return `${road && ship ? 'Build road or ship' : ship ? 'Build ship' : 'Build road'} at ${edgeId}`;
@@ -287,13 +312,14 @@ export default function Board({
           )}
           {allPieces(view, 'road').map(([edgeId, owner]) => {
             const [a, b] = pieceEnds(view, edgeId, owner, edgeEnds(edgeId));
-            const relay = view.relays.includes(edgeId);
-            const name = `${playerName(owner)}'s ${relay ? 'relay station' : 'road'}`;
+            const kind = roadKind(view, edgeId, owner);
+            const Station = kind === 'road' ? null : STATION_ART[kind];
+            const name = `${playerName(owner)}'s ${kind}`;
             return (
               <g key={`${edgeId}:${owner}`} className="board-road" aria-label={name}>
                 <title>{name}</title>
-                {relay ? (
-                  <CARTOGRAPHERS.Relay from={a} to={b} color={color(owner)} inset={ROAD_INSET} />
+                {Station ? (
+                  <Station from={a} to={b} color={color(owner)} inset={ROAD_INSET} />
                 ) : (
                   <Road from={a} to={b} color={color(owner)} />
                 )}

@@ -3,7 +3,7 @@ import { type KnightsView, TRACKS } from '../knights';
 import { fogLandShare, fogMayErupt } from '../maps/fog';
 import { routeFinished } from '../maps/special';
 import { boardExpansions, type Pool } from '../maps/types';
-import { longestRoad, megacityCount, tradeRates, victoryPoints } from '../rules';
+import { longestRoad, megacityCount, tradeRates, victoryPoints, watchtowerCount } from '../rules';
 import { bankShown } from '../settings';
 import { type GameState, type GameView, type PlayerStats, RESOURCES, type Resource } from '../types';
 import { boardPickView } from './board-pick';
@@ -90,6 +90,7 @@ export function getView(state: GameState, selfId: string): GameView {
         name: candidate.name,
         color: candidate.color,
         bot: candidate.bot ?? null,
+        personality: candidate.personality ?? 'standard',
         doubleTime: !!candidate.doubleTime,
         resourceCount: resourceCount(candidate.resources),
         publicPoints: victoryPoints(state, candidate.id, false),
@@ -106,6 +107,7 @@ export function getView(state: GameState, selfId: string): GameView {
         shipsLeft: limits.ships - pieces.ships,
         relaysLeft: limits.relays - pieces.relays,
         megacities: megacityCount(state, candidate.id),
+        watchtowers: watchtowerCount(state, candidate.id),
         settlementsLeft: limits.settlements - pieces.settlements,
         citiesLeft: limits.cities - pieces.cities,
         stats: publicStats(state, candidate.id),
@@ -119,6 +121,8 @@ export function getView(state: GameState, selfId: string): GameView {
     routeOf: state.routeOf,
     relays: state.relays,
     megacities: state.megacities,
+    paths: state.paths,
+    watchtowers: state.watchtowers,
     cartographers: cartographersRules(state),
     // Once the game is over, every fog tile shows what it hid.
     fogPeeks: Object.fromEntries(

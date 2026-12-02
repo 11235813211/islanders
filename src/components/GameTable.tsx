@@ -1,5 +1,6 @@
 import { ArrowRight, Clock3, Dices, Flame, Hammer, Trophy, Undo2, X } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { scoutRules } from '../../shared/cartographers';
 import { picksNow } from '../../shared/choices';
 import { playerVars } from '../../shared/colors';
 import { candyTurns, emptyBag, handSize, isHugeGame, isLargeGame, specialTradeOpen } from '../../shared/engine';
@@ -42,6 +43,7 @@ import { useKnights } from './knights/useKnights';
 import NameDialog from './NameDialog';
 import ResourceHand from './ResourceHand';
 import TradeComposer, { addTradeResource, counterDraft, type TradeDraft } from './TradePanel';
+import './game/scouting.css';
 import './GameTable.css';
 import './game/game.css';
 import './game/trade.css';
@@ -313,6 +315,8 @@ export default function GameTable({
       settlement: view.legal.settlements,
       relay: view.legal.relays,
       megacity: view.legal.megacities,
+      path: view.legal.paths,
+      watchtower: view.legal.watchtowers,
     };
     if (!(selected.choices ?? [selected.kind]).some(kind => legal[kind].includes(selected.id))) setSelected(null);
   }, [view.legal, selected]);
@@ -343,6 +347,8 @@ export default function GameTable({
     if (kind === 'road') send({ type: setup ? 'place-road' : 'build-road', edgeId: id });
     else if (kind === 'ship') send({ type: setup ? 'place-ship' : 'build-ship', edgeId: id });
     else if (kind === 'relay') send({ type: 'build-relay', edgeId: id });
+    else if (kind === 'path') send({ type: 'build-path', edgeId: id });
+    else if (kind === 'watchtower') send({ type: 'build-watchtower', edgeId: id });
     else if (kind === 'megacity') send({ type: 'build-megacity', vertexId: id });
     else
       send({
@@ -368,7 +374,7 @@ export default function GameTable({
       send({ type: 'move-ship', from: moveFrom, to: id });
       return setMode(null);
     }
-    if (mode === 'relay') return place(mode, id);
+    if (mode === 'relay' || mode === 'path' || mode === 'watchtower') return place(mode, id);
     // Tapping one of your movable ships picks it up, as the Move button would.
     if (view.legal.shipMoves[id]) {
       setSelected(null);
@@ -379,6 +385,8 @@ export default function GameTable({
     if (mode !== 'ship' && view.legal.roads.includes(id)) choices.push('road');
     if (mode !== 'road' && view.legal.ships.includes(id)) choices.push('ship');
     if (!mode && view.legal.relays.includes(id)) choices.push('relay');
+    if (!mode && view.legal.paths.includes(id)) choices.push('path');
+    if (!mode && view.legal.watchtowers.includes(id)) choices.push('watchtower');
     if (!choices.length) return;
     if (mode && choices.length === 1) return place(choices[0]!, id);
     setSelected({ kind: choices[0]!, id, ...(choices.length > 1 ? { choices } : {}) });
@@ -656,7 +664,7 @@ export default function GameTable({
         </section>
       )}
       <div
-        className={`table-actions${view.seafaring ? ' sea' : ''}${view.cartographers ? ' cartographers' : ''}${view.ck ? ' knights' : ''}`}
+        className={`table-actions${view.seafaring ? ' sea' : ''}${view.cartographers ? ' cartographers' : ''}${view.cartographers && scoutRules(view) ? ' scouting' : ''}${view.ck ? ' knights' : ''}`}
       >
         <BoardPick view={view} busy={busy} send={send} looking={boardLook.board} look={boardLook.look} />
         {!spectator && self && !view.boardPick && (

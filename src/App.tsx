@@ -318,6 +318,7 @@ function App() {
         recording={room.recording}
         setRecordingChoice={room.setRecordingChoice}
         invite={() => setDialog('share')}
+        admin={canPlaytest}
         setCode={canPlaytest ? room.setInviteCode : undefined}
       />
     );

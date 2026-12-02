@@ -111,6 +111,14 @@ export interface CardColors {
   dark: string;
 }
 
+/** A piece along the edge from `from` to `to`; `inset` is the share left bare at each end. */
+export interface EdgePieceProps {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  color: string;
+  inset: number;
+}
+
 /** Cartographers: lodestone, relay stations, survey ships, and charted numbers. */
 export interface CartographersArt {
   terrain: { name: string; color: string };
@@ -119,13 +127,12 @@ export interface CartographersArt {
   Tile: (props: { uid: string }) => ReactElement;
   ResourceIcon: (props: { size?: number }) => ReactElement;
   ResourceArt: () => ReactElement;
-  /** A relay station on the edge from `from` to `to`; `inset` is the share left bare at each end. */
-  Relay: (props: {
-    from: { x: number; y: number };
-    to: { x: number; y: number };
-    color: string;
-    inset: number;
-  }) => ReactElement;
+  /** A relay station on its edge. */
+  Relay: (props: EdgePieceProps) => ReactElement;
+  /** Variant 2's lookout, watchtower, and temporary path. Versions before v25 borrow v25's. */
+  Lookout?: (props: EdgePieceProps) => ReactElement;
+  Watchtower?: (props: EdgePieceProps) => ReactElement;
+  Path?: (props: EdgePieceProps) => ReactElement;
   SurveyShip: (props: { from: { x: number; y: number }; to: { x: number; y: number }; color: string }) => ReactElement;
   /** A tile's charted numbers, beside its number token (drawn at the token's origin). */
   ExtraNumbers: (props: { numbers: number[] }) => ReactElement;

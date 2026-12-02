@@ -1,3 +1,4 @@
+import { scoutRules } from '../../../shared/cartographers';
 import { BUILD_COSTS } from '../../../shared/engine';
 import type { GameView } from '../../../shared/types';
 import type { HelpSection } from './helpContent';
@@ -123,15 +124,65 @@ function tropics(view: GameView): HelpSection[] {
   ];
 }
 
-function cartographers(view: GameView): HelpSection[] {
+const LODESTONE: HelpSection = {
+  tab: 'cartographers',
+  title: 'Lodestone',
+  lines: [
+    'A sixth resource from moor tiles. It is produced, stolen, discarded, traded, and taken by cards like the others, and has its own 2:1 harbor.',
+  ],
+};
+
+/** Cartographers Variant 2 (admins pick the variant; see shared/cartographers.ts). */
+function scouting(view: GameView): HelpSection[] {
   return [
+    LODESTONE,
     {
       tab: 'cartographers',
-      title: 'Lodestone',
+      title: 'Paths',
       lines: [
-        'A sixth resource from moor tiles. It is produced, stolen, discarded, traded, and taken by cards like the others, and has its own 2:1 harbor.',
+        'Cost: 1 lodestone. A temporary road: build on from it, or settle at its end.',
+        'It does not count for Longest Road and uses no road piece.',
+        'All your paths disappear when you next build a settlement, city, lookout, or watchtower. What you built stays.',
       ],
     },
+    {
+      tab: 'cartographers',
+      title: 'Lookouts',
+      lines: [
+        'Cost: 1 lodestone, 1 grain, 1 lumber. 4 each. No points. It is also a road, and counts for Longest Road.',
+        'No settlement or city at either end, then or later, and no two lookouts (anyone’s) may share a corner.',
+        'It earns 1 card from the tile on each side. Beside a desert or water it earns 2 from the other side instead.',
+        'On a harbor’s edge it gives you that harbor’s rate.',
+      ],
+    },
+    {
+      tab: 'cartographers',
+      title: 'Watchtowers',
+      lines: [
+        'Cost: 2 lodestone, 2 grain, 1 wool. Upgrades one of your lookouts. 1 point.',
+        'It earns 2 cards from the tile on each side and 1 from the tile at each end.',
+        'Beside a desert or water it earns 3 from the other side instead of 2.',
+      ],
+    },
+    {
+      tab: 'cartographers',
+      title: 'Charting',
+      lines: [
+        `On your turn after the roll, pay ${BUILD_COSTS.survey.lodestone} lodestone to chart any tile with a number. Once per tile.`,
+        'The tile gains 5 random dots: a 6 or an 8, or two smaller numbers. Never a number it already has.',
+        'The robber blocks every number on its tile, for lookouts and watchtowers too.',
+        view.settings.chartSpecial
+          ? 'In this room gold fields and volcanoes can be charted too.'
+          : 'Gold fields and volcanoes can’t be charted in this room.',
+      ],
+    },
+  ];
+}
+
+function cartographers(view: GameView): HelpSection[] {
+  if (scoutRules(view)) return scouting(view);
+  return [
+    LODESTONE,
     {
       tab: 'cartographers',
       title: 'Relay stations',

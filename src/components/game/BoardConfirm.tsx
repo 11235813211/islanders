@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { scoutRules } from '../../../shared/cartographers';
 import type { GameView } from '../../../shared/types';
 import type { PlaceKind } from '../Board';
 import { PieceArt } from '../PieceIcon';
@@ -110,7 +111,11 @@ export function ConfirmCard({
           >
             <rect x="-31" y="-20" width="62" height="36" fill="transparent" />
             {/* Outlined in a dark tone of the seat color, so even white shows on the cream card. */}
-            <PieceArt kind={kind} color={color} style={view.settings.pieceStyle} />
+            <PieceArt
+              kind={kind === 'relay' && scoutRules(view) ? 'lookout' : kind}
+              color={color}
+              style={view.settings.pieceStyle}
+            />
             <circle cx="17" cy="-2" r="10" fill="#198144" />
             <path d="m12 -2 3.5 3.5 6.5-7.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
           </g>

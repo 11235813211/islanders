@@ -1,3 +1,4 @@
+import { SCOUT_CHART_DOTS, scoutRules, stationShares } from '../cartographers';
 import { type ChoiceGroup, choiceGroups, choiceLimit, fillChoice } from '../choices';
 import { BUILD_COSTS } from '../engine/core';
 import { affordsSplit, chartHexes, splitHexes } from '../engine/legal';
@@ -17,14 +18,14 @@ export const tileDots = (numbers: number[]) => numbers.reduce((sum, n) => sum + 
 
 /** How much of a tile's payout goes to a seat (this one by default): 1 per settlement or relay station, 2 per city, 3 per megacity. */
 export function share(view: GameView, hex: Hex, playerId = view.selfId): number {
-  const index = boardIndex(view.board);
   let owned = 0;
   for (const id of hex.vertexIds) {
     const building = view.buildings[id];
     if (building?.playerId === playerId) owned += view.megacities.includes(id) ? 3 : building.kind === 'city' ? 2 : 1;
   }
   for (const id of view.relays)
-    if (view.roads[id] === playerId && index.edgeHexes.get(id)!.some(h => h.id === hex.id)) owned++;
+    if (view.roads[id] === playerId)
+      for (const [h, cards] of stationShares(view, id)) if (h.id === hex.id) owned += cards;
   return owned;
 }
 
@@ -97,7 +98,8 @@ function income(view: GameView): ResourceBag {
   const bag = Object.fromEntries(TILE_RESOURCES.map(r => [r, 0])) as ResourceBag;
   for (const hex of view.board.hexes) {
     const resource = terrainResource(hex.terrain);
-    if (resource) bag[resource] += tileDots(payingNumbers(hex, hex.id === view.robber)) * share(view, hex);
+    if (resource)
+      bag[resource] += tileDots(payingNumbers(hex, hex.id === view.robber, scoutRules(view))) * share(view, hex);
   }
   return bag;
 }
@@ -105,7 +107,8 @@ function income(view: GameView): ResourceBag {
 /** Dots this seat gains from one chart step on a tile. */
 function chartGain(view: GameView, hex: Hex, tuning: TileTuning): number {
   const now = hexNumbers(hex);
-  const gain = (tileDots(chartedNumbers(now) ?? now) - tileDots(now)) * netShare(view, hex, tuning);
+  const added = scoutRules(view) ? SCOUT_CHART_DOTS : tileDots(chartedNumbers(now) ?? now) - tileDots(now);
+  const gain = added * netShare(view, hex, tuning);
   return hex.terrain === 'lodestone' && gain > 0 ? gain * tuning.lodestoneTile : gain;
 }
 

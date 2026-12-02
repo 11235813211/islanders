@@ -72,6 +72,8 @@ const BUILD_ICONS: Record<string, LucideIcon> = {
   settlement: House,
   development: Sparkles,
   relay: Route,
+  path: Route,
+  watchtower: Route,
 };
 const EVENT_ICONS: Partial<Record<GameEvent['kind'], LucideIcon>> = {
   roll: Dice5,

@@ -313,6 +313,11 @@ const MIGRATIONS: Migration[] = [
     const { later = [], ...first } = load;
     next.candyLoad = [first, ...later].map((cargo: CandyCargo) => ({ ...cargo, deadline }));
   },
+  // 43 → 44: Cartographers Variant 2 paths and watchtowers (older rooms play Variant 1).
+  next => {
+    next.paths ??= [];
+    next.watchtowers ??= [];
+  },
 ];
 
 /** Give every resource bag found under `value` a lodestone count of 0 (a bag has wood and ore counts). */

@@ -26,9 +26,9 @@ export function useAllSettings(): [boolean, (all: boolean) => void] {
   return [all, change];
 }
 
-/** The settings a category shows now: those that apply, and the advanced ones only with `all`. */
-export function shownSettings(category: Category, view: GameView, all: boolean): SettingDef[] {
-  return category.settings.filter(def => (def.when?.(view) ?? true) && (all || !def.advanced));
+/** The settings a category shows now: those that apply, the advanced ones only with `all`, and admin ones to admins. */
+export function shownSettings(category: Category, view: GameView, all: boolean, admin: boolean): SettingDef[] {
+  return category.settings.filter(def => (def.when?.(view) ?? true) && (all || !def.advanced) && (admin || !def.admin));
 }
 
 /** Hidden settings that differ from a new room's, so a folded list still says something changed. */

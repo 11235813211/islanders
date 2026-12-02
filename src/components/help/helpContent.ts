@@ -1,3 +1,4 @@
+import { scoutRules } from '../../../shared/cartographers';
 import { isHugeGame, isLargeGame } from '../../../shared/engine';
 import { setupPieces, specialRules } from '../../../shared/maps/special';
 import type { GameView, Terrain } from '../../../shared/types';
@@ -157,9 +158,14 @@ function seaSections(view: GameView, v: Verbs): HelpSection[] {
   if (view.jungle) lines.push('With discoveries in hand, Dev Card asks which resources they cover.');
   if (view.features.volcano) lines.push('When a volcano’s number rolls, the roller presses Roll volcanoes.');
   if (view.cartographers) {
-    lines.push(`Relay, Mega, Chart, and Split are on the build bar. ${v.hold} one to see its cost.`);
-    lines.push(`Chart and Split: ${v.tap.toLowerCase()} a tile, then confirm in the panel.`);
-    if (hasTerrain(view, 'fog'))
+    const buttons = scoutRules(view) ? 'Path, Lookout, Tower, and Chart' : 'Relay, Mega, Chart, and Split';
+    lines.push(`${buttons} are on the build bar. ${v.hold} one to see its cost.`);
+    lines.push(
+      scoutRules(view)
+        ? `Chart: ${v.tap.toLowerCase()} a tile, then confirm above it.`
+        : `Chart and Split: ${v.tap.toLowerCase()} a tile, then confirm in the panel.`,
+    );
+    if (hasTerrain(view, 'fog') && !scoutRules(view))
       lines.push(`Peek, then ${v.tap.toLowerCase()} a fog tile, spends a lodestone to see under it.`);
   }
   return lines.length ? [{ title: 'This map', lines }] : [];

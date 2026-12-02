@@ -1,3 +1,4 @@
+import { scoutRules } from '../../cartographers';
 import { boardIndex } from '../../seafaring';
 import { CLASSIC_RESOURCES, type Resource, type ResourceBag, TILE_RESOURCES } from '../../types';
 import { COSTS, paidPips } from '../analysis';
@@ -247,7 +248,7 @@ export function cornerYield(econ: Economy, vertexId: string): { production: Reso
   let choice = 0;
   for (const hexId of index.vertex.get(vertexId)!.hexIds) {
     const hex = index.hex.get(hexId)!;
-    const p = paidPips(hex, hex.id === econ.view.robber);
+    const p = paidPips(hex, hex.id === econ.view.robber, scoutRules(econ.view));
     if (!p) continue;
     if ((TILE_RESOURCES as readonly string[]).includes(hex.terrain)) production[hex.terrain as keyof ResourceBag] += p;
     else if (hex.terrain === 'gold' || (hex.terrain === 'volcano' && econ.view.settings.volcanoGold)) choice += p;

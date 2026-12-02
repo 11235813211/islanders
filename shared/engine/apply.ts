@@ -57,6 +57,7 @@ const OFF_TURN = new Set<GameAction['type']>([
   'seat-spectator',
   'add-bot',
   'set-bot-level',
+  'set-bot-personality',
   'play-again',
   'choose-map',
   'propose-map',
@@ -100,6 +101,8 @@ const REVERSIBLE = new Set<GameAction['type']>([
   'build-city',
   'build-relay',
   'build-megacity',
+  'build-path',
+  'build-watchtower',
   'trade',
   'bank-trade',
   'confirm-trade',
@@ -146,6 +149,8 @@ const TIME_BONUS = new Set<GameAction['type']>([
   'build-city',
   'build-relay',
   'build-megacity',
+  'build-path',
+  'build-watchtower',
   'buy-development',
   'play-knight',
   'play-road-building',
@@ -241,6 +246,10 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
   pruneMapProposals(next);
   // A megacity's mark goes with its city (barbarians, eruptions, and cards can take the city away).
   next.megacities = next.megacities.filter(id => next.buildings[id]?.kind === 'city');
+  // A card can take any road away, with whatever stood on it.
+  next.relays = next.relays.filter(id => next.roads[id]);
+  next.paths = next.paths.filter(id => next.roads[id]);
+  next.watchtowers = next.watchtowers.filter(id => next.relays.includes(id));
   updateAwards(next);
   updatePeaks(next);
   trackHands(next);

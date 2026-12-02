@@ -4,7 +4,9 @@ import { TRACKS, type Track } from './knights';
 import { cleanName, validSettings } from './settings';
 import {
   BOT_LEVELS,
+  BOT_PERSONALITIES,
   type BotLevel,
+  type BotPersonality,
   type GameAction,
   RESOURCES,
   type Resource,
@@ -33,6 +35,7 @@ type Field =
   | 'name'
   | 'color'
   | 'botLevel'
+  | 'botPersonality'
   | 'proposalKind'
   | 'settings'
   | 'players';
@@ -102,6 +105,9 @@ const SPEC = {
   'build-city': { vertexId: 'id' },
   'build-relay': { edgeId: 'id' },
   'build-megacity': { vertexId: 'id' },
+  'build-path': { edgeId: 'id' },
+  'build-watchtower': { edgeId: 'id' },
+  'set-bot-personality': { playerId: 'id', personality: 'botPersonality' },
   'peek-fog': { hexId: 'id' },
   'chart-hex': { hexId: 'id' },
   'split-hex': { hexId: 'id', resource: 'resource' },
@@ -234,6 +240,9 @@ function checkField(type: string, key: string, field: Field, value: unknown): vo
       return;
     case 'botLevel':
       if (!BOT_LEVELS.includes(value as BotLevel)) fail('Choose a bot level.');
+      return;
+    case 'botPersonality':
+      if (!BOT_PERSONALITIES.includes(value as BotPersonality)) fail('Choose a bot personality.');
       return;
     case 'proposalKind':
       if (!['pause', 'resume', 'undo'].includes(value as string)) fail('Invalid proposal.');

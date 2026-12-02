@@ -232,6 +232,12 @@
   padding: 6px 8px;
   font-size: 13px;
 }
+.bot-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 132px;
+}
 .lobby-player .gold + .seat-controls {
   margin-left: 4px;
 }

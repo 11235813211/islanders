@@ -1,4 +1,5 @@
 import { type IslandSize, islandSize } from '../board';
+import { scoutRules } from '../cartographers';
 import { copyData } from '../copy';
 import { ownEdges } from '../crossings';
 import { PIECE_LIMITS, rewardTotals } from '../maps/special';
@@ -157,7 +158,19 @@ export function discoveriesLeft(state: Pick<GameState, 'players'>): number {
   return Math.max(0, discoverySupply(state.players.length) - state.players.reduce((n, p) => n + p.discoveries, 0));
 }
 export const BUILD_COSTS: Record<
-  'road' | 'ship' | 'settlement' | 'city' | 'development' | 'relay' | 'peek' | 'chart' | 'split' | 'megacity',
+  | 'road'
+  | 'ship'
+  | 'settlement'
+  | 'city'
+  | 'development'
+  | 'relay'
+  | 'peek'
+  | 'chart'
+  | 'split'
+  | 'megacity'
+  | 'survey'
+  | 'path'
+  | 'watchtower',
   ResourceBag
 > = {
   road: { wood: 1, brick: 1, sheep: 0, wheat: 0, ore: 0, lodestone: 0, paper: 0, cloth: 0, coin: 0 },
@@ -174,7 +187,17 @@ export const BUILD_COSTS: Record<
   split: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 1, paper: 0, cloth: 0, coin: 0 },
   /** Cartographers: a city beside a tile with two or more numbers becomes a megacity. */
   megacity: { wood: 0, brick: 1, sheep: 0, wheat: 1, ore: 0, lodestone: 3, paper: 0, cloth: 0, coin: 0 },
+  /** Variant 2: a one-time chart (chartCost picks between this and `chart`). */
+  survey: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 2, paper: 0, cloth: 0, coin: 0 },
+  /** Variant 2: a temporary road. */
+  path: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 1, paper: 0, cloth: 0, coin: 0 },
+  /** Variant 2: a lookout becomes a watchtower. */
+  watchtower: { wood: 0, brick: 0, sheep: 1, wheat: 2, ore: 0, lodestone: 2, paper: 0, cloth: 0, coin: 0 },
 };
+
+/** What charting a tile costs in this room's Cartographers variant. */
+export const chartCost = (state: Pick<GameState, 'settings'>): ResourceBag =>
+  scoutRules(state) ? BUILD_COSTS.survey : BUILD_COSTS.chart;
 
 /** A player's supply: the map's (or the usual) pieces plus any its rewards gave them. */
 export function pieceLimits(state: Pick<GameState, 'board' | 'peakPoints'>, playerId: string) {
@@ -280,7 +303,7 @@ export function pay(state: GameState, player: Player, cost: ResourceBag): void {
 }
 
 export function pieceCounts(
-  state: Pick<GameState, 'buildings' | 'roads' | 'ships' | 'relays'> & Partial<Pick<GameState, 'crossings'>>,
+  state: Pick<GameState, 'buildings' | 'roads' | 'ships' | 'relays'> & Partial<Pick<GameState, 'crossings' | 'paths'>>,
   playerId: string,
 ) {
   const buildings = Object.values(state.buildings).filter(building => building.playerId === playerId);
@@ -288,7 +311,9 @@ export function pieceCounts(
   const cities = buildings.filter(building => building.kind === 'city').length;
   // Relay stations stand on road edges but don't use up a road.
   const relays = (state.relays ?? []).filter(id => state.roads[id] === playerId).length;
-  const roads = ownEdges(state, playerId, 'road').length - relays;
+  // Neither do temporary paths.
+  const paths = (state.paths ?? []).filter(id => state.roads[id] === playerId).length;
+  const roads = ownEdges(state, playerId, 'road').length - relays - paths;
   const ships = ownEdges(state, playerId, 'ship').length;
   return { settlements, cities, roads, ships, relays, points: settlements + cities * 2 };
 }

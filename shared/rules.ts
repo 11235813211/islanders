@@ -196,7 +196,7 @@ export const linksAnywhere = (state: { settings: Pick<GameSettings, 'routeLinks'
 /** A player's longest route. Takes a view too (bots try out roads with it). */
 export function longestRoad(
   state: Pick<GameState, 'board' | 'roads' | 'ships' | 'buildings' | 'settings'> &
-    Partial<Pick<GameState, 'crossings' | 'routeOf'>> & { ck?: { knights: KnightsBoard['knights'] } | null },
+    Partial<Pick<GameState, 'crossings' | 'routeOf' | 'paths'>> & { ck?: { knights: KnightsBoard['knights'] } | null },
   playerId: string,
 ): number {
   const knights = state.ck?.knights;
@@ -207,7 +207,8 @@ export function longestRoad(
   const incident = new Map<string, Edge[]>();
   for (const id of ownEdges(state, playerId)) {
     const edge = edgeById.get(id);
-    if (!edge) continue;
+    // Temporary paths don't count (Cartographers Variant 2).
+    if (!edge || (state.roads[id] === playerId && state.paths?.includes(id))) continue;
     for (const v of [edge.a, edge.b]) {
       const list = incident.get(v);
       if (list) list.push(edge);
@@ -268,6 +269,7 @@ export function victoryPoints(state: GameState, playerId: string, hidden = true)
     bonus +
     // A megacity is a city worth one point more.
     megacityCount(state, playerId) +
+    watchtowerCount(state, playerId) +
     routePoints(state, playerId) +
     knightsPoints({ buildings: state.buildings, ck: state.ck ?? null }, playerId)
   );
@@ -287,9 +289,11 @@ export function hexNumbers(hex: Pick<Hex, 'number' | 'extra'>): number[] {
 
 /**
  * The numbers a tile pays (and a volcano erupts) on. The robber blocks only the most likely one,
- * so a robbed 6, 5, 4 tile still pays on 5 and 4; an uncharted tile pays nothing under it.
+ * so a robbed 6, 5, 4 tile still pays on 5 and 4; an uncharted tile pays nothing under it. With
+ * `blocksAll` (Cartographers Variant 2) it blocks every number.
  */
-export function payingNumbers(hex: Pick<Hex, 'number' | 'extra'>, robbed: boolean): number[] {
+export function payingNumbers(hex: Pick<Hex, 'number' | 'extra'>, robbed: boolean, blocksAll = false): number[] {
+  if (robbed && blocksAll) return [];
   const numbers = hexNumbers(hex);
   if (!robbed || !numbers.length) return numbers;
   const odds = (n: number) => -Math.abs(n - 7);
@@ -346,6 +350,10 @@ export function megacitySpots(
 /** This player's megacities. */
 export const megacityCount = (state: Pick<GameState, 'buildings' | 'megacities'>, playerId: string) =>
   (state.megacities ?? []).filter(id => state.buildings[id]?.playerId === playerId).length;
+
+/** This player's watchtowers (Cartographers Variant 2). */
+export const watchtowerCount = (state: Pick<GameState, 'roads' | 'watchtowers'>, playerId: string) =>
+  (state.watchtowers ?? []).filter(id => state.roads[id] === playerId).length;
 
 /** Has this recipient answered the offer (yes, no, or a counter)? */
 export function hasAnswered(offer: TradeOffer, playerId: string): boolean {

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { scoutRules } from '../../../shared/cartographers';
 import { emptyBag } from '../../../shared/engine';
 import { payingNumbers } from '../../../shared/rules';
 import { paysChoice } from '../../../shared/seafaring';
@@ -24,7 +25,7 @@ function sources(view: GameView, playerId: string, total: number | null, pays: (
   return view.board.hexes.filter(
     hex =>
       total !== null &&
-      payingNumbers(hex, hex.id === view.robber).includes(total) &&
+      payingNumbers(hex, hex.id === view.robber, scoutRules(view)).includes(total) &&
       pays(hex) &&
       hex.vertexIds.some(v => view.buildings[v]?.playerId === playerId),
   );

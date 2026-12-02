@@ -61,6 +61,9 @@ import from `src/art` and never draw art themselves.
   snow pockets, garland, or loose flakes (snow falls on a tile when it pays out), one warm color of lights, and only seat colors on gingerbread candy, and v23's kisses and cards (gumdrops all yellow).
   With several trains, each color line is centered between its rails and eases aside only on shared track (`christmas/color-lines.ts`). Compare it with
   v23: `npx playwright test tests/candy-compare.spec.ts` writes `test-results/candy-compare-*.png`.
+  `v25/` adds the Cartographers Variant 2 pieces (`lookouts.tsx`): the lookout (an open platform and roof on
+  legs), the taller watchtower with a cabin, each with a small flag on its roof, and the dashed temporary
+  path. Older versions borrow them. Everything else is v24.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;

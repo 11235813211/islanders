@@ -5,6 +5,7 @@ import { CHOICE_CLOCKS, canGiveTime, timedChoosers } from '../rules';
 import { boardIndex, islandBonus, vertexIsland } from '../seafaring';
 import { type GameState, type Player, RESOURCES, type Tradable } from '../types';
 import { loadTrains, shiftCandyClocks } from './candy';
+import { clearPaths } from './cartographers';
 import {
   addBag,
   addLog,
@@ -357,6 +358,7 @@ export const turnHandlers: Pick<
       at: action.vertexId,
     });
     visitIsland(next, playerId, action.vertexId, false);
+    clearPaths(next, playerId);
   },
 
   'build-city'({ next, player, playerId }, action) {
@@ -375,6 +377,7 @@ export const turnHandlers: Pick<
       paid: BUILD_COSTS.city,
       at: action.vertexId,
     });
+    clearPaths(next, playerId);
   },
 
   'finish-free-roads'({ next, player }) {

@@ -81,6 +81,8 @@ export function createGame(
     crossings: {},
     relays: [],
     megacities: [],
+    paths: [],
+    watchtowers: [],
     ck: null,
     robber,
     pirate,
@@ -263,6 +265,7 @@ export const lobbyHandlers: Pick<
   | 'transfer-host'
   | 'add-bot'
   | 'set-bot-level'
+  | 'set-bot-personality'
   | 'play-again'
   | 'choose-map'
 > = {
@@ -465,6 +468,15 @@ export const lobbyHandlers: Pick<
     const target = next.players.find(p => p.id === action.playerId);
     requireRule(target?.bot, 'That seat is not a bot.');
     target.bot = action.level;
+  },
+
+  /** Only admins may do this (checked in server/room.ts); it lasts while the bot is Advanced. */
+  'set-bot-personality'({ next, playerId }, action) {
+    needPhase(next, 'lobby');
+    requireHost(next, playerId, 'change bots');
+    const target = next.players.find(p => p.id === action.playerId);
+    requireRule(target?.bot === 'advanced', 'Only Advanced bots have personalities.');
+    target.personality = action.personality;
   },
 
   /** Same seats, settings, and chat; fresh board and hands. */

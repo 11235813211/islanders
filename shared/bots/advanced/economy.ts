@@ -1,3 +1,4 @@
+import { scoutRules, stationShares } from '../../cartographers';
 import { ownEdges } from '../../crossings';
 import { emptyBag } from '../../engine/core';
 import { boardIndex, terrainResource } from '../../seafaring';
@@ -150,8 +151,9 @@ export class Economy {
     const production = emptyBag();
     let choice = 0;
     const index = boardIndex(this.view.board);
+    const scouting = scoutRules(this.view);
     const add = (hex: Hex, times: number, robbed = false) => {
-      const p = paidPips(hex, robbed) * times;
+      const p = paidPips(hex, robbed, scouting) * times;
       if (!p) return;
       if (terrainResource(hex.terrain)) addTileYield(production, hex, p);
       else if (hex.terrain === 'gold' || (hex.terrain === 'volcano' && this.view.settings.volcanoGold)) choice += p;
@@ -165,7 +167,9 @@ export class Economy {
       choice += this.geo.train[this.geo.indexOf.get(vertexId)!]! * times;
     }
     for (const edgeId of this.view.relays ?? [])
-      if (this.view.roads[edgeId] === playerId) for (const hex of index.edgeHexes.get(edgeId)!) add(hex, 1);
+      if (this.view.roads[edgeId] === playerId)
+        for (const [hex, cards] of stationShares(this.view, edgeId))
+          add(hex, cards, scouting && hex.id === this.view.robber);
     return { production, choice };
   }
 

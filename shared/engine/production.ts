@@ -1,5 +1,6 @@
 import { shuffled } from '../board';
 import { logName } from '../candy-names';
+import { scoutRules, stationShares } from '../cartographers';
 import { choiceGroups, choiceLimit } from '../choices';
 import { crosses, edgeOwners, ownEdges, pieceOn, placePiece, removePiece } from '../crossings';
 import { COMMODITY_OF } from '../knights';
@@ -22,7 +23,7 @@ import {
  * Pay out a roll. Resource tiles pay cards (if the bank can't cover everyone owed a resource,
  * nobody gets it unless only one player is owed). Gold fields, volcanoes, and split tiles leave
  * each owner a choice (state.pendingGold, state.pendingSplit); jungles pay discoveries. Relay
- * stations collect even under the robber, which blocks only a tile's most likely number.
+ * stations collect even under the robber, which blocks only a tile's most likely number (Variant 2: the whole tile, for everyone).
  */
 export function produce(state: GameState, total: number): Record<string, ResourceBag> {
   const demand = new Map<string, ResourceBag>(state.players.map(player => [player.id, emptyBag()]));
@@ -36,15 +37,19 @@ export function produce(state: GameState, total: number): Record<string, Resourc
     const all = count(hexNumbers(hex));
     if (!all) continue;
     // The robber blocks only the tile's most likely number; relay stations earn on every one.
-    const paid = count(payingNumbers(hex, hex.id === state.robber));
+    const paid = count(payingNumbers(hex, hex.id === state.robber, scoutRules(state)));
     if (paid < all) noteBlocked(state, hex);
     // Without the gold variant a volcano only erupts.
     if (hex.terrain === 'volcano' && state.settings.volcanoGold === false) continue;
     const resource = terrainResource(hex.terrain);
     const owed: [string, number, boolean][] = [
       ...hex.vertexIds.flatMap(id => buildingShare(state, id, paid)),
-      // Each relay station on the tile's sides earns one, like a settlement, robber or not.
-      ...(relays.get(hex.id) ?? []).map(owner => [owner, all, false] as [string, number, boolean]),
+      // Relay stations earn under the robber too, except in Variant 2 (its lookouts and watchtowers don't).
+      ...(relays.get(hex.id) ?? []).map(([owner, share]): [string, number, boolean] => [
+        owner,
+        share * (scoutRules(state) ? paid : all),
+        false,
+      ]),
     ];
     for (const [playerId, amount, city] of owed) {
       if (!amount) continue;
@@ -147,13 +152,12 @@ function addSplit(list: SplitChoice[], options: [Resource, Resource], count: num
   return list;
 }
 
-/** Owners of the relay stations on each tile's sides. */
-function relaysByHex(state: GameState): Map<string, string[]> {
-  const index = boardIndex(state.board);
-  const byHex = new Map<string, string[]>();
+/** Who has relay stations (or lookouts, watchtowers) collecting from each tile, and how many cards a number. */
+function relaysByHex(state: GameState): Map<string, [string, number][]> {
+  const byHex = new Map<string, [string, number][]>();
   for (const edgeId of state.relays)
-    for (const hex of index.edgeHexes.get(edgeId)!)
-      byHex.set(hex.id, [...(byHex.get(hex.id) ?? []), state.roads[edgeId]!]);
+    for (const [hex, share] of stationShares(state, edgeId))
+      byHex.set(hex.id, [...(byHex.get(hex.id) ?? []), [state.roads[edgeId]!, share]]);
   return byHex;
 }
 
@@ -172,7 +176,10 @@ function noteBlocked(state: GameState, hex: GameState['board']['hexes'][number])
  */
 export function eruptingVolcanoes(state: GameState, total: number): string[] {
   return state.board.hexes
-    .filter(hex => hex.terrain === 'volcano' && payingNumbers(hex, hex.id === state.robber).includes(total))
+    .filter(
+      hex =>
+        hex.terrain === 'volcano' && payingNumbers(hex, hex.id === state.robber, scoutRules(state)).includes(total),
+    )
     .filter(hex => hex.vertexIds.some(id => state.buildings[id]))
     .map(hex => hex.id);
 }

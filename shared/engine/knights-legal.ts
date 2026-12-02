@@ -202,7 +202,8 @@ export function knightMoves(state: GameState, selfId: string): KnightMoves {
     moves.improve = TRACKS.filter(t => canImprove(state, selfId, t));
     moves.targets.merchant = merchantHexes(state, selfId);
     moves.targets.intrigue = knightsOnYourRoads(state, selfId);
-    moves.targets.diplomat = openRoads(state);
+    // A temporary path isn't worth a card, and moving one would make a free road.
+    moves.targets.diplomat = openRoads(state).filter(id => !state.paths.includes(id));
     if (pieceCounts(state, selfId).cities < pieceLimits(state, selfId).cities)
       moves.targets.medicine = Object.entries(state.buildings)
         .filter(([, b]) => b.playerId === selfId && b.kind === 'settlement')

@@ -2,6 +2,7 @@
 // card above the tile; a split (which needs a resource) in a small corner panel.
 import { Check } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { SCOUT_CHART_DOTS, scoutRules } from '../../../shared/cartographers';
 import { affordsSplit, BUILD_COSTS } from '../../../shared/engine';
 import { chartedNumbers, hexNumbers, MEGACITY_NUMBERS, megacityTile } from '../../../shared/rules';
 import { terrainResource } from '../../../shared/seafaring';
@@ -40,8 +41,9 @@ function tileName(view: GameView, hex: Hex): string {
 }
 
 /** What a chart does to a tile: "5 → 6", "6 → 6, 2", and whether it opens megacities beside it. */
-function chartPreview(hex: Hex): string {
+function chartPreview(view: GameView, hex: Hex): string {
   const now = hexNumbers(hex);
+  if (scoutRules(view)) return `${now.join(', ')} + ${SCOUT_CHART_DOTS} random dots`;
   const next = chartedNumbers(now) ?? now;
   const change = `${now.join(', ')} → ${next.join(', ')}`;
   return !megacityTile(hex) && next.length >= MEGACITY_NUMBERS ? `${change}: megacities` : change;
@@ -137,7 +139,7 @@ function chartConfirm(
 ): NonNullable<TilePicking['confirm']> {
   const hex = view.board.hexes.find(h => h.id === hexId)!;
   return {
-    text: chartPreview(hex),
+    text: chartPreview(view, hex),
     onConfirm: yes => {
       if (yes) send({ type: 'chart-hex', hexId });
       setMode(null);

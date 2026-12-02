@@ -1,0 +1,17 @@
+/* Cartographers Variant 2 has the longest button names: with labels shown on a mid-width screen, the buttons tighten to fit. */
+@media (min-width: 1025px) and (max-width: 1500px) {
+  .table-actions.scouting {
+    gap: 5px;
+  }
+  .table-actions.scouting .build-compact {
+    gap: 3px;
+    padding: 6px 5px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .table-actions.scouting .build-compact > svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+}

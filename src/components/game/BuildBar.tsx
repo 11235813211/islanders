@@ -3,6 +3,7 @@ import {
   Castle,
   Check,
   Eye,
+  Footprints,
   House,
   Landmark,
   Move,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { scoutRules } from '../../../shared/cartographers';
 import { BUILD_COSTS, emptyBag } from '../../../shared/engine';
 import { KNIGHTS_COSTS } from '../../../shared/knights';
 import {
@@ -28,13 +30,24 @@ import { ResourceIcon } from '../../art';
 import { useDismiss } from '../../hooks/useDismiss';
 import type { BoardMode, PlaceKind } from '../Board';
 import { RESOURCE_LABELS } from '../ResourceHand';
-import { CityIcon, RelayIcon } from './icons';
+import { CityIcon, LookoutIcon, RelayIcon, WatchtowerIcon } from './icons';
 
 export type BuildKind = PlaceKind;
 /** Everything with a recipe on the bar: pieces, a development card, the lodestone tile moves, and Cities & Knights. */
-type ButtonKind = BuildKind | 'development' | 'peek' | 'chart' | 'split' | 'knight' | 'wall' | 'improve';
+type ButtonKind =
+  | BuildKind
+  | 'lookout'
+  | 'survey'
+  | 'development'
+  | 'peek'
+  | 'chart'
+  | 'split'
+  | 'knight'
+  | 'wall'
+  | 'improve';
 const COSTS: Record<ButtonKind, ResourceBag> = {
   ...BUILD_COSTS,
+  lookout: BUILD_COSTS.relay,
   knight: KNIGHTS_COSTS.knight,
   wall: KNIGHTS_COSTS.wall,
   improve: emptyBag(),
@@ -49,6 +62,10 @@ const LABELS: Record<ButtonKind, { short: string; long: string }> = {
   city: { short: 'city', long: 'Build city' },
   relay: { short: 'relay', long: 'Build relay station' },
   megacity: { short: 'mega', long: 'Megacity: a city beside a tile with 2+ numbers. 3 points, 3 cards a number' },
+  lookout: { short: 'lookout', long: 'Build lookout' },
+  watchtower: { short: 'tower', long: 'Watchtower: upgrade a lookout. 1 point, 2 cards a side, 1 from each end' },
+  path: { short: 'path', long: 'Path: a road until your next building. Not for Longest Road' },
+  survey: { short: 'chart', long: 'Chart a tile: adds 5 random dots, once per tile' },
   development: { short: 'Dev Card', long: 'Buy development card' },
   peek: { short: 'peek', long: 'Peek at a fog tile (only you see it)' },
   chart: {
@@ -66,6 +83,10 @@ const ICONS: Record<ButtonKind, ReactNode> = {
   settlement: <House size={23} />,
   city: <CityIcon size={23} />,
   relay: <RelayIcon size={23} />,
+  lookout: <LookoutIcon size={23} />,
+  watchtower: <WatchtowerIcon size={23} />,
+  path: <Footprints size={23} />,
+  survey: <TrendingUp size={23} />,
   megacity: <Building2 size={23} />,
   development: <span className="development-icon">✦</span>,
   peek: <Eye size={23} />,
@@ -256,7 +277,10 @@ export default function BuildBar({
         disabled={blocked || !view.legal.cities.length}
         onClick={() => toggle('city')}
       />
-      {view.cartographers && (
+      {view.cartographers && scoutRules(view) && (
+        <ScoutButtons view={view} self={self} blocked={blocked} mode={mode} toggle={toggle} />
+      )}
+      {view.cartographers && !scoutRules(view) && (
         <>
           <BuildButton
             kind="relay"
@@ -317,6 +341,56 @@ export default function BuildBar({
           )}
         </BuildButton>
       )}
+    </>
+  );
+}
+
+/** Cartographers Variant 2: path, lookout, watchtower, and chart. */
+function ScoutButtons({
+  view,
+  self,
+  blocked,
+  mode,
+  toggle,
+}: {
+  view: GameView;
+  self: PublicPlayer;
+  blocked: boolean;
+  mode: BoardMode;
+  toggle: (kind: Exclude<BoardMode, null>) => void;
+}) {
+  const { legal } = view;
+  const lookouts = view.relays.filter(id => view.roads[id] === view.selfId && !view.watchtowers.includes(id)).length;
+  return (
+    <>
+      <BuildButton
+        kind="path"
+        remaining={null}
+        selected={mode === 'path'}
+        disabled={blocked || !legal.paths.length}
+        onClick={() => toggle('path')}
+      />
+      <BuildButton
+        kind="lookout"
+        remaining={self.relaysLeft}
+        selected={mode === 'relay'}
+        disabled={blocked || !legal.relays.length}
+        onClick={() => toggle('relay')}
+      />
+      <BuildButton
+        kind="watchtower"
+        remaining={lookouts}
+        selected={mode === 'watchtower'}
+        disabled={blocked || !legal.watchtowers.length}
+        onClick={() => toggle('watchtower')}
+      />
+      <BuildButton
+        kind="survey"
+        remaining={null}
+        selected={mode === 'chart'}
+        disabled={blocked || !legal.chartHexes.length}
+        onClick={() => toggle('chart')}
+      />
     </>
   );
 }

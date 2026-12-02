@@ -4,6 +4,7 @@ import {
   Compass,
   Dices,
   Flame,
+  FlaskConical,
   Gift,
   Hash,
   Hourglass,
@@ -21,6 +22,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
+import { CARTOGRAPHERS_VARIANTS } from '../../../shared/cartographers';
 import {
   AUTO_ROLL_SECONDS,
   DECISION_SECONDS,
@@ -52,13 +54,16 @@ export type Control =
 export interface SettingDef {
   key: keyof GameSettings;
   label: string;
-  hint: string;
+  /** One line under the label; it may follow the chosen value. */
+  hint: string | ((settings: GameSettings) => string);
   icon: ReactNode;
   control: Control;
   /** Show the setting only when this holds (default: always). */
   when?: (view: GameView) => boolean;
   /** Settings of one expansion share a colored box inside their category (see THEMES). */
   theme?: Theme;
+  /** Only admins see it (the server checks too: server/admin-actions.ts). */
+  admin?: boolean;
   /** Less used: shown in its category only after "All settings" (see RoomLobby). */
   advanced?: boolean;
   /** A question to confirm before this change, or null to apply it straight away. */
@@ -204,6 +209,19 @@ export const CATEGORIES: Category[] = [
             value,
             label: DISCOVERY_RULES[value].label,
           })),
+        },
+      },
+      {
+        key: 'cartographersVariant',
+        admin: true,
+        theme: 'cartographers',
+        label: 'Rules variant',
+        hint: settings => CARTOGRAPHERS_VARIANTS[settings.cartographersVariant].description,
+        icon: <FlaskConical size={20} />,
+        when: view => view.cartographers,
+        control: {
+          kind: 'select',
+          options: Object.entries(CARTOGRAPHERS_VARIANTS).map(([id, { label }]) => ({ value: Number(id), label })),
         },
       },
       {

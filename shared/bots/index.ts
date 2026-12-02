@@ -1,6 +1,13 @@
 import { picksNow } from '../choices';
 import { hasAnswered } from '../rules';
-import { type BotLevel, DEFAULT_BOT_LEVEL, type GameAction, type GameView, TILE_RESOURCES } from '../types';
+import {
+  type BotLevel,
+  type BotPersonality,
+  DEFAULT_BOT_LEVEL,
+  type GameAction,
+  type GameView,
+  TILE_RESOURCES,
+} from '../types';
 import { advanced } from './advanced';
 import { goldChoice, keepRoutePiece, specialBuild } from './analysis';
 import { beginner } from './beginner';
@@ -8,6 +15,7 @@ import { candyChoice } from './candy';
 import { cartographersTurn, keepsLodestone } from './cartographers';
 import { splitGoldChoice } from './charting';
 import { declinesCommodities, knightsAct } from './knights';
+import { PERSONALITIES } from './personalities';
 import { santaChoice } from './santa';
 import { intermediate } from './strategic';
 import type { BotOptions, BotThought, Brain, TurnOptions } from './types';
@@ -21,18 +29,27 @@ export const BOTS: Record<BotLevel, { brain: Brain; label: string }> = {
   advanced: { brain: advanced, label: 'Advanced' },
 };
 
+/** A level's brain; an Advanced bot may have a personality. */
+const brainOf = (level: BotLevel, personality: BotPersonality = 'standard'): Brain =>
+  (level === 'advanced' && PERSONALITIES[personality].brain) || BOTS[level].brain;
+
 /**
  * Choose one action for a seat from its own view (never hidden information).
  * Handles every situation a seat can be asked to act in: its turn, a discard,
  * an offer sent to it, or reviewing answers to its own offer.
  */
 export function chooseBotAction(view: GameView, options: BotOptions = {}): GameAction {
-  return actWith(BOTS[options.level ?? DEFAULT_BOT_LEVEL].brain, view, options);
+  return actWith(brainOf(options.level ?? DEFAULT_BOT_LEVEL, options.personality), view, options);
 }
 
 /** One more piece of work on a slow decision, or null when `chooseBotAction` can simply answer. */
-export function botThink(view: GameView, level: BotLevel, done?: BotThought): BotThought | null {
-  return BOTS[level].brain.think?.(keepRoutePiece(view), done) ?? null;
+export function botThink(
+  view: GameView,
+  level: BotLevel,
+  done?: BotThought,
+  personality?: BotPersonality,
+): BotThought | null {
+  return brainOf(level, personality).think?.(keepRoutePiece(view), done) ?? null;
 }
 
 /** The same, for any brain (training plays candidate brains this way). */

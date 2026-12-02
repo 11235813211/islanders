@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
-import type { PlaceKind } from '../Board';
-import PieceIcon from '../PieceIcon';
+import PieceIcon, { type DrawnKind } from '../PieceIcon';
 
 /** Piece names in help text. */
-const WORDS = /\b(relay stations?|relays?|settlements?|cities|city|roads?|ships?)\b/gi;
+const WORDS = /\b(relay stations?|relays?|lookouts?|watchtowers?|settlements?|cities|city|roads?|ships?)\b/gi;
 
 /** The piece a matched word names. */
-function kindOf(word: string): PlaceKind {
+function kindOf(word: string): DrawnKind {
   const w = word.toLowerCase();
   if (w.startsWith('relay')) return 'relay';
+  if (w.startsWith('lookout')) return 'lookout';
+  if (w.startsWith('watchtower')) return 'watchtower';
   if (w.startsWith('settlement')) return 'settlement';
   if (w.startsWith('cit')) return 'city';
   if (w.startsWith('road')) return 'road';
@@ -21,7 +22,7 @@ function kindOf(word: string): PlaceKind {
  */
 export default function PieceWords({ text }: { text: string }) {
   const out: ReactNode[] = [];
-  const seen = new Set<PlaceKind>();
+  const seen = new Set<DrawnKind>();
   let at = 0;
   for (const match of text.matchAll(WORDS)) {
     const kind = kindOf(match[0]);

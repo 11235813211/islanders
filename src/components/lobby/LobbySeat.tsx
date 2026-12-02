@@ -1,14 +1,24 @@
 import { Bot, Crown, Eye, Pencil, UserMinus } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { BOTS } from '../../../shared/bots';
+import { PERSONALITIES } from '../../../shared/bots/personalities';
 import { PLAYER_COLORS, playerVars } from '../../../shared/colors';
-import { BOT_LEVELS, type BotLevel, type GameAction, type GameView, type PublicPlayer } from '../../../shared/types';
+import {
+  BOT_LEVELS,
+  BOT_PERSONALITIES,
+  type BotLevel,
+  type BotPersonality,
+  type GameAction,
+  type GameView,
+  type PublicPlayer,
+} from '../../../shared/types';
 
 /** One seat in the lobby. The host can change bot levels, move people to spectators, remove seats, and hand over hosting. */
 export default function LobbySeat({
   view,
   seat,
   host,
+  admin,
   online,
   busy,
   send,
@@ -17,6 +27,8 @@ export default function LobbySeat({
   view: GameView;
   seat: PublicPlayer;
   host: boolean;
+  /** An admin host also picks Advanced bots' personalities. */
+  admin: boolean;
   online: boolean;
   busy: boolean;
   send: (action: GameAction) => void;
@@ -33,6 +45,7 @@ export default function LobbySeat({
         : online
           ? 'Connected'
           : 'Offline';
+  const leans = admin && seat.bot === 'advanced';
   return (
     <div className="lobby-player" style={playerVars(seat.color) as CSSProperties}>
       <div className="player-avatar">{seat.bot ? <Bot size={22} /> : seat.name.slice(0, 1).toUpperCase()}</div>
@@ -54,18 +67,40 @@ export default function LobbySeat({
       {host && !self && (
         <div className="seat-controls">
           {seat.bot ? (
-            <select
-              aria-label={`Bot level for ${seat.name}`}
-              value={seat.bot}
-              disabled={busy}
-              onChange={e => send({ type: 'set-bot-level', playerId: seat.id, level: e.target.value as BotLevel })}
-            >
-              {BOT_LEVELS.map(level => (
-                <option key={level} value={level}>
-                  {BOTS[level].label}
-                </option>
-              ))}
-            </select>
+            <div className="bot-choices">
+              <select
+                aria-label={`Bot level for ${seat.name}`}
+                value={seat.bot}
+                disabled={busy}
+                onChange={e => send({ type: 'set-bot-level', playerId: seat.id, level: e.target.value as BotLevel })}
+              >
+                {BOT_LEVELS.map(level => (
+                  <option key={level} value={level}>
+                    {BOTS[level].label}
+                  </option>
+                ))}
+              </select>
+              {leans && (
+                <select
+                  aria-label={`Personality for ${seat.name}`}
+                  value={seat.personality}
+                  disabled={busy}
+                  onChange={e =>
+                    send({
+                      type: 'set-bot-personality',
+                      playerId: seat.id,
+                      personality: e.target.value as BotPersonality,
+                    })
+                  }
+                >
+                  {BOT_PERSONALITIES.map(id => (
+                    <option key={id} value={id}>
+                      {PERSONALITIES[id].label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           ) : (
             !view.testMode && (
               <button

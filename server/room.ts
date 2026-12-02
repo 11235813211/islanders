@@ -34,6 +34,7 @@ import type {
   Session,
 } from '../shared/types';
 import type { AccountIdentity } from './accounts';
+import { checkAdminAction } from './admin-actions';
 import { rekeyPlayer, renameInLobby } from './claim';
 import { accountStub, canPlaytest, checkLimit, type Env, failure, json, libraryStub, logError, roomStub } from './env';
 import {
@@ -141,6 +142,7 @@ const SELF_ACTIONS = new Set<GameAction['type']>([
   'reclaim-seat',
   'add-bot',
   'set-bot-level',
+  'set-bot-personality',
   'play-again',
   'choose-map',
   'propose-map',
@@ -740,6 +742,7 @@ export class GameRoom extends DurableObject<Env> {
           return;
         }
         const action = message.action;
+        checkAdminAction(canPlaytest(this.env, saved.account), room.game, action);
         const actor = SELF_ACTIONS.has(action.type) ? attachment.playerId : this.actor(attachment);
         const design =
           action.type === 'choose-map' || action.type === 'propose-map'

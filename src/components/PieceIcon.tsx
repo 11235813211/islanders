@@ -1,13 +1,22 @@
 import { playerColor } from '../../shared/colors';
 import type { PieceStyle, PlayerColor } from '../../shared/types';
-import { BuildingPiece, CARTOGRAPHERS, MegacityPiece, ROAD_INSET, Road, SEA } from '../art';
+import { BuildingPiece, CARTOGRAPHERS, Lookout, MegacityPiece, Path, ROAD_INSET, Road, SEA, Watchtower } from '../art';
 import type { PlaceKind } from './Board';
 
+/** Pieces with their own drawing: every kind placed on the board, and Variant 2's look for a relay station. */
+export type DrawnKind = PlaceKind | 'lookout';
+
+/** Edge pieces that stand on a road, at icon size. */
+const STATIONS = { relay: CARTOGRAPHERS.Relay, lookout: Lookout, watchtower: Watchtower, path: Path };
+const isStation = (kind: DrawnKind): kind is keyof typeof STATIONS => kind in STATIONS;
+
 /** A piece as the board draws it, small, centered a little left of the origin (the confirm card's check sits right). */
-export function PieceArt({ kind, color, style }: { kind: PlaceKind; color: string; style?: PieceStyle }) {
+export function PieceArt({ kind, color, style }: { kind: DrawnKind; color: string; style?: PieceStyle }) {
   if (kind === 'road') return <Road from={{ x: -26, y: 10 }} to={{ x: 4, y: -14 }} color={color} />;
-  if (kind === 'relay')
-    return <CARTOGRAPHERS.Relay from={{ x: -28, y: 10 }} to={{ x: 6, y: -12 }} color={color} inset={ROAD_INSET / 2} />;
+  if (isStation(kind)) {
+    const Station = STATIONS[kind];
+    return <Station from={{ x: -28, y: 10 }} to={{ x: 6, y: -12 }} color={color} inset={ROAD_INSET / 2} />;
+  }
   if (kind === 'ship')
     return (
       <g transform="translate(-10 0) scale(.8)">
@@ -28,12 +37,15 @@ export function PieceArt({ kind, color, style }: { kind: PlaceKind; color: strin
 }
 
 /** Each piece's own frame around PieceArt, so small icons fill their box. */
-const FRAMES: Record<PlaceKind, string> = {
+const FRAMES: Record<DrawnKind, string> = {
   settlement: '-25 -20 28 28',
   city: '-27 -22 32 32',
   megacity: '-30 -24 38 38',
   road: '-30 -18 38 32',
   relay: '-31 -16 40 30',
+  lookout: '-31 -28 40 42',
+  watchtower: '-33 -40 46 54',
+  path: '-30 -18 38 32',
   ship: '-24 -12 28 28',
 };
 
@@ -47,7 +59,7 @@ export default function PieceIcon({
   size = 22,
   style,
 }: {
-  kind: PlaceKind;
+  kind: DrawnKind;
   color?: PlayerColor;
   size?: number;
   style?: PieceStyle;

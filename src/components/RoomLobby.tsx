@@ -41,6 +41,8 @@ export interface RoomLobbyProps {
   recording: RecordingStatus;
   setRecordingChoice: (kind: RecordingChoice, value: boolean) => void;
   invite: () => void;
+  /** Shows the admin-only choices: the Cartographers variant and bot personalities. */
+  admin: boolean;
   /** Admins only: give the room its own code (once, as host). */
   setCode?: (code: string) => void;
 }
@@ -56,6 +58,7 @@ export default function RoomLobby({
   recording,
   setRecordingChoice,
   invite,
+  admin,
   setCode,
 }: RoomLobbyProps) {
   const host = playerId === view.hostId;
@@ -84,7 +87,7 @@ export default function RoomLobby({
           {def.icon}
           <span>
             <strong>{def.label}</strong>
-            <small>{def.hint}</small>
+            <small>{typeof def.hint === 'string' ? def.hint : def.hint(view.settings)}</small>
           </span>
         </span>
         {Preview ? (
@@ -168,6 +171,7 @@ export default function RoomLobby({
             view={view}
             seat={p}
             host={host}
+            admin={admin}
             online={online.includes(p.id)}
             busy={busy}
             send={send}
@@ -236,7 +240,7 @@ export default function RoomLobby({
         {/* The map, then its Variations (the first category), then the other settings. */}
         <MapChoice view={view} host={host} busy={busy} send={send} />
         {CATEGORIES.map(category => {
-          const shown = shownSettings(category, view, allSettings);
+          const shown = shownSettings(category, view, allSettings, admin);
           const Extra = category.extraAdvanced && !allSettings ? undefined : category.extra;
           if (!shown.length && !Extra) return null;
           return (

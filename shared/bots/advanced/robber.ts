@@ -1,3 +1,4 @@
+import { scoutRules } from '../../cartographers';
 import { allPieces } from '../../crossings';
 import { boardIndex } from '../../seafaring';
 import { type GameView, TILE_RESOURCES } from '../../types';
@@ -57,7 +58,7 @@ export function hexScore(econ: Economy, hexId: string): number {
       }
     }
   } else {
-    const p = blockedPips(hex);
+    const p = blockedPips(hex, scoutRules(view));
     for (const id of hex.vertexIds) {
       const b = view.buildings[id];
       if (!b) continue;
@@ -101,6 +102,6 @@ export function blockedOwnPips(view: GameView): number {
   if (!hex) return 0;
   return hex.vertexIds.reduce((n, id) => {
     const b = view.buildings[id];
-    return b?.playerId === view.selfId ? n + blockedPips(hex) * (b.kind === 'city' ? 2 : 1) : n;
+    return b?.playerId === view.selfId ? n + blockedPips(hex, scoutRules(view)) * (b.kind === 'city' ? 2 : 1) : n;
   }, 0);
 }

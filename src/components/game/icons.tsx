@@ -34,6 +34,38 @@ export function RelayIcon({ size = 24 }: { size?: number }) {
   );
 }
 
+/** A tower icon in the build bar's line style. */
+function TowerIcon({ size = 24, path }: { size?: number; path: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+/** A lookout: a platform on legs under an open roof, with a flag. */
+export const LookoutIcon = ({ size }: { size?: number }) => (
+  <TowerIcon size={size} path="M2 22h20M8 22v-6M16 22v-6M5 16h14M8 16v-4M16 16v-4M5 12l7-4 7 4ZM12 8V3l4 1.5L12 6" />
+);
+
+/** A watchtower: taller, with a walled cabin. */
+export const WatchtowerIcon = ({ size }: { size?: number }) => (
+  <TowerIcon
+    size={size}
+    path="M2 22h20M8 22l1-8M16 22l-1-8M8.5 18h7M6 14h12M8 14V9h8v5M5 9l7-4 7 4ZM12 5V1l4 1.3L12 3"
+  />
+);
+
 export function KnightIcon({ size = 21 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">

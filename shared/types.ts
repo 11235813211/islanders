@@ -1,3 +1,4 @@
+import type { CartographersVariant } from './cartographers';
 import type { KnightsState, KnightsView, Track } from './knights';
 import type { BoardDesign, BoardRules, PieceReward } from './maps/types';
 /**
@@ -141,6 +142,9 @@ export const PLAYER_COLOR_IDS = [
 ] as const;
 export type PlayerColor = (typeof PLAYER_COLOR_IDS)[number];
 /** Bot strength. Advanced is the default, and also plays turns that time out. */
+/** How an Advanced bot leans (an admin's choice per seat; shared/bots/personalities.ts). */
+export const BOT_PERSONALITIES = ['standard', 'lodestone'] as const;
+export type BotPersonality = (typeof BOT_PERSONALITIES)[number];
 export const BOT_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export type BotLevel = (typeof BOT_LEVELS)[number];
 export const DEFAULT_BOT_LEVEL: BotLevel = 'advanced';
@@ -155,6 +159,8 @@ export interface Player {
   discoveries: number;
   /** Set for bot seats, including humans who left mid-game (their seat is taken over). */
   bot?: BotLevel;
+  /** An Advanced bot's personality, when an admin gave it one. */
+  personality?: BotPersonality;
   /** The host gave this person double time on every clock (see timeFactor in rules.ts). */
   doubleTime?: true;
 }
@@ -176,7 +182,16 @@ export type CardSource = (typeof CARD_SOURCES)[number];
 /** Where a player's cards went. */
 export const CARD_LOSSES = ['build', 'discard', 'steal', 'monopoly', 'bank', 'trade'] as const;
 export type CardLoss = (typeof CARD_LOSSES)[number];
-export type BuiltPiece = 'road' | 'ship' | 'settlement' | 'city' | 'development' | 'relay' | 'megacity';
+export type BuiltPiece =
+  | 'road'
+  | 'ship'
+  | 'settlement'
+  | 'city'
+  | 'development'
+  | 'relay'
+  | 'megacity'
+  | 'path'
+  | 'watchtower';
 /** Public per-player totals for the whole game, shown on the end-of-game screen. */
 export interface PlayerStats {
   cardsIn: Partial<Record<CardSource, number>>;
@@ -237,7 +252,7 @@ export type GameEvent =
   | {
       kind: 'build';
       playerId: string;
-      piece: 'road' | 'ship' | 'settlement' | 'city' | 'development' | 'relay' | 'megacity';
+      piece: BuiltPiece;
       paid?: ResourceBag;
       /** The vertex or edge built on (absent for development cards and older logs): the paid cards fly there. */
       at?: string;
@@ -355,6 +370,8 @@ export interface GameSettings {
   routeLinks: 'anywhere' | 'settlement';
   /** Cartographers: gold fields and volcanoes may be charted too. */
   chartSpecial: boolean;
+  /** Cartographers rules variant (shared/cartographers.ts). Only admins may change it. */
+  cartographersVariant: CartographersVariant;
   /** Cities & Knights: commodities, city improvements, knights, barbarians, and progress cards. */
   citiesKnights: boolean;
 }
@@ -531,6 +548,10 @@ export interface GameState {
   relays: string[];
   /** Cartographers: corners whose city is a megacity (3 cards a number, 3 points). */
   megacities: string[];
+  /** Cartographers Variant 2: edges in `roads` that are temporary paths. */
+  paths: string[];
+  /** Cartographers Variant 2: edges in `relays` upgraded to watchtowers. */
+  watchtowers: string[];
   /** Cities & Knights (null without it). Decks and progress hands are hidden; see getView. */
   ck: KnightsState | null;
   /** Ships built this turn (they may not move until next turn). */
@@ -603,6 +624,8 @@ export interface PublicPlayer {
   relaysLeft: number;
   /** Cartographers: megacities this player has. */
   megacities: number;
+  /** Cartographers Variant 2: watchtowers this player has. */
+  watchtowers: number;
   settlementsLeft: number;
   citiesLeft: number;
   developmentCount: number;
@@ -616,6 +639,7 @@ export interface PublicPlayer {
   peakPoints: number;
   longestRoad: number;
   bot: BotLevel | null;
+  personality: BotPersonality;
   doubleTime: boolean;
   stats: PlayerStats;
 }
@@ -633,6 +657,9 @@ export interface LegalMoves {
   splitHexes: string[];
   /** Cartographers: your cities that can become megacities now. */
   megacities: string[];
+  /** Cartographers Variant 2: edges for a path, and your lookouts that can become watchtowers now. */
+  paths: string[];
+  watchtowers: string[];
   /** Fog tiles you may pay a lodestone to peek at. */
   peekHexes: string[];
   /** Ship edge → edges it may move to this turn. */
@@ -679,6 +706,8 @@ export interface GameView {
   routeOf: Record<string, number>;
   relays: string[];
   megacities: string[];
+  paths: string[];
+  watchtowers: string[];
   /** Cartographers rules are in play: lodestone, relay stations, charts, and splits. */
   cartographers: boolean;
   /** Fog tiles you peeked at, and what each hides. Only ever your own (all of them once the game ends). */
@@ -822,6 +851,9 @@ export type GameAction =
   | { type: 'build-city'; vertexId: string }
   | { type: 'build-relay'; edgeId: string }
   | { type: 'build-megacity'; vertexId: string }
+  | { type: 'build-path'; edgeId: string }
+  | { type: 'build-watchtower'; edgeId: string }
+  | { type: 'set-bot-personality'; playerId: string; personality: BotPersonality }
   /** Cartographers: pay a lodestone to see what a fog tile hides (only you see it). */
   | { type: 'peek-fog'; hexId: string }
   /** Cartographers: pay lodestone to step a tile's number toward 7. */

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { colorLines } from '../src/art/v24/christmas/color-lines';
-import { railPath } from '../src/art/v24/christmas/rail-geometry';
+import { colorLines } from '../src/art/v25/christmas/color-lines';
+import { railPath } from '../src/art/v25/christmas/rail-geometry';
 
 const A = { x: 0, y: 0 };
 const B = { x: 60, y: 0 };

@@ -1,4 +1,4 @@
-import type { BotLevel, GameAction, GameView, TradeOffer } from '../types';
+import type { BotLevel, BotPersonality, GameAction, GameView, TradeOffer } from '../types';
 import type { TileTuning } from './charting';
 
 export interface TurnOptions {
@@ -23,6 +23,8 @@ export interface BotThought {
 
 export interface BotOptions extends TurnOptions {
   level?: BotLevel;
+  /** An Advanced bot's lean (personalities.ts). */
+  personality?: BotPersonality;
 }
 
 /** One bot level. Each method returns a single action for the current view. */

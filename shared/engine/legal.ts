@@ -1,3 +1,4 @@
+import { scoutRules } from '../cartographers';
 import { allPieces, crosses, edgeOpen, edgeOwners, ownEdges, pieceOn } from '../crossings';
 import type { KnightsBoard } from '../knights';
 import { chartedNumbers, hexNumbers, linksAnywhere, megacitySpots, victoryPoints } from '../rules';
@@ -16,6 +17,7 @@ import {
   BUILD_COSTS,
   canAfford,
   cartographersRules,
+  chartCost,
   discoveryRule,
   getActivePlayerId,
   pieceCounts,
@@ -54,7 +56,7 @@ export function settlementSites(state: GameState, playerId: string, setup: boole
 
 /** What placing a route piece looks at: a game state, or a bot's view of one. */
 type RouteState = Pick<GameState, 'board' | 'roads' | 'ships' | 'buildings' | 'settings'> &
-  Partial<Pick<GameState, 'lastSettlement' | 'crossings' | 'routeOf' | 'relays'>> & {
+  Partial<Pick<GameState, 'lastSettlement' | 'crossings' | 'routeOf' | 'relays' | 'paths'>> & {
     ck?: { knights: KnightsBoard['knights'] } | null;
   };
 
@@ -84,8 +86,8 @@ export function roadSites(state: RouteState, playerId: string, setup: boolean): 
   return state.board.edges
     .filter(edge => {
       if (!edgeOpen(state, playerId, edge.id) || !isRoadEdge(state.board, edge.id)) return false;
-      // A relay station is never crossed.
-      if (state.roads[edge.id] && state.relays?.includes(edge.id)) return false;
+      // A relay station or path is never crossed.
+      if (state.roads[edge.id] && (state.relays?.includes(edge.id) || state.paths?.includes(edge.id))) return false;
       if (setup) return edge.a === state.lastSettlement || edge.b === state.lastSettlement;
       return [edge.a, edge.b].some(id => reaches(state, playerId, id, 'road'));
     })
@@ -128,13 +130,13 @@ export function affordsSplit(hand: ResourceBag, resource: Resource): boolean {
   return RESOURCES.every(r => hand[r] >= cost[r]);
 }
 
-/** Tiles that can be charted: producing land with room for another step (see chartedNumbers). */
+/** Tiles that can be charted: producing land with room for another step (see chartedNumbers), or in Variant 2 not charted yet. */
 export function chartHexes(state: Pick<GameState, 'board' | 'settings'>): string[] {
   return state.board.hexes
     .filter(hex => {
       if (!isProducing(hex.terrain) || hex.number === null) return false;
       if (!state.settings.chartSpecial && (hex.terrain === 'gold' || hex.terrain === 'volcano')) return false;
-      return chartedNumbers(hexNumbers(hex)) !== null;
+      return scoutRules(state) ? !hex.extra?.length : chartedNumbers(hexNumbers(hex)) !== null;
     })
     .map(hex => hex.id);
 }
@@ -246,7 +248,7 @@ function robberHexes(state: GameState, selfId: string): string[] {
 
 /** Cartographers: fog tiles this player hasn't peeked at, if they hold a lodestone to pay. */
 export function peekHexes(state: GameState, player: Player): string[] {
-  if (!cartographersRules(state) || !canAfford(player, BUILD_COSTS.peek)) return [];
+  if (!cartographersRules(state) || scoutRules(state) || !canAfford(player, BUILD_COSTS.peek)) return [];
   const seen = state.fogPeeks[player.id] ?? [];
   return Object.keys(state.fog).filter(hexId => !seen.includes(hexId));
 }
@@ -272,6 +274,8 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
     chartHexes: [],
     splitHexes: [],
     megacities: [],
+    paths: [],
+    watchtowers: [],
     peekHexes: [],
     shipMoves: {},
     development: false,
@@ -307,13 +311,19 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
         .map(([vertexId]) => vertexId);
     }
     if (pieces.relays < limits.relays && canAfford(player, BUILD_COSTS.relay)) legal.relays = relaySites(state, selfId);
-    if (cartographersRules(state) && canAfford(player, BUILD_COSTS.megacity))
+    const cartographers = cartographersRules(state);
+    const scouting = cartographers && scoutRules(state);
+    if (scouting && canAfford(player, BUILD_COSTS.path))
+      legal.paths = roadSites(state, selfId, false).filter(id => !edgeOwners(state, id).length);
+    if (scouting && canAfford(player, BUILD_COSTS.watchtower))
+      legal.watchtowers = state.relays.filter(id => state.roads[id] === selfId && !state.watchtowers.includes(id));
+    if (cartographers && !scouting && canAfford(player, BUILD_COSTS.megacity))
       legal.megacities = megacitySpots(state, selfId);
     if (state.phase === 'build') {
       legal.shipMoves = shipMoves(state, selfId);
       legal.peekHexes = peekHexes(state, player);
-      if (cartographersRules(state) && canAfford(player, BUILD_COSTS.chart)) legal.chartHexes = chartHexes(state);
-      if (cartographersRules(state) && RESOURCES.some(r => affordsSplit(player.resources, r)))
+      if (cartographers && canAfford(player, chartCost(state))) legal.chartHexes = chartHexes(state);
+      if (cartographers && !scouting && RESOURCES.some(r => affordsSplit(player.resources, r)))
         legal.splitHexes = splitHexes(state);
     }
   }

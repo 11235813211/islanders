@@ -1,3 +1,4 @@
+import { scoutRules } from '../../../shared/cartographers';
 import { payingNumbers } from '../../../shared/rules';
 import type { GameLog, GameView } from '../../../shared/types';
 
@@ -13,7 +14,9 @@ export function paidTiles(view: GameView, rolled: GameLog[]): { hexIds: Set<stri
   const hexIds = new Set(
     view.board.hexes
       .filter(
-        hex => payingNumbers(hex, hex.id === view.robber).includes(total) && hex.vertexIds.some(v => view.buildings[v]),
+        hex =>
+          payingNumbers(hex, hex.id === view.robber, scoutRules(view)).includes(total) &&
+          hex.vertexIds.some(v => view.buildings[v]),
       )
       .map(hex => hex.id),
   );

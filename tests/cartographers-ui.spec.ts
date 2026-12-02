@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { PLAYER_COLORS } from '../shared/colors';
 import { getView } from '../shared/engine';
 import { BUILTIN_BOARDS } from '../shared/maps';
 import { hexNumbers } from '../shared/rules';
 import type { GameState } from '../shared/types';
-import { grant, seaSettled } from './fixtures';
+import { Lookout, Path, ROAD_INSET, Watchtower } from '../src/art';
+import { grant, seaLobby, seaSettled } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
 const COMPASS_SEA = BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!;
@@ -180,4 +184,78 @@ test('relay and peek start from a tap on the board, with no button first', async
   await page.getByRole('button', { name: 'Confirm relay' }).click();
   await expect.poll(() => room.state().relays).toEqual([legal.relays[0]]);
   expect(room.errors).toEqual([]);
+});
+
+test('Variant 2: paths, a lookout, and a watchtower are built from the bar', async ({ page }) => {
+  const initial = game();
+  initial.settings.cartographersVariant = 2;
+  grant(initial, 'p0', { wheat: 3, sheep: 1 });
+  const { paths, relays } = getView(initial, 'p0').legal;
+  test.skip(!relays.length, 'No lookout spot on this seed');
+  const room = await mountGame(page, initial);
+  await expect(page.getByRole('button', { name: /^Megacity|^Split a tile/ })).toHaveCount(0);
+  for (const [width, height] of [
+    [1600, 900],
+    [1280, 800],
+    [1024, 768],
+    [820, 1100],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expectNoSpill(page.locator('.table-actions'));
+    await page.screenshot({ path: `test-results/scouting-bar-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const path = paths.find(id => id !== relays[0])!;
+  await page.getByRole('button', { name: /^Path:/ }).click();
+  await page.getByRole('button', { name: `Build path at ${path}` }).click();
+  await expect(page.locator('.board-path')).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/scouting-path.png' });
+  await page.getByRole('button', { name: 'Build lookout', exact: true }).click();
+  await page.getByRole('button', { name: `Build lookout at ${relays[0]}` }).click();
+  // The lookout clears the path.
+  await expect(page.locator('.board-path')).toHaveCount(0);
+  await expect(page.locator('.board-relay')).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/scouting-lookout.png' });
+  await page.getByRole('button', { name: /^Watchtower:/ }).click();
+  await page.getByRole('button', { name: `Upgrade to watchtower at ${relays[0]}` }).click();
+  await expect.poll(() => room.state().watchtowers).toEqual([relays[0]]);
+  await page.screenshot({ path: 'test-results/scouting-watchtower.png' });
+  expect(room.errors).toEqual([]);
+});
+
+test('an admin picks the variant and a bot personality in the lobby', async ({ page }) => {
+  const lobby = seaLobby(COMPASS_SEA, 3);
+  Object.assign(lobby.players[1]!, { bot: 'advanced' });
+  Object.assign(lobby.players[2]!, { bot: 'beginner' });
+  const room = await mountGame(page, lobby);
+  const variant = page.getByLabel('Rules variant', { exact: true });
+  await variant.selectOption('2');
+  await expect(page.getByText('Lookouts, watchtowers, and temporary paths.')).toBeVisible();
+  expect(room.state().settings.cartographersVariant).toBe(2);
+  // Only the Advanced bot has one.
+  const personality = page.getByLabel(/^Personality for/);
+  await expect(personality).toHaveCount(1);
+  await personality.selectOption('lodestone');
+  await expect.poll(() => room.state().players[1]!.personality).toBe('lodestone');
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(page.locator('.setup-players'));
+    await expectNoSpill(page.locator('.theme-cartographers'));
+    await page.screenshot({ path: `test-results/scouting-lobby-${width}.png`, fullPage: true });
+  }
+  expect(room.errors).toEqual([]);
+});
+
+test('Variant 2 pieces, large, in every seat color', async ({ page }) => {
+  const ends = { from: { x: -28, y: 14 }, to: { x: 28, y: -14 }, inset: ROAD_INSET };
+  const cells = Object.values(PLAYER_COLORS).flatMap(({ fill: color }, x) =>
+    [Path, Lookout, Watchtower].map((Piece, y) =>
+      h('g', { key: `${x}${y}`, transform: `translate(${50 + x * 90} ${50 + y * 80})` }, h(Piece, { ...ends, color })),
+    ),
+  );
+  await page.setContent(
+    renderToStaticMarkup(h('svg', { viewBox: '0 0 760 260', width: 1520, style: { background: '#93b45f' } }, cells)),
+  );
+  await page.locator('svg').screenshot({ path: 'test-results/scouting-pieces.png' });
 });

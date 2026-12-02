@@ -7,6 +7,7 @@ export {
   BUILD_COSTS,
   bankFor,
   cartographersRules,
+  chartCost,
   emptyBag,
   GameError,
   getActivePlayerId,
