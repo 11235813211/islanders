@@ -25,21 +25,22 @@ runs:
           sudo tee /etc/apt/apt.conf.d/99-ci-network > /dev/null
         mkdir -p ~/.cache/playwright-debs
         sudo cp ~/.cache/playwright-debs/*.deb /var/cache/apt/archives/ 2> /dev/null || true
-        # Without cached packages, unpacking and setting up takes over 90s on its own, so the limit
-        # is for a mirror that hangs, not for normal installs.
+        # Download first, with a time limit and retries: that is the part a bad mirror hangs.
+        # Killing apt while it unpacks would leave dpkg broken, so installing has no limit;
+        # it works from the downloaded files.
+        echo 'APT::Get::Download-Only "true";' | sudo tee /etc/apt/apt.conf.d/99-ci-download-only > /dev/null
         for attempt in 1 2 3; do
-          timeout --kill-after=10 240 npx playwright install-deps chromium webkit && break
+          timeout --kill-after=10 90 npx playwright install-deps chromium webkit && break
           if [ "$attempt" = 3 ]; then
-            echo "::error::Installing browser system libraries failed three times."
+            echo "::error::Downloading browser system libraries failed three times."
             exit 1
           fi
-          echo "::warning::Installing browser system libraries stalled or failed (attempt $attempt). Retrying."
+          echo "::warning::Downloading browser system libraries stalled or failed (attempt $attempt). Retrying."
           sudo pkill -x apt-get || true
-          sudo pkill -x dpkg || true
           sleep 3
-          # A kill during setup leaves dpkg half done, and every later apt-get refuses to run.
-          sudo dpkg --configure -a || true
         done
+        sudo rm /etc/apt/apt.conf.d/99-ci-download-only
+        npx playwright install-deps chromium webkit
         cp /var/cache/apt/archives/*.deb ~/.cache/playwright-debs/ 2> /dev/null || true
     - if: steps.browsers.outputs.cache-hit != 'true'
       shell: bash
