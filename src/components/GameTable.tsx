@@ -2,8 +2,9 @@ import { ArrowRight, Clock3, Dices, Flame, Hammer, Trophy, Undo2, X } from 'luci
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { picksNow } from '../../shared/choices';
 import { playerVars } from '../../shared/colors';
-import { emptyBag, handSize, isHugeGame, isLargeGame, specialTradeOpen } from '../../shared/engine';
+import { candyTurns, emptyBag, handSize, isHugeGame, isLargeGame, specialTradeOpen } from '../../shared/engine';
 import { setupPieces } from '../../shared/maps/special';
+import { candyPickers } from '../../shared/rules';
 import { isBotGame } from '../../shared/settings';
 import type { DevelopmentType, GameView, Tradable, TradeBag } from '../../shared/types';
 import { SEA } from '../art';
@@ -88,12 +89,20 @@ const countdown = (seconds: number | null) => (seconds === null ? '' : ` · ${se
 const setupPieceNow = (view: GameView) =>
   setupPieces(view.board.rules)[Math.floor(view.setupIndex / Math.max(1, view.players.length))] ?? 'settlement';
 
+/** Solo test rooms: the seat to show for the candy trains, staying on this one while it has a pick. */
+function nextCandySeat(view: GameView): string | undefined {
+  const people = candyPickers(view.candyLoad).filter(id => !view.players.find(p => p.id === id)?.bot);
+  return people.includes(view.selfId) ? view.selfId : people[0];
+}
+
 /** The candy train's line: your pick, or whose it is. */
 function candyInstruction(view: GameView, clock: number): string {
-  const picker = view.candyLoad?.picks[0]?.playerId;
-  if (picker === view.selfId)
-    return `Take a card from the candy train${countdown(secondsUntil(view.candyDeadline, clock))}`;
-  return `${view.players.find(p => p.id === picker)?.name ?? 'Someone'} is picking from the candy train${countdown(secondsUntil(view.candyDeadline, clock))}`;
+  const [mine] = candyTurns(view.candyLoad, view.selfId);
+  if (mine) return `Take a card from the candy train${countdown(secondsUntil(mine.deadline, clock))}`;
+  const pickers = candyPickers(view.candyLoad);
+  const names = pickers.map(id => view.players.find(p => p.id === id)?.name ?? 'Someone');
+  if (pickers.length > 1) return `${names.join(', ')} are picking from the candy trains`;
+  return `${names[0]} is picking from the candy train${countdown(secondsUntil(view.candyLoad?.[0]?.deadline ?? null, clock))}`;
 }
 
 function instructionFor(view: GameView, ownTurn: boolean, clock: number): string {
@@ -271,7 +280,7 @@ export default function GameTable({
         : view.phase === 'gold'
           ? Object.keys(view.pendingGold)[0]
           : view.phase === 'candy'
-            ? view.candyLoad?.picks[0]?.playerId
+            ? nextCandySeat(view)
             : view.activePlayerId;
     if (next && next !== view.selfId && !view.players.find(p => p.id === next)?.bot) room.viewAs(next);
   }, [view, follow, busy, room.viewAs, spectator, paused]);
@@ -406,15 +415,7 @@ export default function GameTable({
     if (tiles.panel) return tiles.panel;
     if (knights.panel) return knights.panel;
     if (picksCandy(view) && !paused)
-      return (
-        <CandyPanel
-          key={view.selfId}
-          view={view}
-          busy={busy}
-          send={send}
-          secondsLeft={secondsUntil(view.candyDeadline, clock)}
-        />
-      );
+      return <CandyPanel key={view.selfId} view={view} busy={busy} send={send} clock={clock} />;
     if (choosingGold)
       return (
         <GoldPanel

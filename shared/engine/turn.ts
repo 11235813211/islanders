@@ -4,7 +4,7 @@ import { setupPieces } from '../maps/special';
 import { CHOICE_CLOCKS, canGiveTime, timedChoosers } from '../rules';
 import { boardIndex, islandBonus, vertexIsland } from '../seafaring';
 import { type GameState, type Player, RESOURCES, type Tradable } from '../types';
-import { loadTrains } from './candy';
+import { loadTrains, shiftCandyClocks } from './candy';
 import {
   addBag,
   addLog,
@@ -416,7 +416,8 @@ export const turnHandlers: Pick<
     requireRule(canGiveTime(next, activeId, playerId), 'You can’t give time right now.');
     const added = TUNING.giveTimeSeconds * 1000;
     const choice = CHOICE_CLOCKS[next.phase as keyof typeof CHOICE_CLOCKS];
-    if (choice) next[choice]! += added;
+    if (next.phase === 'candy') shiftCandyClocks(next, added);
+    else if (choice) next[choice]! += added;
     else {
       next.turnDeadline! += added;
       if (next.robberDeadline !== null) next.robberDeadline += added;

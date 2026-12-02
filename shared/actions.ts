@@ -27,6 +27,7 @@ type Field =
   | 'tradeBag'
   | 'tradable'
   | 'count'
+  | 'index'
   | 'bool'
   | 'text'
   | 'name'
@@ -61,7 +62,7 @@ const SPEC = {
   'improve-city': { track: 'track' },
   'place-knight': { vertexId: 'id' },
   'send-santa': { vertexId: 'id' },
-  'take-candy': { resource: 'resource', more: 'bag?' },
+  'take-candy': { resource: 'resource', more: 'bag?', train: 'index?' },
   'give-cards': { resources: 'tradeBag' },
   'play-progress': {
     cardId: 'id',
@@ -212,6 +213,10 @@ function checkField(type: string, key: string, field: Field, value: unknown): vo
     case 'count':
       if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 19)
         fail('Choose how many to trade.');
+      return;
+    case 'index':
+      if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 99)
+        fail('Invalid action selection.');
       return;
     case 'bool':
       if (typeof value !== 'boolean') fail('Choose accept or reject.');

@@ -5,6 +5,7 @@ import { type KnightsBoard, knightsPoints } from './knights';
 import { routeFinished } from './maps/special';
 import { boardIndex, terrainResource } from './seafaring';
 import {
+  type CandyCargo,
   COMMODITIES,
   type DevelopmentCard,
   type DevelopmentType,
@@ -31,12 +32,11 @@ const GIVE_TIME_PHASES: readonly GameState['phase'][] = [
   'place-knight',
 ];
 
-/** Phases where others choose cards on a short clock of their own while the turn clock holds. */
+/** Phases (besides candy, with a clock per train) where others choose cards on a short clock of their own while the turn clock holds. */
 export const CHOICE_CLOCKS = {
   discard: 'discardDeadline',
   gift: 'discardDeadline',
   gold: 'goldDeadline',
-  candy: 'candyDeadline',
 } as const satisfies Partial<Record<GameState['phase'], keyof GameState>>;
 
 type ClockTable = Pick<
@@ -50,11 +50,15 @@ type ClockTable = Pick<
   | 'candyLoad'
   | 'discardDeadline'
   | 'goldDeadline'
-  | 'candyDeadline'
 > & { players: readonly { id: string; bot?: unknown }[]; ck?: { gifts: Record<string, number> } | null };
 
 const owing = (counts: Record<string, number> | undefined) =>
   Object.keys(counts ?? {}).filter(id => (counts?.[id] ?? 0) > 0);
+
+/** Whose pick it is now, one per loaded candy train (each player once). */
+export const candyPickers = (load: CandyCargo[] | null): string[] => [
+  ...new Set((load ?? []).flatMap(cargo => cargo.picks[0]?.playerId ?? [])),
+];
 
 /** Who more time would help now: the person moving, or those choosing discards, gold, gifts, or candy. */
 export function timedChoosers(game: ClockTable, activeId: string | null): string[] {
@@ -62,7 +66,7 @@ export function timedChoosers(game: ClockTable, activeId: string | null): string
     if (game.phase === 'discard') return owing(game.pendingDiscards);
     if (game.phase === 'gold') return owing(game.pendingGold);
     if (game.phase === 'gift') return owing(game.ck?.gifts);
-    if (game.phase === 'candy') return game.candyLoad?.picks[0] ? [game.candyLoad.picks[0].playerId] : [];
+    if (game.phase === 'candy') return candyPickers(game.candyLoad);
     return GIVE_TIME_PHASES.includes(game.phase) && activeId ? [activeId] : [];
   })();
   return choosers.filter(id => game.players.some(p => p.id === id && !p.bot));
@@ -70,6 +74,7 @@ export function timedChoosers(game: ClockTable, activeId: string | null): string
 
 /** Whether the clock those choosers are on is running, so added time means something. */
 function clockRunning(game: ClockTable): boolean {
+  if (game.phase === 'candy') return !!game.candyLoad?.some(cargo => cargo.deadline !== null);
   const choice = CHOICE_CLOCKS[game.phase as keyof typeof CHOICE_CLOCKS];
   if (choice) return game[choice] !== null;
   return game.turnDeadline !== null && game.turnHeldAt === null;

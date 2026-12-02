@@ -9,9 +9,9 @@ function candyTurn(): GameState {
   let g = candyGame(true);
   Object.assign(g.settings, { pieceStyle: 'gingerbread', showBank: 'always' });
   g = applyAction(g, 'p0', { type: 'roll' }, sequence(0.01, 0.4, 0.1, 0.3, 0.5, 0.7, 0.9), TEST_NOW);
-  g = applyAction(g, 'p1', { type: 'take-candy', resource: g.candyLoad!.cards[0]! }, sequence(0.5), TEST_NOW);
+  g = applyAction(g, 'p1', { type: 'take-candy', resource: g.candyLoad![0]!.cards[0]! }, sequence(0.5), TEST_NOW);
   g.turnDeadline = Date.now() + 120_000;
-  g.candyDeadline = Date.now() + 120_000;
+  for (const cargo of g.candyLoad!) cargo.deadline = Date.now() + 120_000;
   return g;
 }
 
@@ -70,7 +70,7 @@ test('Christmas Candy: the train panel fits a phone', async ({ page }) => {
   await page.screenshot({ path: 'test-results/phone-candy-game.png' });
 });
 
-/** Two trains on 4 sharing a start station, rolled: train 1 is picked from first, train 2 is loaded and waiting. */
+/** Two trains on 4 sharing a start station, rolled: both are loaded and picked from at once. */
 function twoTrainsRolled(): GameState {
   let g = twoTrainGame();
   Object.assign(g.settings, { pieceStyle: 'gingerbread' });
@@ -82,7 +82,7 @@ function twoTrainsRolled(): GameState {
     TEST_NOW,
   );
   g.turnDeadline = Date.now() + 120_000;
-  g.candyDeadline = Date.now() + 120_000;
+  for (const cargo of g.candyLoad!) cargo.deadline = Date.now() + 120_000;
   return g;
 }
 
@@ -94,7 +94,7 @@ test.describe('two trains', () => {
     page,
   }) => {
     const rolled = twoTrainsRolled();
-    expect(rolled.candyLoad!.later).toHaveLength(1);
+    expect(rolled.candyLoad).toHaveLength(2);
     const game = await mountGame(page, rolled, 'p0');
     // One color line per train between the rails, a switch where they part, and one shared start tunnel with two flags.
     await expect(page.locator('.candy-train-line')).toHaveCount(2);
@@ -109,7 +109,7 @@ test.describe('two trains', () => {
     const carried = await page
       .locator('.candy-train-car[data-count]')
       .evaluateAll(els => els.reduce((sum, el) => sum + Number(el.getAttribute('data-count')), 0));
-    expect(carried).toBe(load.cards.length + load.later[0]!.cards.length);
+    expect(carried).toBe(load.reduce((sum, cargo) => sum + cargo.cards.length, 0));
     // p0 picks after p1 on train 1: the panel shows, greyed out, with a tab per train.
     const panel = page.getByRole('dialog', { name: 'Candy train' });
     await expect(panel).toBeVisible();
@@ -129,6 +129,23 @@ test.describe('two trains', () => {
       clip: { x: Math.max(0, at.x - 160), y: Math.max(0, at.y - 120), width: 320, height: 240 },
     });
     await page.screenshot({ path: 'test-results/candy-two-trains-panel.png' });
+    expect(game.errors).toEqual([]);
+  });
+
+  test('Christmas Candy: a player whose pick it is on both trains takes from either first', async ({ page }) => {
+    const game = await mountGame(page, twoTrainsRolled(), 'p1');
+    await expect(page.locator('[data-train-front]')).toHaveCount(2);
+    const panel = page.getByRole('dialog', { name: 'Candy train' });
+    const tab = panel.getByRole('group', { name: 'Candy trains' }).getByRole('button', { name: 'Train 2' });
+    await tab.click();
+    await expect(panel).toContainText('0 / 1 chosen');
+    await panel.locator('.trade-card:not([disabled])').first().click();
+    await panel.getByRole('button', { name: /^Take / }).click();
+    // Train 2 is done; train 1 still waits for p1, in the panel without tabs.
+    await expect.poll(() => game.state().candyLoad!.map(cargo => cargo.train)).toEqual([0]);
+    await expect(tab).toHaveCount(0);
+    await expect(panel).toContainText('0 / 1 chosen');
+    await expectNoSpill(panel);
     expect(game.errors).toEqual([]);
   });
 });

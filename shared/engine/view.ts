@@ -155,7 +155,6 @@ export function getView(state: GameState, selfId: string): GameView {
     pendingSplit: state.pendingSplit,
     goldDeadline: state.goldDeadline,
     candyLoad: state.candyLoad,
-    candyDeadline: state.candyDeadline,
     robberDeadline: state.robberDeadline,
     discardDeadline: state.discardDeadline,
     turnHeldAt: state.turnHeldAt,

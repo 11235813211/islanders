@@ -2,12 +2,12 @@
 // number is rolled it is loaded from the bank with one random standard card per pick, plus
 // CANDY_SPARE more. Each settlement on its track picks one card (a city two), from the start
 // station to the end, so the first picks have the most choice. Leftovers go back to the bank.
-// Trains on the same number all load at that roll (so everyone sees every train), then are picked
-// from one after another in board order.
+// Trains on the same number all load at that roll and run at once: each has its own line of picks
+// and its own clock, so nobody on one train waits for another.
 import { trainCorners } from '../maps/candy-board';
+import { choiceMs, timeFactor } from '../rules';
 import {
   type CandyCargo,
-  type CandyLoad,
   CLASSIC_RESOURCES,
   type ClassicResource,
   type GameState,
@@ -21,7 +21,7 @@ import { afterCandy } from './turn';
 export const CANDY_SPARE = 2;
 
 /** Who picks from a train, in track order: each settlement once, each city twice. */
-export function candyPicks(state: Pick<GameState, 'board' | 'buildings'>, train: number): CandyLoad['picks'] {
+export function candyPicks(state: Pick<GameState, 'board' | 'buildings'>, train: number): CandyCargo['picks'] {
   return trainCorners(state.board.trains?.[train]).flatMap(vertexId => {
     const building = state.buildings[vertexId];
     if (!building) return [];
@@ -54,16 +54,10 @@ export function loadCargo(state: GameState, trains: number[], random: () => numb
       addLog(state, 'The candy train came, but the bank had nothing left to load.');
       continue;
     }
-    loaded.push({ train, cards, picks: picks.slice(0, cards.length) });
+    loaded.push({ train, cards, picks: picks.slice(0, cards.length), deadline: null });
     addLog(state, `The candy train is loaded with ${cards.length} cards.`);
   }
   return loaded;
-}
-
-/** The first of `cargo` is picked from now, the rest after it; none leaves candyLoad null. */
-function startNext(state: GameState, cargo: CandyCargo[]): void {
-  const [first, ...later] = cargo;
-  state.candyLoad = first ? { ...first, later } : null;
 }
 
 /** After a roll pays out: load the trains showing `total` (Christmas Candy rooms only). */
@@ -71,31 +65,45 @@ export function loadTrains(state: GameState, total: number, random: () => number
   state.candyLoad = null;
   if (!state.settings.christmasCandy) return;
   const rolled = (state.board.trains ?? []).flatMap((train, i) => (train.number === total ? [i] : []));
-  if (rolled.length) startNext(state, loadCargo(state, rolled, random));
+  const loaded = loadCargo(state, rolled, random);
+  if (loaded.length) state.candyLoad = loaded;
 }
 
 /** Cards still on the train go back to the bank. */
-function unload(state: GameState, load: CandyCargo): void {
-  for (const card of load.cards) state.bank[card]++;
+function unload(state: GameState, cargo: CandyCargo): void {
+  for (const card of cargo.cards) state.bank[card]++;
 }
 
-/** Every train still to be picked from this roll: the current one, then the rest in order. */
-export function candyTrainsLeft(load: CandyLoad | null): CandyCargo[] {
-  return load ? [load, ...load.later] : [];
+/** Fewest picks others make before one of `playerId`'s, over every loaded train; null if they have none. */
+export function picksBefore(load: CandyCargo[] | null, playerId: string): number | null {
+  const waits = (load ?? []).map(cargo => cargo.picks.findIndex(p => p.playerId === playerId)).filter(at => at >= 0);
+  return waits.length ? Math.min(...waits) : null;
 }
 
-/** How many picks others make before `playerId`'s next one, through every loaded train; null if they have none. */
-export function picksBefore(load: CandyLoad | null, playerId: string): number | null {
-  const picks = candyTrainsLeft(load).flatMap(cargo => cargo.picks);
-  const at = picks.findIndex(pick => pick.playerId === playerId);
-  return at < 0 ? null : at;
+/** The loaded trains where it is `playerId`'s pick, the one whose clock ends first in front. */
+export function candyTurns(load: CandyCargo[] | null, playerId: string): CandyCargo[] {
+  const mine = (load ?? []).filter(cargo => candyRun(cargo, playerId) > 0);
+  return mine.sort((a, b) => (a.deadline ?? 0) - (b.deadline ?? 0));
 }
 
-/** How many picks in a row are `playerId`'s from the front of the train's line (zero if it isn't their turn). */
-export function candyRun(load: Pick<CandyLoad, 'picks'> | null, playerId: string): number {
-  const picks = load?.picks ?? [];
-  const end = picks.findIndex(pick => pick.playerId !== playerId);
-  return end < 0 ? picks.length : end;
+/** How many picks in a row are `playerId`'s from the front of a train's line (zero if it isn't their turn). */
+export function candyRun(cargo: Pick<CandyCargo, 'picks'>, playerId: string): number {
+  const end = cargo.picks.findIndex(pick => pick.playerId !== playerId);
+  return end < 0 ? cargo.picks.length : end;
+}
+
+/** Start the clock of each train whose next pick is new; the other trains' clocks keep running. */
+export function startCandyClocks(state: GameState, now: number): void {
+  if (state.phase !== 'candy') return;
+  for (const cargo of state.candyLoad ?? []) {
+    const factor = timeFactor(state.players, [cargo.picks[0]?.playerId]);
+    cargo.deadline ??= now + choiceMs(state.settings, 'candy') * factor;
+  }
+}
+
+/** Move every loaded train's running clock later. */
+export function shiftCandyClocks(state: GameState, milliseconds: number): void {
+  for (const cargo of state.candyLoad ?? []) if (cargo.deadline !== null) cargo.deadline += milliseconds;
 }
 
 /** The cards a take-candy action asks for, in pick order: `resource`, then `more`. */
@@ -110,15 +118,16 @@ function cardsAsked(action: { resource: ClassicResource; more?: ResourceBag }): 
 }
 
 export const candyHandlers: Pick<Handlers, 'take-candy'> = {
-  /** Off-turn too: whoever is next along the track takes a card off the train (or one per pick in their run). */
+  /** Off-turn too: whoever is next along a loaded train's track takes a card off the train (or one per pick in their run). */
   'take-candy'({ next, player, playerId }, action) {
     needPhase(next, 'candy');
-    const load = next.candyLoad!;
-    const run = candyRun(load, playerId);
-    requireRule(run > 0, 'Wait for your pick from the candy train.');
+    const turns = candyTurns(next.candyLoad, playerId);
+    const cargo = turns.find(c => action.train === undefined || c.train === action.train);
+    const run = cargo ? candyRun(cargo, playerId) : 0;
+    requireRule(cargo && run > 0, 'Wait for your pick from the candy train.');
     const asked = cardsAsked(action);
     requireRule(asked.length <= run, run === 1 ? 'You have one pick now.' : `You have ${run} picks in a row now.`);
-    const cards = [...load.cards];
+    const cards = [...cargo.cards];
     for (const [i, resource] of asked.entries()) {
       const index = cards.indexOf(resource);
       requireRule(index >= 0, 'Choose cards that are on the train.');
@@ -129,17 +138,16 @@ export const candyHandlers: Pick<Handlers, 'take-candy'> = {
       addLog(next, `${player.name} took a card from the candy train.`, {
         kind: 'candy',
         playerId,
-        vertexId: load.picks[i]!.vertexId,
+        vertexId: cargo.picks[i]!.vertexId,
         resource,
       });
     }
-    const rest = { ...load, cards, picks: load.picks.slice(asked.length) };
-    if (rest.picks.length) {
-      next.candyLoad = rest;
-      return;
-    }
-    unload(next, rest);
-    startNext(next, rest.later);
+    // The next picker's clock starts after this move (startCandyClocks).
+    Object.assign(cargo, { cards, picks: cargo.picks.slice(asked.length), deadline: null });
+    if (cargo.picks.length) return;
+    unload(next, cargo);
+    const left = next.candyLoad!.filter(c => c !== cargo);
+    next.candyLoad = left.length ? left : null;
     if (!next.candyLoad) next.phase = afterCandy(next);
   },
 };

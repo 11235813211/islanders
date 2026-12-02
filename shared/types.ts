@@ -111,11 +111,8 @@ export interface CandyCargo {
   cards: ClassicResource[];
   /** One entry per pick (a city picks twice), from the start of the track to the end. */
   picks: { playerId: string; vertexId: string }[];
-}
-/** The candy train being picked from, and the other trains on the same number, loaded at the same roll. */
-export interface CandyLoad extends CandyCargo {
-  /** Picked from once this one is done, in board order. */
-  later: CandyCargo[];
+  /** When this train's next pick is made for whoever hasn't picked; null until its clock starts. */
+  deadline: number | null;
 }
 export interface Building {
   playerId: string;
@@ -505,10 +502,8 @@ export interface GameState {
   pendingSplit: Record<string, SplitChoice[]>;
   /** When gold choices are made for whoever hasn't chosen. */
   goldDeadline: number | null;
-  /** Christmas Candy: the train being picked from, or null. */
-  candyLoad: CandyLoad | null;
-  /** When the next candy pick is made for whoever hasn't picked. */
-  candyDeadline: number | null;
+  /** Christmas Candy: every loaded train, all picked from at once, in board order; null without any. */
+  candyLoad: CandyCargo[] | null;
   /** When the robber (or pirate) is placed, the steal made, or Santa sent for a player who hasn't. */
   robberDeadline: number | null;
   /** When discards are made for whoever hasn't discarded. */
@@ -713,8 +708,7 @@ export interface GameView {
   pendingGold: Record<string, number>;
   pendingSplit: Record<string, SplitChoice[]>;
   goldDeadline: number | null;
-  candyLoad: CandyLoad | null;
-  candyDeadline: number | null;
+  candyLoad: CandyCargo[] | null;
   robberDeadline: number | null;
   discardDeadline: number | null;
   turnHeldAt: number | null;
@@ -817,9 +811,10 @@ export type GameAction =
   | { type: 'send-santa'; vertexId: string }
   /**
    * Take a card off the candy train; `more` takes cards for the next picks too, as long as they
-   * are this player's in an unbroken run (another player's pick in between ends the run).
+   * are this player's in an unbroken run (another player's pick in between ends the run). `train`
+   * says which, by its index in `board.trains`; without it, the first one where it's their pick.
    */
-  | { type: 'take-candy'; resource: ClassicResource; more?: ResourceBag }
+  | { type: 'take-candy'; resource: ClassicResource; more?: ResourceBag; train?: number }
   | { type: 'build-road'; edgeId: string }
   | { type: 'build-settlement'; vertexId: string }
   | { type: 'build-city'; vertexId: string }

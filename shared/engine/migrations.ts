@@ -4,7 +4,7 @@ import { upgradeDesign } from '../maps/numbers';
 import { playerRanges } from '../maps/types';
 import { developmentDeck, updateAwards } from '../rules';
 import { AUTO_ROLL_SECONDS, DEFAULT_SETTINGS } from '../settings';
-import type { GameSettings, GameState } from '../types';
+import type { CandyCargo, GameSettings, GameState } from '../types';
 import { loadCargo } from './candy';
 import { emptyDiceCounts, emptyStats } from './core';
 import { startHandGuess } from './hands';
@@ -303,6 +303,15 @@ const MIGRATIONS: Migration[] = [
   next => {
     next.boardFixed ??= false;
     next.boardWants ??= [];
+  },
+  // 42 → 43: trains on the same number are picked from at once, each on its own clock.
+  next => {
+    const load = next.candyLoad;
+    const deadline: number | null = next.candyDeadline ?? null;
+    delete next.candyDeadline;
+    if (!load) return;
+    const { later = [], ...first } = load;
+    next.candyLoad = [first, ...later].map((cargo: CandyCargo) => ({ ...cargo, deadline }));
   },
 ];
 

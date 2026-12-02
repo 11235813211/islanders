@@ -7,7 +7,7 @@ import {
   advanceTime,
   applyAction,
   candyRun,
-  candyTrainsLeft,
+  candyTurns,
   emptyBag,
   getView,
   normalizeGame,
@@ -22,6 +22,7 @@ import { trainCuts } from '../shared/maps/candy-board';
 import { candyGraph, parseCandyRoutes } from '../shared/maps/candy-train';
 import { baseGameDesign } from '../shared/maps/edit';
 import { type BoardDesign, tileKey } from '../shared/maps/types';
+import { timedChoosers } from '../shared/rules';
 import { isLandTerrain } from '../shared/seafaring';
 import { type Board, CLASSIC_RESOURCES, type ClassicResource, type GameState } from '../shared/types';
 import { candyGame, makeLobby, sequence, TEST_NOW } from './fixtures';
@@ -35,12 +36,12 @@ const roll = (g: GameState, a: number, b: number) =>
     sequence((a - 1) / 6 + 0.01, (b - 1) / 6 + 0.01, 0.1, 0.3, 0.5, 0.7, 0.9),
     TEST_NOW,
   );
+/** Every card on a loaded train. */
+const onTrains = (g: GameState) => (g.candyLoad ?? []).flatMap(c => c.cards);
+/** Every standard card: bank, hands, and loaded trains. */
 const total = (g: GameState) =>
   CLASSIC_RESOURCES.map(
-    r =>
-      g.bank[r] +
-      g.players.reduce((n, p) => n + p.resources[r], 0) +
-      (g.candyLoad?.cards ?? []).filter(c => c === r).length,
+    r => g.bank[r] + g.players.reduce((n, p) => n + p.resources[r], 0) + onTrains(g).filter(c => c === r).length,
   );
 /** A bag of one card (or none). */
 const bag = (r?: ClassicResource) => {
@@ -48,7 +49,7 @@ const bag = (r?: ClassicResource) => {
   if (r) out[r]++;
   return out;
 };
-const take = (g: GameState, id: string, resource = g.candyLoad!.cards[0]!) =>
+const take = (g: GameState, id: string, resource = g.candyLoad![0]!.cards[0]!) =>
   applyAction(g, id, { type: 'take-candy', resource }, sequence(0.5), TEST_NOW);
 
 describe('the candy train', () => {
@@ -57,12 +58,12 @@ describe('the candy train', () => {
     const before = total(g);
     const rolled = roll(g, 1, 3);
     expect(rolled.phase).toBe('candy');
-    const load = rolled.candyLoad!;
+    const load = rolled.candyLoad![0]!;
     expect(load.picks.map(p => p.playerId)).toEqual(['p1', 'p0', 'p0']);
     expect(load.cards).toHaveLength(3 + CANDY_SPARE);
     expect(total(rolled)).toEqual(before);
     // Everyone sees what is on the train.
-    expect(getView(rolled, 'p2').candyLoad).toEqual(load);
+    expect(getView(rolled, 'p2').candyLoad).toEqual([load]);
     expect(() => take(rolled, 'p0')).toThrow(/Wait for your pick/);
     const missing = CLASSIC_RESOURCES.find(r => !load.cards.includes(r));
     if (missing) expect(() => take(rolled, 'p1', missing)).toThrow(/on the train/);
@@ -79,21 +80,21 @@ describe('the candy train', () => {
 
   it('takes a run of picks in one go, but never across someone else’s pick', () => {
     const rolled = roll(candyGame(), 1, 3);
-    const [first, second, third] = rolled.candyLoad!.cards as [ClassicResource, ClassicResource, ClassicResource];
+    const [first, second, third] = rolled.candyLoad![0]!.cards as [ClassicResource, ClassicResource, ClassicResource];
     const pair = (g: GameState, id: string, a: ClassicResource, b: ClassicResource) =>
       applyAction(g, id, { type: 'take-candy', resource: a, more: bag(b) }, sequence(0.5), TEST_NOW);
     // p1 has one pick, then p0 two in a row (a city).
-    expect(candyRun(rolled.candyLoad, 'p1')).toBe(1);
-    expect(candyRun(rolled.candyLoad, 'p0')).toBe(0);
+    expect(candyRun(rolled.candyLoad![0]!, 'p1')).toBe(1);
+    expect(candyRun(rolled.candyLoad![0]!, 'p0')).toBe(0);
     expect(() => pair(rolled, 'p1', first, second)).toThrow(/one pick/);
     const p0Turn = take(rolled, 'p1', first);
-    expect(candyRun(p0Turn.candyLoad, 'p0')).toBe(2);
+    expect(candyRun(p0Turn.candyLoad![0]!, 'p0')).toBe(2);
     const done = pair(p0Turn, 'p0', second, third);
     expect(done.phase).toBe('build');
     expect(done.stats.p0!.cardsIn.candy).toBe(2);
     expect(done.log.filter(e => e.event?.kind === 'candy')).toHaveLength(3);
     // Asking for a card more often than the train has it fails.
-    const scarce = CLASSIC_RESOURCES.find(r => p0Turn.candyLoad!.cards.filter(c => c === r).length === 1);
+    const scarce = CLASSIC_RESOURCES.find(r => p0Turn.candyLoad![0]!.cards.filter(c => c === r).length === 1);
     if (scarce) expect(() => pair(p0Turn, 'p0', scarce, scarce)).toThrow(/on the train/);
     expect(() =>
       applyAction(
@@ -106,15 +107,15 @@ describe('the candy train', () => {
     ).toThrow(/standard cards/);
     // p0, p1, p0: p0's two picks are split by p1's, so p0 takes one now and one later.
     const split = structuredClone(rolled);
-    const [a, b, c] = split.candyLoad!.picks;
-    split.candyLoad!.picks = [c!, a!, b!];
-    expect(split.candyLoad!.picks.map(p => p.playerId)).toEqual(['p0', 'p1', 'p0']);
-    expect(candyRun(split.candyLoad, 'p0')).toBe(1);
+    const [a, b, c] = split.candyLoad![0]!.picks;
+    split.candyLoad![0]!.picks = [c!, a!, b!];
+    expect(split.candyLoad![0]!.picks.map(p => p.playerId)).toEqual(['p0', 'p1', 'p0']);
+    expect(candyRun(split.candyLoad![0]!, 'p0')).toBe(1);
     expect(() => pair(split, 'p0', first, second)).toThrow(/one pick/);
     // A bot (or the clock) takes its whole run at once.
     const choice = candyChoice(getView(p0Turn, 'p0'));
     expect(choice.type === 'take-candy' && resourceCount(choice.more ?? bag())).toBe(1);
-    expect(advanceTime(p0Turn, p0Turn.candyDeadline! + 1, sequence(0.5)).phase).toBe('build');
+    expect(advanceTime(p0Turn, p0Turn.candyLoad![0]!.deadline! + 1, sequence(0.5)).phase).toBe('build');
   });
 
   it('then Santa comes, when the North Pole has the same number', () => {
@@ -126,12 +127,12 @@ describe('the candy train', () => {
 
   it('picks for a person who runs out of time, and bots pick a card that is on the train', () => {
     const g = roll(candyGame(), 1, 3);
-    expect(g.candyDeadline).not.toBeNull();
+    expect(g.candyLoad![0]!.deadline).not.toBeNull();
     const view = getView(g, 'p1');
     const choice = candyChoice(view);
-    expect(choice.type === 'take-candy' && g.candyLoad!.cards.includes(choice.resource)).toBe(true);
-    const later = advanceTime(g, g.candyDeadline! + 1, sequence(0.5));
-    expect(later.candyLoad!.picks.map(p => p.playerId)).toEqual(['p0', 'p0']);
+    expect(choice.type === 'take-candy' && g.candyLoad![0]!.cards.includes(choice.resource)).toBe(true);
+    const later = advanceTime(g, g.candyLoad![0]!.deadline! + 1, sequence(0.5));
+    expect(later.candyLoad![0]!.picks.map(p => p.playerId)).toEqual(['p0', 'p0']);
     expect(later.log.some(e => e.text.includes('took from the candy train for'))).toBe(true);
   });
 
@@ -155,53 +156,76 @@ describe('two trains on the same number', () => {
     return g;
   }
 
-  it('load together at the roll, everyone sees both, and picks run through one then the other', () => {
+  const takeFrom = (g: GameState, id: string, train: number) => {
+    const resource = g.candyLoad!.find(c => c.train === train)!.cards[0]!;
+    return applyAction(g, id, { type: 'take-candy', resource, train }, sequence(0.5), TEST_NOW + 5000);
+  };
+
+  it('load together and are picked from at once, in any order between trains', () => {
     const g = twoTrains();
     const before = total(g);
     const rolled = roll(g, 1, 3);
-    const load = rolled.candyLoad!;
-    expect(load.train).toBe(0);
-    expect(load.later.map(c => c.train)).toEqual([1]);
-    expect(load.later[0]!.picks.map(p => p.playerId)).toEqual(['p0', 'p0', 'p1']);
-    expect(load.later[0]!.cards).toHaveLength(3 + CANDY_SPARE);
-    expect(totalWithLater(rolled)).toEqual(before);
-    expect(getView(rolled, 'p2').candyLoad).toEqual(load);
-    expect(candyTrainsLeft(load)).toHaveLength(2);
-    // p1 picks first on train 1; p0 waits one pick; p2 is on neither train.
-    expect(picksBefore(load, 'p1')).toBe(0);
-    expect(picksBefore(load, 'p0')).toBe(1);
-    expect(picksBefore(load, 'p2')).toBeNull();
-    let next = rolled;
-    for (const id of ['p1', 'p0', 'p0']) next = take(next, id);
-    expect(next.candyLoad!.train).toBe(1);
-    expect(next.candyLoad!.cards).toEqual(load.later[0]!.cards);
-    for (const id of ['p0', 'p0', 'p1']) next = take(next, id);
+    const [one, two] = rolled.candyLoad!;
+    expect([one!.train, two!.train]).toEqual([0, 1]);
+    expect(two!.picks.map(p => p.playerId)).toEqual(['p0', 'p0', 'p1']);
+    expect(two!.cards).toHaveLength(3 + CANDY_SPARE);
+    expect(total(rolled)).toEqual(before);
+    expect(getView(rolled, 'p2').candyLoad).toEqual(rolled.candyLoad);
+    // Both first pickers may go now; p2 is on neither train.
+    expect(timedChoosers(rolled, 'p0')).toEqual(['p1', 'p0']);
+    expect(['p0', 'p1', 'p2'].map(id => picksBefore(rolled.candyLoad, id))).toEqual([0, 0, null]);
+    expect(() => takeFrom(rolled, 'p0', 0)).toThrow(/Wait for your pick/);
+    // The second train runs through first, while the first still waits with its clock untouched.
+    let next = takeFrom(takeFrom(rolled, 'p0', 1), 'p0', 1);
+    expect(next.candyLoad!.map(c => c.deadline! - TEST_NOW)).toEqual([
+      one!.deadline! - TEST_NOW,
+      two!.deadline! - TEST_NOW + 5000,
+    ]);
+    // p1 now has a turn on both, the one whose clock ends first in front.
+    expect(candyTurns(next.candyLoad, 'p1').map(c => c.train)).toEqual([0, 1]);
+    next = takeFrom(next, 'p1', 1);
+    expect(next.candyLoad!.map(c => c.train)).toEqual([0]);
+    expect(next.phase).toBe('candy');
+    for (const id of ['p1', 'p0', 'p0']) next = takeFrom(next, id, 0);
     expect(next.phase).toBe('build');
-    expect(totalWithLater(next)).toEqual(before);
+    expect(next.candyLoad).toBeNull();
+    expect(total(next)).toEqual(before);
   });
 
-  it('upgrade a room saved with a train still waiting to load', () => {
+  it('a person thinking on one train holds up neither a bot on the other nor its clock', () => {
     const rolled = roll(twoTrains(), 1, 3);
-    const legacy = structuredClone(rolled) as unknown as Record<string, unknown> & GameState;
-    for (const card of legacy.candyLoad!.later[0]!.cards) legacy.bank[card]++;
-    const { later: _later, ...rest } = legacy.candyLoad!;
-    (legacy as { candyLoad: unknown }).candyLoad = { ...rest, waiting: [1] };
-    legacy.schemaVersion = 40;
-    const upgraded = normalizeGame(legacy, TEST_NOW, sequence(0.2, 0.4, 0.6, 0.8, 0.1));
-    expect(upgraded.candyLoad!.later.map(c => c.train)).toEqual([1]);
-    expect(upgraded.candyLoad!.later[0]!.cards).toHaveLength(3 + CANDY_SPARE);
-    expect('waiting' in upgraded.candyLoad!).toBe(false);
-    expect(totalWithLater(upgraded)).toEqual(totalWithLater(rolled));
+    rolled.players[0]!.bot = 'beginner';
+    const moved = advanceTime(rolled, TEST_NOW + 10_000, sequence(0.5));
+    expect(moved.candyLoad!.map(c => c.picks.length)).toEqual([3, 1]);
+    // p1 runs out of time on train 1 only: a bot picks there, and train 2's later clock keeps running.
+    const late = advanceTime(moved, rolled.candyLoad![0]!.deadline!, sequence(0.5));
+    expect(late.candyLoad!.map(c => c.picks.length)).toEqual([2, 1]);
+    expect(late.candyLoad![1]!.deadline).toBe(moved.candyLoad![1]!.deadline);
+    // Given time reaches every loaded train.
+    const helped = applyAction(rolled, 'p2', { type: 'give-time' }, sequence(0.5), TEST_NOW);
+    const added = TUNING.giveTimeSeconds * 1000;
+    expect(helped.candyLoad!.map(c => c.deadline)).toEqual(rolled.candyLoad!.map(c => c.deadline! + added));
+  });
+
+  it('upgrade rooms saved when trains were picked from one after another', () => {
+    const rolled = roll(twoTrains(), 1, 3);
+    const save = (version: number, waiting: boolean) => {
+      const [one, two] = structuredClone(rolled.candyLoad!).map(({ deadline: _deadline, ...cargo }) => cargo);
+      const legacy = structuredClone(rolled) as unknown as Record<string, unknown> & GameState;
+      if (waiting) for (const card of two!.cards) legacy.bank[card]++;
+      const load = { ...one!, ...(waiting ? { waiting: [1] } : { later: [two!] }) };
+      Object.assign(legacy, { candyLoad: load, candyDeadline: TEST_NOW + 9000, schemaVersion: version });
+      return normalizeGame(legacy, TEST_NOW, sequence(0.2, 0.4, 0.6, 0.8, 0.1));
+    };
+    for (const upgraded of [save(40, true), save(42, false)]) {
+      expect(upgraded.candyLoad!.map(c => c.train)).toEqual([0, 1]);
+      expect(upgraded.candyLoad![1]!.cards).toHaveLength(3 + CANDY_SPARE);
+      expect(upgraded.candyLoad!.map(c => c.deadline)).toEqual([TEST_NOW + 9000, TEST_NOW + 9000]);
+      expect('candyDeadline' in upgraded || 'waiting' in upgraded.candyLoad![0]!).toBe(false);
+      expect(total(upgraded)).toEqual(total(rolled));
+    }
   });
 });
-
-/** Every standard card: bank, hands, and every loaded train. */
-function totalWithLater(g: GameState) {
-  const onTrains = candyTrainsLeft(g.candyLoad).flatMap(c => c.cards);
-  return CLASSIC_RESOURCES.map(
-    r => g.bank[r] + g.players.reduce((n, p) => n + p.resources[r], 0) + onTrains.filter(c => c === r).length,
-  );
-}
 
 describe('how much a train makes the tiles beside it poorer', () => {
   /** A board with the given trains (number and corners) on the standard island. */

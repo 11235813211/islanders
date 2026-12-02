@@ -101,7 +101,6 @@ export function createGame(
     pendingSplit: {},
     goldDeadline: null,
     candyLoad: null,
-    candyDeadline: null,
     robberDeadline: null,
     discardDeadline: null,
     turnHeldAt: null,

@@ -2,7 +2,7 @@
 export { DEFAULT_SETTINGS } from '../settings';
 export { applyAction } from './apply';
 export { peekBoard } from './board-pick';
-export { candyRun, candyTrainsLeft, picksBefore } from './candy';
+export { candyRun, candyTurns, picksBefore } from './candy';
 export {
   BUILD_COSTS,
   bankFor,

@@ -2,7 +2,7 @@
 // with a pick coming sees it at once, greyed out until their turn, with a tab per loaded train.
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { candyRun, candyTrainsLeft, emptyBag, picksBefore, resourceCount } from '../../../shared/engine';
+import { candyRun, candyTurns, emptyBag, picksBefore, resourceCount } from '../../../shared/engine';
 import {
   type CandyCargo,
   CLASSIC_RESOURCES,
@@ -21,12 +21,12 @@ export const picksCandy = (view: GameView) =>
   view.phase === 'candy' && picksBefore(view.candyLoad, view.selfId) !== null;
 
 /** The take-candy action for the chosen cards: the first as `resource`, the rest as `more`. */
-function takeAction(bag: ResourceBag): GameAction {
+function takeAction(bag: ResourceBag, train: number): GameAction {
   const [first, ...rest] = CLASSIC_RESOURCES.flatMap(r => Array<ClassicResource>(bag[r]).fill(r));
-  if (!rest.length) return { type: 'take-candy', resource: first! };
+  if (!rest.length) return { type: 'take-candy', resource: first!, train };
   const more = emptyBag();
   for (const r of rest) more[r]++;
-  return { type: 'take-candy', resource: first!, more };
+  return { type: 'take-candy', resource: first!, more, train };
 }
 
 /** The confirm button's text for the chosen cards. */
@@ -37,18 +37,9 @@ function takeLabel(bag: ResourceBag): string {
   return `Take ${tradableLabel(CLASSIC_RESOURCES.find(r => bag[r])!)}`;
 }
 
-/** Picks made before your first one on `shown`: every pick on the trains ahead of it, then its own; null with none there. */
-function picksBeforeOn(trains: CandyCargo[], shown: CandyCargo, playerId: string): number | null {
-  const at = shown.picks.findIndex(p => p.playerId === playerId);
-  if (at < 0) return null;
-  const ahead = trains.slice(0, trains.indexOf(shown)).reduce((sum, cargo) => sum + cargo.picks.length, 0);
-  return ahead + at;
-}
-
 /** The footer line while it isn't your pick yet. */
-function waitLine(before: number | null): string {
-  if (before === null) return 'You have no pick on this train';
-  if (!before) return 'Your pick is next';
+function waitLine(before: number): string {
+  if (before < 0) return 'You have no pick on this train';
   return `${before} pick${before === 1 ? '' : 's'} before yours`;
 }
 
@@ -75,35 +66,38 @@ export default function CandyPanel({
   view,
   busy,
   send,
-  secondsLeft,
+  clock,
 }: {
   view: GameView;
   busy: boolean;
   send: (a: GameAction) => void;
-  /** Seconds before a bot picks for you. */
-  secondsLeft: number | null;
+  /** The time now, for the seconds before a bot picks for you. */
+  clock: number;
 }) {
-  const load = view.candyLoad!;
-  const trains = candyTrainsLeft(load);
-  // Shows the first train you pick from until you choose another tab.
-  const mine = trains.find(cargo => cargo.picks.some(p => p.playerId === view.selfId)) ?? load;
+  const trains = view.candyLoad!;
+  // Shows the train whose turn of yours ends first, else one you pick from later, until you choose another tab.
+  const mine =
+    candyTurns(trains, view.selfId)[0] ??
+    trains.find(cargo => cargo.picks.some(p => p.playerId === view.selfId)) ??
+    trains[0]!;
   const [tab, setTab] = useState<number | null>(null);
   const shown = trains.find(cargo => cargo.train === tab) ?? mine;
-  // Chosen cards belong to this train stop: once anyone picks, the choice starts over.
-  const stop = `${load.train}:${load.picks.length}:${load.cards.join()}`;
+  // Chosen cards belong to this train stop: once anyone picks from this train, the choice starts over.
+  const stop = `${shown.train}:${shown.picks.length}:${shown.cards.join()}`;
   const [chosen, setChosen] = useState({ stop, bag: emptyBag() });
   const bag = chosen.stop === stop ? chosen.bag : emptyBag();
   const setBag = (next: ResourceBag) => setChosen({ stop, bag: next });
-  const turn = shown === load ? candyRun(load, view.selfId) : 0;
+  const turn = candyRun(shown, view.selfId);
   const run = Math.max(1, turn);
   const picked = resourceCount(bag);
   const onTrain = (r: string) => shown.cards.filter(c => c === r).length;
   // With one pick, a new card replaces the chosen one; with more, cards add up to the run.
   const left = (r: string) => onTrain(r) - (run > 1 ? bag[r as ClassicResource] : 0);
   const pick = (r: ClassicResource) => setBag(withItem(run === 1 ? emptyBag() : bag, r, 1) as ResourceBag);
+  const secondsLeft = shown.deadline === null ? null : Math.max(0, Math.ceil((shown.deadline - clock) / 1000));
   const status = turn
     ? `${picked} / ${run} chosen${secondsLeft === null ? '' : ` · ${secondsLeft}s`}`
-    : waitLine(picksBeforeOn(trains, shown, view.selfId));
+    : waitLine(shown.picks.findIndex(p => p.playerId === view.selfId));
   return (
     <Panel
       title="Candy train"
@@ -114,8 +108,9 @@ export default function CandyPanel({
           className="button primary"
           disabled={busy || !turn || !picked}
           onClick={() => {
-            send(takeAction(bag));
+            send(takeAction(bag, shown.train));
             setBag(emptyBag());
+            setTab(null);
           }}
         >
           <Check size={18} />

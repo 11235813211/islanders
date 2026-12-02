@@ -5,7 +5,7 @@ import type { BoardDesign } from '../maps/types';
 import { choiceMs, type ShortChoice, timedChoosers, timeFactor, updateAwards, victoryPoints } from '../rules';
 import type { GameAction, GameState } from '../types';
 import { boardPickHandlers } from './board-pick';
-import { candyHandlers } from './candy';
+import { candyHandlers, startCandyClocks } from './candy';
 import { cartographersHandlers } from './cartographers';
 import { type ActionContext, addLog, cloneState, getActivePlayerId, type Handlers, requireRule } from './core';
 import { developmentHandlers } from './development';
@@ -278,10 +278,7 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
   const choice = (kind: ShortChoice) => now + choiceMs(next.settings, kind) * choosersFactor;
   if (next.phase === 'gold' && state.phase !== 'gold') next.goldDeadline = choice('gold');
   else if (next.phase !== 'gold') next.goldDeadline = null;
-  // Each candy pick gets a clock of its own.
-  const candyPicked = state.candyLoad?.picks.length !== next.candyLoad?.picks.length;
-  if (next.phase === 'candy' && (state.phase !== 'candy' || candyPicked)) next.candyDeadline = choice('candy');
-  else if (next.phase !== 'candy') next.candyDeadline = null;
+  startCandyClocks(next, now);
   // Moving the robber, choosing whom to steal from, and sending Santa share one deadline field.
   const aiming = AIMING[next.phase];
   if (aiming && next.phase !== state.phase) next.robberDeadline = choice(aiming);

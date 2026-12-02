@@ -1,8 +1,8 @@
 import { type BotThought, botThink, chooseBotAction } from '../bots';
 import { candyChoice } from '../bots/candy';
 import { choiceGroups, fillChoice } from '../choices';
-import { hasAnswered } from '../rules';
-import { type BotLevel, DEFAULT_BOT_LEVEL, type GameAction, type GameState } from '../types';
+import { candyPickers, hasAnswered } from '../rules';
+import { type BotLevel, type CandyCargo, DEFAULT_BOT_LEVEL, type GameAction, type GameState } from '../types';
 import { applyAction } from './apply';
 import { addLog, cloneState, GameError, getActivePlayerId, undoEndsTurn } from './core';
 import { reproposeDeferred } from './trade';
@@ -42,8 +42,7 @@ export function pendingBotActor(state: GameState): string | null {
     return Object.keys(state.pendingDiscards).find(id => state.pendingDiscards[id]! > 0 && isBot(state, id)) ?? null;
   if (state.phase === 'gold') return Object.keys(state.pendingGold).find(id => isBot(state, id)) ?? null;
   if (state.phase === 'candy') {
-    const picker = state.candyLoad?.picks[0]?.playerId;
-    return picker && isBot(state, picker) ? picker : null;
+    return candyPickers(state.candyLoad).find(id => isBot(state, id)) ?? null;
   }
   if (state.phase === 'gift') return Object.keys(state.ck?.gifts ?? {}).find(id => isBot(state, id)) ?? null;
   const offers = state.phase === 'build' ? state.tradeOffers : [];
@@ -169,12 +168,18 @@ function runBotStep(state: GameState, now: number, random: () => number, thinkin
   return next;
 }
 
+/** The loaded candy train whose pick runs out of time first. */
+function candyDue(state: GameState): CandyCargo | null {
+  const timed = (state.candyLoad ?? []).filter(cargo => cargo.deadline !== null);
+  return timed.sort((a, b) => a.deadline! - b.deadline!)[0] ?? null;
+}
+
 /** The phase deadline that is running, if any: the roll (or volcano dice), discards, gold picks, the robber, or a steal. */
 function phaseDeadline(state: GameState): number | null {
   if (state.phase === 'roll' || state.phase === 'eruption') return state.rollDeadline;
   if (state.phase === 'discard' || state.phase === 'gift') return state.discardDeadline;
   if (state.phase === 'gold') return state.goldDeadline;
-  if (state.phase === 'candy') return state.candyDeadline;
+  if (state.phase === 'candy') return candyDue(state)?.deadline ?? null;
   if (state.phase === 'robber' || state.phase === 'steal' || state.phase === 'santa') return state.robberDeadline;
   return null;
 }
@@ -254,8 +259,9 @@ export function advanceTime(
       return giveForAll(next, now, random);
     if (next.phase === 'gold' && next.goldDeadline !== null && next.goldDeadline <= now)
       return chooseGoldForAll(next, now, random);
-    if (next.phase === 'candy' && next.candyDeadline !== null && next.candyDeadline <= now) {
-      const id = next.candyLoad!.picks[0]!.playerId;
+    const late = next.phase === 'candy' ? candyDue(next) : null;
+    if (late && late.deadline! <= now) {
+      const id = late.picks[0]!.playerId;
       return forced(next, id, candyChoice(getView(next, id)), random, now);
     }
     if (
@@ -353,7 +359,7 @@ function forcedChoice(state: GameState, id: string, level: BotLevel, thought?: B
 function nextChooser(state: GameState): string {
   if (state.phase === 'discard') return Object.keys(state.pendingDiscards).find(id => state.pendingDiscards[id]! > 0)!;
   if (state.phase === 'gold') return Object.keys(state.pendingGold)[0]!;
-  if (state.phase === 'candy') return state.candyLoad!.picks[0]!.playerId;
+  if (state.phase === 'candy') return candyPickers(state.candyLoad)[0]!;
   if (state.phase === 'gift') return Object.keys(state.ck!.gifts)[0]!;
   return getActivePlayerId(state)!;
 }

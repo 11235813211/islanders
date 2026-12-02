@@ -1,5 +1,6 @@
 import { Timer } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { candyTurns } from '../../../shared/engine';
 import { choiceMs, type ShortChoice, timeFactor } from '../../../shared/rules';
 import type { GameView } from '../../../shared/types';
 import './decision-timer.css';
@@ -21,8 +22,8 @@ function decisionDeadline(view: GameView): Decision | null {
     return { deadline: view.discardDeadline, label: 'Discard', kind: 'discard' };
   if (view.phase === 'gold' && (view.pendingGold[view.selfId] ?? 0) > 0 && view.goldDeadline !== null)
     return { deadline: view.goldDeadline, label: 'Gold', kind: 'gold' };
-  if (view.phase === 'candy' && view.candyLoad?.picks[0]?.playerId === view.selfId && view.candyDeadline !== null)
-    return { deadline: view.candyDeadline, label: 'Candy', kind: 'candy' };
+  const candy = view.phase === 'candy' ? candyTurns(view.candyLoad, view.selfId)[0]?.deadline : null;
+  if (candy) return { deadline: candy, label: 'Candy', kind: 'candy' };
   return null;
 }
 
