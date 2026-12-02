@@ -25,6 +25,7 @@ runs:
           sudo tee /etc/apt/apt.conf.d/99-ci-network > /dev/null
         mkdir -p ~/.cache/playwright-debs
         sudo cp ~/.cache/playwright-debs/*.deb /var/cache/apt/archives/ 2> /dev/null || true
+        cat /etc/apt/apt-mirrors.txt 2> /dev/null || true
         # Download first, with a time limit and retries: that is the part a bad mirror hangs.
         # Killing apt while it unpacks would leave dpkg broken, so installing has no limit;
         # it works from the downloaded files.
@@ -37,6 +38,12 @@ runs:
           fi
           echo "::warning::Downloading browser system libraries stalled or failed (attempt $attempt). Retrying."
           sudo pkill -x apt-get || true
+          # A mirror can send too slowly to finish yet never time out. Move to the next one:
+          # the runner's mirror list (apt's mirror+file method) tries its lines in order.
+          if [ -f /etc/apt/apt-mirrors.txt ] && [ "$(grep -c . /etc/apt/apt-mirrors.txt)" -gt 1 ]; then
+            echo "Dropping mirror: $(head -1 /etc/apt/apt-mirrors.txt)"
+            sudo sed -i 1d /etc/apt/apt-mirrors.txt
+          fi
           sleep 3
         done
         sudo rm /etc/apt/apt.conf.d/99-ci-download-only

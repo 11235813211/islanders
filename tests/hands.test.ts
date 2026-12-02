@@ -32,7 +32,8 @@ describe('public card count (engine/hands.ts)', () => {
       expect(exact).toBeGreaterThan(0);
       expect(checked).toBeGreaterThan(exact);
     }
-  });
+    // Two whole bot games: about 1.5s here, over 5s on a busy CI runner.
+  }, 20_000);
 
   it('is sent to bot seats only', () => {
     const g = playBotGame(['beginner', 'beginner', 'beginner'], 5, 200);
