@@ -68,9 +68,11 @@ import from `src/art` and never draw art themselves.
   players share an edge, and tucks charted numbers under the number token, right then left.
   `v27/` gives each piece style its own lookout and watchtower (`pieces/stations.ts`): Korean ones are a jeongja
   (one-story pavilion) and a gongsimdon (Hwaseong Fortress's stone-and-brick watchtower), gingerbread ones stand on
-  candy canes; the chalet still borrows the classic ones. Lodestone gets a winter tile (`christmas/lodestone.tsx`)
+  candy canes; the chalet borrows the classic ones. Lodestone gets a winter tile (`christmas/lodestone.tsx`)
   and rock candy for Christmas Candy (`christmas/rock-candy.tsx`). The board draws towers among the buildings, so
   candy trains pass in front of or behind them.
+  `v28/` gives the chalet its own: mountain rescue, as an open shelter with a brass bell and a hut on a stone
+  tower with a lit lantern.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;

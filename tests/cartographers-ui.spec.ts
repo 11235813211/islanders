@@ -343,6 +343,7 @@ test('towers beside a candy train are drawn over its rails, in order with its ca
 
 test('Cartographers in every look, with its rules @local', async ({ page }) => {
   for (const [name, look] of [
+    ['chalet', { pieceStyle: 'chalet' }],
     ['korean', { pieceStyle: 'korean' }],
     ['christmas', { christmas: true, pieceStyle: 'gingerbread' }],
     ['candy', { christmas: true, christmasCandy: true, pieceStyle: 'gingerbread' }],
