@@ -72,8 +72,8 @@ export function useChristmasLook(
   // biome-ignore lint/correctness/useExhaustiveDependencies: these only write storage, state, and the account.
   useEffect(() => {
     if (account.christmasLook === null) return;
-    if (account.christmasLook === 'unset') keep(sticky);
-    else remember(account.christmasLook);
+    if (account.christmasLook === 'unset') return keep(sticky, offYear ?? undefined);
+    remember(account.christmasLook);
     rememberOff(account.christmasOffYear);
   }, [account.christmasLook, account.christmasOffYear]);
   const played = view && view.phase !== 'lobby' ? view.settings.christmas : undefined;

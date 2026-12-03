@@ -87,6 +87,8 @@ test('in December the page is Christmas themed in every game until the account s
   page,
 }) => {
   const html = page.locator('html');
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('islanders.christmasOffYear'));
   const look = async (time: Date) => {
     await page.clock.setFixedTime(time);
     await page.reload();

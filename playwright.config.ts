@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const baseURL = process.env.PLAYTEST_URL || 'http://127.0.0.1:5173';
+// The December look would differ by the date and slow every test with its snowfall; it has its own test.
+const decemberOff = { name: 'islanders.christmasOffYear', value: String(new Date().getFullYear()) };
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
@@ -12,7 +16,8 @@ export default defineConfig({
   // On CI, failures also appear as annotations, readable without downloading the logs.
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
-    baseURL: process.env.PLAYTEST_URL || 'http://127.0.0.1:5173',
+    baseURL,
+    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [decemberOff] }] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
