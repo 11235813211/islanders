@@ -281,6 +281,9 @@ test('Variant 1: shared paths alternate dashes, charts sit beside the token, and
   initial.buildings[site.id] = { playerId: 'p0', kind: 'city' };
   const room = await mountGame(page, initial);
   await expect(page.locator('.board-path')).toHaveCount(3);
+  // Charted numbers have their dots: a 6 has five, a 10 and a 12 have three and one.
+  const dots = page.locator('.board-charts').first().locator('circle[r=".8"]');
+  expect([4, 5]).toContain(await dots.count());
   const row = page.locator('.stranded-points:visible').first();
   await expect(row).toHaveText('+1');
   await page.screenshot({ path: 'test-results/scouting-board.png' });
