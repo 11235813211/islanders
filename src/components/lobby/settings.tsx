@@ -117,8 +117,8 @@ export interface ExtraProps {
 
 export const CATEGORIES: Category[] = [
   {
-    id: 'variations',
-    title: 'Variations',
+    id: 'expansions',
+    title: 'Expansions',
     tone: 'sea',
     settings: [
       {
@@ -237,8 +237,8 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: 'board',
-    title: 'Board',
+    id: 'art',
+    title: 'Art',
     tone: 'sand',
     settings: [
       {

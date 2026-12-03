@@ -237,7 +237,7 @@ export default function RoomLobby({
           {!host && <span className="subtle-badge">Host controls</span>}
           <AllSettingsButton view={view} all={allSettings} setAll={setAllSettings} />
         </div>
-        {/* The map, then its Variations (the first category), then the other settings. */}
+        {/* The map, then its Expansions (the first category), then the other settings. */}
         <MapChoice view={view} host={host} busy={busy} send={send} />
         {CATEGORIES.map(category => {
           const shown = shownSettings(category, view, allSettings, admin);

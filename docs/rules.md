@@ -1,7 +1,7 @@
 # Rules coverage
 
 What the engine (`shared/engine`) enforces, where it deviates from the published rules, and the
-test that checks it. "Variation" means a lobby setting (Variations, at the top of the room settings).
+test that checks it. "Variation" means a lobby setting (Expansions, at the top of the room settings).
 
 ## Seafarers
 

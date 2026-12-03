@@ -17,7 +17,7 @@ test('a guest without a name gets one from the list, picks a color, and sets the
   await expect(page.locator('.lobby-player span').first()).toContainText('Purple');
 
   await expect(page.getByLabel('Number layout', { exact: true })).toHaveValue('ordered');
-  // No Seafarers on the standard island: nothing about ships; Variations holds only Cities & Knights.
+  // No Seafarers on the standard island: nothing about ships; Expansions holds only Cities & Knights.
   await expect(page.getByLabel('Roads meet ships', { exact: true })).toBeHidden();
   await expect(page.getByLabel('Ships and pirate', { exact: true })).toBeHidden();
   const points = page.getByRole('group', { name: 'Points to win' });
@@ -57,7 +57,7 @@ test('the copy button beside the room code copies just the code, which the join 
   await expect(page.getByLabel('Room code or invite link')).toHaveValue(code);
 });
 
-test('Variations group Seafarers in blue, volcano and jungle settings in red, and Cartographers in purple, fitting every width', async ({
+test('Expansions group Seafarers in blue, volcano and jungle settings in red, and Cartographers in purple, fitting every width', async ({
   page,
 }) => {
   const design = testDesign(
@@ -66,7 +66,7 @@ test('Variations group Seafarers in blue, volcano and jungle settings in red, an
   );
   const room = await mountGame(page, seaLobby(design, 2));
   await page.getByRole('button', { name: 'All settings' }).click();
-  const variations = page.locator('.setting-group').filter({ hasText: 'Variations' });
+  const variations = page.locator('.setting-group').filter({ hasText: 'Expansions' });
   const seafarers = variations.getByRole('group', { name: 'Seafarers' });
   await expect(seafarers).toContainText('Ships and pirate');
   await expect(seafarers).toContainText('Roads meet ships');
