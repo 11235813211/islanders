@@ -15,6 +15,7 @@ import {
   roadPaths,
   routeGoalAt,
 } from '../analysis';
+import { stationTrainPips } from '../charting';
 import { winningGold } from './endgame';
 import { distanceFrom, type Geometry, geometry, isOpen } from './geometry';
 import { paceWithTrades } from './pace';
@@ -166,10 +167,12 @@ export class Economy {
       // Candy train stops: a card of choice per pick (the robber can't stop a train).
       choice += this.geo.train[this.geo.indexOf.get(vertexId)!]! * times;
     }
-    for (const edgeId of this.view.relays ?? [])
-      if (this.view.roads[edgeId] === playerId)
-        for (const [hex, cards] of stationShares(this.view, edgeId))
-          add(hex, cards, scouting && hex.id === this.view.robber);
+    for (const edgeId of this.view.relays ?? []) {
+      if (this.view.roads[edgeId] !== playerId) continue;
+      for (const [hex, cards] of stationShares(this.view, edgeId))
+        add(hex, cards, scouting && hex.id === this.view.robber);
+      if (scouting) choice += stationTrainPips(this.view, edgeId);
+    }
     return { production, choice };
   }
 

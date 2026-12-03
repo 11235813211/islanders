@@ -4,6 +4,7 @@ import { chooseBotAction } from '../shared/bots';
 import { drawChart, scoutRules, stationShares } from '../shared/cartographers';
 import { edgeOwners } from '../shared/crossings';
 import { applyAction, getActivePlayerId, getView, normalizeGame } from '../shared/engine';
+import { candyPicks } from '../shared/engine/candy';
 import { pieceCounts } from '../shared/engine/core';
 import { produce } from '../shared/engine/production';
 import { BUILTIN_BOARDS } from '../shared/maps';
@@ -207,6 +208,34 @@ describe('networks', () => {
     delete g.buildings[corners[0]!];
     g.paths = { [way[0]!]: ['p0'] };
     expect(networkPoints(g, 'p0')).toEqual([2, 1, 1]);
+  });
+});
+
+describe('candy trains', () => {
+  it('stop at lookouts on their edge, and at watchtowers they only pass a corner of', () => {
+    const g = scoutGame();
+    const { road, index } = townAndRoad(g);
+    const next = index.vertex.get(road.b)!.edgeIds.filter(id => id !== road.id);
+    const end = (id: string) => [index.edge.get(id)!.a, index.edge.get(id)!.b].find(v => v !== road.b)!;
+    const [along, beside] = next;
+    g.board = { ...g.board, trains: [{ vertexIds: [road.a, road.b, end(along!)], number: 5, side: 1 }] };
+    const picks = () => candyPicks(g, 0).map(p => `${p.playerId}@${p.vertexId}`);
+    g.roads[along!] = 'p1';
+    g.relays = [along!];
+    // The town first, then the lookout on the edge after it.
+    expect(picks()).toEqual([`p0@${road.a}`, `p1@${road.b}`]);
+    g.watchtowers = [along!];
+    expect(picks()).toEqual([`p0@${road.a}`, `p1@${road.b}`]);
+    // Beside the track, touching it at one corner: only a watchtower takes a card.
+    g.roads[beside!] = 'p1';
+    g.relays = [beside!];
+    g.watchtowers = [];
+    expect(picks()).toEqual([`p0@${road.a}`]);
+    g.watchtowers = [beside!];
+    expect(picks()).toEqual([`p0@${road.a}`, `p1@${road.b}`]);
+    // Relay stations (Variant 2) never do.
+    g.settings.cartographersVariant = 2;
+    expect(picks()).toEqual([`p0@${road.a}`]);
   });
 });
 

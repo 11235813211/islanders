@@ -19,21 +19,21 @@ import { cartographers as splitCartographers } from './v16/cartographers';
 import { knights as fallbackKnights } from './v18/knights';
 import { MegacityPiece as fallbackMegacity } from './v19/pieces';
 import { art as christmasPack } from './v20';
-import { art } from './v26';
-import { CandyTile } from './v26/christmas/candy-tiles';
-import { Lookout as fallbackLookout, Path as fallbackPath, Watchtower as fallbackWatchtower } from './v26/lookouts';
+import { art } from './v27';
+import { CandyTile } from './v27/christmas/candy-tiles';
+import { Lookout as fallbackLookout, Path as fallbackPath, Watchtower as fallbackWatchtower } from './v27/lookouts';
 
-export type { EdgePieceProps, Frame, SeaTileKind } from './types';
-export { CandyTile } from './v26/christmas/candy-tiles';
-export { TRAIN_COLORS } from './v26/christmas/junctions';
-export { RAIL_OFFSET } from './v26/christmas/rail-geometry';
+export type { EdgePieceProps, Frame, SeaTileKind, StationProps } from './types';
+export { CandyTile } from './v27/christmas/candy-tiles';
+export { TRAIN_COLORS } from './v27/christmas/junctions';
+export { RAIL_OFFSET } from './v27/christmas/rail-geometry';
 export {
   CandyRailways,
   designTracks,
   type RailRoad,
   type RailTrack,
   trainInFront,
-} from './v26/christmas/train';
+} from './v27/christmas/train';
 export const ART_VERSION = art.version;
 export const ROAD_INSET = art.roadInset ?? 0.19;
 export const { ArtDefs, SeaBackdrop, HexTile, NumberToken, Road, BuildingPiece, SeaDecorations } = art;
@@ -83,11 +83,19 @@ const isCommodity = (resource: Resource): resource is Commodity =>
 const candyResource = (candy: boolean, resource: Resource): ClassicResource | null =>
   candy && (CLASSIC_RESOURCES as readonly string[]).includes(resource) ? (resource as ClassicResource) : null;
 
+/** Lodestone as rock candy in Christmas Candy rooms, where the version draws it. */
+const ROCK_CANDY = {
+  icon: CHRISTMAS.RockCandyIcon ?? CARTOGRAPHERS.ResourceIcon,
+  art: CHRISTMAS.RockCandyArt ?? CARTOGRAPHERS.ResourceArt,
+};
+
 /** A resource's small icon (card corners, harbors, logs). */
 export function ResourceIcon({ resource, size }: { resource: Resource; size?: number }): ReactElement {
-  const candy = candyResource(useContext(CandyTheme), resource);
+  const candyLook = useContext(CandyTheme);
+  const candy = candyResource(candyLook, resource);
   if (candy && CHRISTMAS.CandyIcon) return createElement(CHRISTMAS.CandyIcon, { resource: candy, size });
-  if (resource === 'lodestone') return createElement(CARTOGRAPHERS.ResourceIcon, { size });
+  if (resource === 'lodestone')
+    return createElement(candyLook ? ROCK_CANDY.icon : CARTOGRAPHERS.ResourceIcon, { size });
   if (isCommodity(resource)) return createElement(KNIGHTS.CommodityIcon, { commodity: resource, size });
   return createElement(art.ResourceIcon, { resource, size });
 }
@@ -102,15 +110,16 @@ export function Harbor(props: Parameters<typeof art.Harbor>[0]): ReactElement {
 /** The large illustration in the middle of a resource card. */
 export function ResourceArt({ resource }: { resource: Resource }): ReactElement {
   const christmas = useContext(ChristmasTheme);
-  const candy = candyResource(useContext(CandyTheme), resource);
+  const candyLook = useContext(CandyTheme);
+  const candy = candyResource(candyLook, resource);
   if (!christmas) return createElement(PlainResourceArt, { resource });
-  if (candy && CHRISTMAS.CandyCardArt)
-    return createElement(
-      'span',
-      { className: 'cards-xmas' },
-      createElement(CHRISTMAS.CandyCardArt, { resource: candy }),
-      createElement(CHRISTMAS.CardDecor),
-    );
+  const sweet =
+    candy && CHRISTMAS.CandyCardArt
+      ? createElement(CHRISTMAS.CandyCardArt, { resource: candy })
+      : candyLook && resource === 'lodestone'
+        ? createElement(ROCK_CANDY.art)
+        : null;
+  if (sweet) return createElement('span', { className: 'cards-xmas' }, sweet, createElement(CHRISTMAS.CardDecor));
   // Lumber and wool get Christmas faces of their own; every card gets holly and snow.
   const face = CHRISTMAS.CardArt({ resource }) ?? createElement(PlainResourceArt, { resource });
   return createElement('span', { className: 'cards-xmas' }, face, createElement(CHRISTMAS.CardDecor));
@@ -159,7 +168,12 @@ export function Tile({
       seed: variant ?? 0,
       paid,
     });
-  if (terrain === 'lodestone') return createElement(CARTOGRAPHERS.Tile, { uid });
+  if (terrain === 'lodestone') {
+    if (candy) return createElement(CandyTile, { uid, terrain, seed: variant ?? 0, paid });
+    if (winter && CHRISTMAS.WinterLodestoneTile)
+      return createElement(CHRISTMAS.WinterLodestoneTile, { uid, seed: variant ?? 0, paid });
+    return createElement(CARTOGRAPHERS.Tile, { uid });
+  }
   return BASE_TERRAINS.has(terrain)
     ? createElement(HexTile, { uid, terrain: terrain as BaseTerrain })
     : createElement(SEA.SeaTile, { uid, terrain: terrain as SeaTileKind, variant });

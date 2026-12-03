@@ -13,6 +13,7 @@ import {
   SIMPLE_TILES,
   settleable,
   splitMove,
+  stationTrainPips,
   tileDots,
 } from './charting';
 import { scoutTurn, scoutUse } from './scouting';
@@ -35,7 +36,9 @@ export function bestRelay(view: GameView, spots: string[]): string | null {
     const edge = index.edge.get(edgeId)!;
     if (settleable(view, edge.a) || settleable(view, edge.b)) continue;
     // Relay stations collect under the robber too.
-    const value = stationShares(view, edgeId).reduce((sum, [h, cards]) => sum + cards * tileDots(hexNumbers(h)), 0);
+    const train = scoutRules(view) ? stationTrainPips(view, edgeId) : 0;
+    const value =
+      train + stationShares(view, edgeId).reduce((sum, [h, cards]) => sum + cards * tileDots(hexNumbers(h)), 0);
     if (value >= RELAY_MIN_DOTS && (!best || value > best.value)) best = { edgeId, value };
   }
   return best?.edgeId ?? null;

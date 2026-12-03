@@ -5,8 +5,8 @@ import { PLAYER_COLORS } from '../shared/colors';
 import { getView } from '../shared/engine';
 import { BUILTIN_BOARDS } from '../shared/maps';
 import { hexNumbers } from '../shared/rules';
-import type { GameState } from '../shared/types';
-import { Lookout, Path, ROAD_INSET, Watchtower } from '../src/art';
+import { type GameState, PIECE_STYLES } from '../shared/types';
+import { Lookout, ROAD_INSET, Watchtower } from '../src/art';
 import { grant, seaLobby, seaSettled } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
@@ -233,15 +233,25 @@ test('an admin picks the variant and a bot personality in the lobby', async ({ p
   expect(room.errors).toEqual([]);
 });
 
-test('Variant 1 pieces, large, in every seat color @local', async ({ page }) => {
+test('Lookouts and watchtowers in every piece style and seat color @local', async ({ page }) => {
   const ends = { from: { x: -28, y: 14 }, to: { x: 28, y: -14 }, inset: ROAD_INSET };
-  const cells = Object.values(PLAYER_COLORS).flatMap(({ fill: color }, x) =>
-    [Path, Lookout, Watchtower].map((Piece, y) =>
-      h('g', { key: `${x}${y}`, transform: `translate(${50 + x * 90} ${50 + y * 80})` }, h(Piece, { ...ends, color })),
-    ),
-  );
+  const rows = PIECE_STYLES.flatMap(style => [
+    { style, Piece: Lookout },
+    { style, Piece: Watchtower },
+  ]);
+  const cells = Object.values(PLAYER_COLORS)
+    .slice(0, 6)
+    .flatMap(({ fill: color }, x) =>
+      rows.map(({ style, Piece }, y) =>
+        h(
+          'g',
+          { key: `${x}${y}`, transform: `translate(${50 + x * 90} ${60 + y * 75})` },
+          h(Piece, { ...ends, color, style }),
+        ),
+      ),
+    );
   await page.setContent(
-    renderToStaticMarkup(h('svg', { viewBox: '0 0 760 260', width: 1520, style: { background: '#93b45f' } }, cells)),
+    renderToStaticMarkup(h('svg', { viewBox: '0 0 560 640', width: 1400, style: { background: '#93b45f' } }, cells)),
   );
   await page.locator('svg').screenshot({ path: 'test-results/scouting-pieces.png' });
 });
@@ -278,6 +288,88 @@ test('Variant 1: shared paths alternate dashes, charts sit beside the token, and
   await expect(row).toBeVisible();
   await page.screenshot({ path: 'test-results/scouting-board-390.png' });
   expect(room.errors).toEqual([]);
+});
+
+/** Lookouts and watchtowers on both sides of a candy train's track. */
+function trainGame(): GameState {
+  const g = game();
+  g.settings.cartographersVariant = 1;
+  Object.assign(g.settings, { christmas: true, christmasCandy: true, pieceStyle: 'gingerbread' });
+  const index = new Map(g.board.vertices.map(v => [v.id, v]));
+  const inland = g.board.vertices.filter(v =>
+    v.hexIds.every(id => !['sea', 'gold'].includes(g.board.hexes.find(h => h.id === id)!.terrain)),
+  );
+  const start = inland.find(v => v.edgeIds.length === 3)!;
+  // A track of five corners, with a tower on its second edge and one at each corner's loose edge.
+  const track = [start.id];
+  while (track.length < 5) {
+    const edges = index.get(track.at(-1)!)!.edgeIds.map(id => g.board.edges.find(e => e.id === id)!);
+    const next = edges
+      .map(e => (e.a === track.at(-1) ? e.b : e.a))
+      .find(v => !track.includes(v) && inland.some(i => i.id === v));
+    if (!next) break;
+    track.push(next);
+  }
+  g.board = { ...structuredClone(g.board), trains: [{ vertexIds: track, number: 5, side: 1 }] };
+  g.buildings = {};
+  g.roads = {};
+  const tower = (edgeId: string, high: boolean, owner: string) => {
+    g.roads[edgeId] = owner;
+    g.relays.push(edgeId);
+    if (high) g.watchtowers.push(edgeId);
+  };
+  const onTrack = g.board.edges.find(e => [e.a, e.b].includes(track[1]!) && [e.a, e.b].includes(track[2]!))!;
+  tower(onTrack.id, true, 'p0');
+  const loose = g.board.edges.find(
+    e => [e.a, e.b].includes(track[3]!) && !track.includes(e.a === track[3] ? e.b : e.a) && e.id !== onTrack.id,
+  );
+  if (loose) tower(loose.id, true, 'p1');
+  return g;
+}
+
+test('towers beside a candy train are drawn over its rails, in order with its cars', async ({ page }) => {
+  const room = await mountGame(page, trainGame());
+  await expect(page.locator('.board-relay').first()).toBeVisible();
+  // Every tower comes after the rails in the drawing, so the track never crosses over it.
+  const order = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.board-svg *')];
+    const at = (selector: string) => [...document.querySelectorAll(selector)].map(el => all.indexOf(el));
+    return { rails: Math.max(...at('[data-train-layer="rails"]')), towers: Math.min(...at('.board-relay')) };
+  });
+  expect(order.towers).toBeGreaterThan(order.rails);
+  await page.screenshot({ path: 'test-results/scouting-train.png' });
+  expect(room.errors).toEqual([]);
+});
+
+test('Cartographers in every look, with its rules @local', async ({ page }) => {
+  for (const [name, look] of [
+    ['korean', { pieceStyle: 'korean' }],
+    ['christmas', { christmas: true, pieceStyle: 'gingerbread' }],
+    ['candy', { christmas: true, christmasCandy: true, pieceStyle: 'gingerbread' }],
+  ] as const) {
+    const g = game();
+    g.settings.cartographersVariant = 1;
+    Object.assign(g.settings, look);
+    const { relays } = getView(g, 'p0').legal;
+    g.roads[relays[0]!] = 'p0';
+    g.relays = [relays[0]!];
+    const others = g.board.edges.filter(e => !g.roads[e.id] && e.id !== relays[0]).slice(40, 80);
+    const free = others.find(e => !g.buildings[e.a] && !g.buildings[e.b] && !e.id.includes(relays[0]!))!;
+    g.roads[free.id] = 'p1';
+    g.relays.push(free.id);
+    g.watchtowers = [free.id];
+    await page.goto('about:blank');
+    await mountGame(page, g);
+    await page.screenshot({ path: `test-results/scouting-look-${name}.png` });
+    await page.getByRole('button', { name: 'How to play here' }).click();
+    await page.getByRole('tab', { name: 'Cartographers' }).click();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expectNoSpill(page.locator('.help-sections'));
+      await page.screenshot({ path: `test-results/scouting-help-${name}-${width}.png` });
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  }
 });
 
 test('Variant 1: the build bar and the admin lobby never spill @local', async ({ page }) => {

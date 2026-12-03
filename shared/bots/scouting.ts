@@ -6,7 +6,7 @@ import { hexNumbers } from '../rules';
 import { boardIndex } from '../seafaring';
 import { type GameAction, type GameView, RESOURCES } from '../types';
 import { bestRelay, givesLodestone, relayMove, tradeToward } from './cartographers';
-import { chartMove, settleable, type TileTuning, tileDots } from './charting';
+import { chartMove, settleable, stationTrainPips, type TileTuning, tileDots } from './charting';
 
 /**
  * Cartographers Variant 1 for every bot level, kept simple: a watchtower when it can, a path that
@@ -18,6 +18,7 @@ const PATH_MIN_DOTS = 7;
 
 /** Dots this station collects, counting each card. */
 const stationDots = (view: GameView, edgeId: string) =>
+  stationTrainPips(view, edgeId) +
   stationShares(view, edgeId).reduce((sum, [hex, cards]) => sum + cards * tileDots(hexNumbers(hex)), 0);
 
 /** The lookout whose watchtower would pay most. */

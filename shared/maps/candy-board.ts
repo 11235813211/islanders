@@ -18,6 +18,27 @@ export function trainCorners(train: CandyTrain | undefined): string[] {
   return [...train.vertexIds, ...(train.legs ?? []).flatMap(leg => leg.vertexIds)];
 }
 
+/**
+ * Where a lookout or watchtower takes from a train: how far along the track (an index into
+ * `trainCorners`, halves between corners) and the corner there, or null when the train passes it by.
+ * A lookout needs the track to run along its edge; a watchtower only to pass either of its corners.
+ */
+export function stationStop(
+  train: CandyTrain | undefined,
+  edge: { a: string; b: string },
+  tower: boolean,
+): { at: number; vertexId: string } | null {
+  if (!train) return null;
+  const on = (id: string | undefined) => id === edge.a || id === edge.b;
+  let start = 0;
+  for (const { vertexIds } of [train, ...(train.legs ?? [])]) {
+    const i = vertexIds.findIndex((id, k) => on(id) && (tower || (on(vertexIds[k + 1]) && vertexIds[k + 1] !== id)));
+    if (i >= 0) return { at: start + i + 0.5, vertexId: vertexIds[i]! };
+    start += vertexIds.length;
+  }
+  return null;
+}
+
 /** The design's routes as trains on the built board (routes too short to drive are left out). */
 function designTrains(design: Pick<BoardDesign, 'candyRoutes'>, board: Board, random: () => number): CandyTrain[] {
   const byKey = new Map(board.hexes.map(h => [tileKey(h.q, h.r), h]));

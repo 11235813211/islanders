@@ -146,7 +146,7 @@ export default function TradeComposer({
     bagTotal(want) > 0 &&
     ALL.every(r => bagHas(give, r) <= held(view, r) && !(bagHas(give, r) && bagHas(want, r)));
   const bank = countering || !ownTurn ? null : bankTrade(draft, view);
-  const others = view.players.filter(p => p.id !== view.selfId);
+  const others = bankOnly ? [] : view.players.filter(p => p.id !== view.selfId);
   const recipients = draft.to ?? others.map(p => p.id);
   function toggleRecipient(id: string) {
     const next = recipients.includes(id) ? recipients.filter(r => r !== id) : [...recipients, id];
@@ -166,9 +166,13 @@ export default function TradeComposer({
     !active && !specialBank
       ? countering
         ? 'This offer has closed'
-        : trading
-          ? `Up to ${MAX_OPEN_OFFERS} offers at once`
-          : 'Trade after the roll'
+        : bankOnly
+          ? bank
+            ? `Bank: ${ratesUsed(bank.give, view)}`
+            : 'The game is over: bank trades only'
+          : trading
+            ? `Up to ${MAX_OPEN_OFFERS} offers at once`
+            : 'Trade after the roll'
       : countering
         ? `Counter to ${view.players.find(p => p.id === offer?.fromId)?.name ?? 'the offer'}`
         : bank
@@ -270,7 +274,7 @@ export default function TradeComposer({
             Bank
           </button>
         )}
-        {!specialBank && (
+        {!specialBank && !bankOnly && (
           <button
             className="button primary tip-end"
             disabled={busy || !active || !valid || (!countering && !recipients.length)}

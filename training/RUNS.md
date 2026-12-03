@@ -77,6 +77,11 @@ _Nothing running._
 - **Setup:** `select` of trainSpot 0.6 / 0.85 / 1.1 vs 0 (trains ignored), 600 rotated seeds, `--settings '{"christmasCandy":true,"candyTrains":true}'`, field Intermediate. A 60-seed smoke run gave +35 ±4.7 pp for 0.85.
 - **Result (2026-11-27, 600 seeds × 4 arms, about 15 minutes):** 0.85 won **76.9%** vs 48.6% ignoring trains (**+26.78 ±1.43 pp** paired); 1.1 +27.42, 0.6 +21.89. Shipped at 0.85. [Write-up](analysis/2026-11-27-candy-train-stops.md). Standard `eval --games 2000` (no candy) after the change: 58.9% ±1.1% (×1.98), same as before.
 
+### Check after candy trains stop at lookouts and watchtowers
+
+- **Why:** bots now count a train's dots for lookouts and watchtowers on its track; confirm nothing else moved.
+- **Result (2026-12-03, `eval --games 2000`, about 2 minutes):** Advanced won **62.8% ±1.1%** (×2.10), the same as the check below, 816 ms per game. The eval's rooms rarely put Cartographers and trains together, so this does not measure the new income.
+
 ### Check after making the lookout rules the Cartographers standard
 
 - **Why:** Cartographers maps now play lookouts, watchtowers, paths, one-time charts, and the two-network points rule by default (the variants swapped numbers: "Variant 2" in the entry below is now Variant 1); confirm Advanced still beats Intermediate.

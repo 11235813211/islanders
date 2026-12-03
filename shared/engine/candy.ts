@@ -1,11 +1,13 @@
 // Christmas Candy trains (room setting `christmasCandy`, tracks in `board.trains`). When a train's
 // number is rolled it is loaded from the bank with one random standard card per pick, plus
-// CANDY_SPARE more. Each settlement on its track picks one card (a city two), from the start
+// CANDY_SPARE more. Each settlement on its track picks one card (a city two; Cartographers lookouts and watchtowers one), from the start
 // station to the end, so the first picks have the most choice. Leftovers go back to the bank.
 // Trains on the same number all load at that roll and run at once: each has its own line of picks
 // and its own clock, so nobody on one train waits for another.
-import { trainCorners } from '../maps/candy-board';
+import { scoutRules } from '../cartographers';
+import { stationStop, trainCorners } from '../maps/candy-board';
 import { choiceMs, timeFactor } from '../rules';
+import { boardIndex } from '../seafaring';
 import {
   type CandyCargo,
   CLASSIC_RESOURCES,
@@ -20,14 +22,24 @@ import { afterCandy } from './turn';
 /** Cards loaded beyond one per pick, so even the last pick has a choice. */
 export const CANDY_SPARE = 2;
 
-/** Who picks from a train, in track order: each settlement once, each city twice. */
-export function candyPicks(state: Pick<GameState, 'board' | 'buildings'>, train: number): CandyCargo['picks'] {
-  return trainCorners(state.board.trains?.[train]).flatMap(vertexId => {
+type PickState = Pick<GameState, 'board' | 'buildings' | 'roads' | 'relays' | 'watchtowers' | 'settings'>;
+
+/** Who picks from a train, in track order: each settlement, lookout, and watchtower once, each city twice. */
+export function candyPicks(state: PickState, train: number): CandyCargo['picks'] {
+  const track = state.board.trains?.[train];
+  const stops = trainCorners(track).flatMap((vertexId, at) => {
     const building = state.buildings[vertexId];
     if (!building) return [];
-    const pick = { playerId: building.playerId, vertexId };
-    return building.kind === 'city' ? [pick, pick] : [pick];
+    const stop = { at, pick: { playerId: building.playerId, vertexId } };
+    return building.kind === 'city' ? [stop, stop] : [stop];
   });
+  if (scoutRules(state))
+    for (const edgeId of state.relays) {
+      const edge = boardIndex(state.board).edge.get(edgeId)!;
+      const stop = stationStop(track, edge, state.watchtowers.includes(edgeId));
+      if (stop) stops.push({ at: stop.at, pick: { playerId: state.roads[edgeId]!, vertexId: stop.vertexId } });
+    }
+  return stops.sort((a, b) => a.at - b.at).map(stop => stop.pick);
 }
 
 /** Take `count` random standard cards out of the bank (fewer if it runs out). */

@@ -7,7 +7,6 @@ import {
   ArtDefs,
   BuildingPiece,
   CARTOGRAPHERS,
-  type EdgePieceProps,
   Lookout,
   MegacityPiece,
   Path,
@@ -15,6 +14,7 @@ import {
   Road,
   SEA,
   SeaDecorations,
+  type StationProps,
   TERRAIN,
   trainInFront,
   Watchtower,
@@ -88,7 +88,7 @@ function icebergDrifts(rolled: GameLog[]): Drift[] {
   return drifts;
 }
 
-type StationArt = (props: EdgePieceProps & { turn?: number }) => ReactElement;
+type StationArt = (props: StationProps & { turn?: number }) => ReactElement;
 /** Art of the pieces a road edge can hold besides a plain road. */
 const STATION_ART = { 'relay station': CARTOGRAPHERS.Relay, lookout: Lookout, watchtower: Watchtower, path: Path };
 
@@ -246,9 +246,40 @@ export default function Board({
   const showHint = hasTargets && (!direct || mode === 'move-ship') && !selected && !tiles?.picked;
   const tracks = boardTracks(view.board, view.candyLoad);
   // Buildings sorted back to front; the candy cars pass in front of those whose rails run below them.
-  const standing = Object.entries(view.buildings).sort(([a], [b]) => vertices.get(a)!.y - vertices.get(b)!.y);
-  const behindTrain = standing.filter(([id]) => tracks.length > 0 && trainInFront(tracks, vertices.get(id)!));
+  // Towers stand among them at the middle of their road.
+  const standing: [string, { x: number; y: number }][] = [
+    ...Object.keys(view.buildings).map((id): [string, { x: number; y: number }] => [id, vertices.get(id)!]),
+    ...view.relays.map((id): [string, { x: number; y: number }] => {
+      const [a, b] = edgeEnds(id);
+      return [id, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }];
+    }),
+  ].sort(([, a], [, b]) => a.y - b.y);
+  const behindTrain = standing.filter(([, at]) => tracks.length > 0 && trainInFront(tracks, at));
   const inFront = standing.filter(entry => !behindTrain.includes(entry));
+  /** One building at its corner, or one tower on its road. */
+  const renderStanding = ([id]: [string, unknown]) =>
+    view.buildings[id] ? renderBuilding([id, view.buildings[id]]) : renderTower(id);
+  /** A lookout, watchtower, or relay station, over its road (drawn with the roads, under the rails). */
+  const renderTower = (edgeId: string) => {
+    const owner = view.roads[edgeId]!;
+    const kind = roadKind(view, edgeId, owner);
+    if (kind === 'road') return null;
+    const [a, b] = edgeEnds(edgeId);
+    const Station: StationArt = STATION_ART[kind];
+    return (
+      <g key={edgeId} className="board-road" aria-hidden="true">
+        <title>{`${playerName(owner)}'s ${kind}`}</title>
+        <Station
+          from={a}
+          to={b}
+          color={color(owner)}
+          inset={ROAD_INSET}
+          style={view.settings.pieceStyle}
+          part="tower"
+        />
+      </g>
+    );
+  };
   /** One settlement, city, or megacity at its corner. */
   const renderBuilding = ([vertexId, building]: [string, GameView['buildings'][string]]) => {
     const vertex = vertices.get(vertexId)!;
@@ -324,7 +355,7 @@ export default function Board({
               <g key={`${edgeId}:${owner}`} className="board-road" aria-label={name}>
                 <title>{name}</title>
                 {Station ? (
-                  <Station from={a} to={b} color={color(owner)} inset={ROAD_INSET} turn={turn} />
+                  <Station from={a} to={b} color={color(owner)} inset={ROAD_INSET} turn={turn} part="bar" />
                 ) : (
                   <Road from={a} to={b} color={color(owner)} />
                 )}
@@ -390,9 +421,9 @@ export default function Board({
             );
           })}
           <KnightWalls view={view} vertices={vertices} color={color} />
-          {behindTrain.map(renderBuilding)}
+          {behindTrain.map(renderStanding)}
           <CandyTrains tracks={tracks} layer="cars" />
-          {inFront.map(renderBuilding)}
+          {inFront.map(renderStanding)}
           <KnightPieces
             view={view}
             vertices={vertices}

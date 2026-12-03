@@ -2,6 +2,7 @@ import { SCOUT_CHART_DOTS, scoutRules, stationShares } from '../cartographers';
 import { type ChoiceGroup, choiceGroups, choiceLimit, fillChoice } from '../choices';
 import { BUILD_COSTS } from '../engine/core';
 import { affordsSplit, chartHexes, splitHexes } from '../engine/legal';
+import { stationStop } from '../maps/candy-board';
 import { chartedNumbers, hexNumbers, MEGACITY_NUMBERS, megacityTile, payingNumbers } from '../rules';
 import { boardIndex, isLandVertex, terrainResource } from '../seafaring';
 import { type GameAction, type GameView, type Hex, type Resource, type ResourceBag, TILE_RESOURCES } from '../types';
@@ -15,6 +16,17 @@ import { Board, roadPaths } from './analysis';
 /** Dots on a number token: how many of the 36 rolls hit it. */
 const dots = (n: number) => 6 - Math.abs(7 - n);
 export const tileDots = (numbers: number[]) => numbers.reduce((sum, n) => sum + dots(n), 0);
+
+/** Dots of the candy trains a lookout (or, as `tower`, a watchtower) on this edge takes a card from. */
+export function stationTrainPips(
+  view: Pick<GameView, 'board' | 'watchtowers'>,
+  edgeId: string,
+  tower = view.watchtowers.includes(edgeId),
+): number {
+  if (!view.board.trains?.length) return 0;
+  const edge = boardIndex(view.board).edge.get(edgeId)!;
+  return view.board.trains.reduce((sum, t) => sum + (stationStop(t, edge, tower) ? dots(t.number) : 0), 0);
+}
 
 /** How much of a tile's payout goes to a seat (this one by default): 1 per settlement or relay station, 2 per city, 3 per megacity. */
 export function share(view: GameView, hex: Hex, playerId = view.selfId): number {

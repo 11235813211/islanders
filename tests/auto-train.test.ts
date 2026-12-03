@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateBoard, islandSize, seededRandom } from '../shared/board';
-import { TUNING } from '../shared/default-settings';
+import { DEFAULT_SETTINGS, TUNING } from '../shared/default-settings';
 import { boardFor } from '../shared/engine/board-pick';
 import { candyPicks } from '../shared/engine/candy';
 import { BUILTIN_BOARDS } from '../shared/maps';
@@ -123,7 +123,9 @@ describe('generated candy trains', () => {
       if (train.legs?.length) split++;
       const corners = trainCorners(train);
       const buildings = { [corners.at(-1)!]: { playerId: 'p1', kind: 'city' as const } };
-      expect(candyPicks({ board, buildings }, 0)).toEqual([
+      expect(
+        candyPicks({ board, buildings, roads: {}, relays: [], watchtowers: [], settings: DEFAULT_SETTINGS }, 0),
+      ).toEqual([
         { playerId: 'p1', vertexId: corners.at(-1)! },
         { playerId: 'p1', vertexId: corners.at(-1)! },
       ]);

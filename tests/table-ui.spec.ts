@@ -546,7 +546,7 @@ test('after winning, View board lets the winner keep building; others only look'
   expect(room.state().phase).toBe('finished');
   // Cards still trade with the bank, not with players.
   await page.locator('.table-hand .cards-wood').first().click();
-  await expect(page.getByRole('button', { name: 'Offer to players' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Offer to players' })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/after-win.png' });
   await page.getByRole('button', { name: 'Results' }).click();
   await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible();

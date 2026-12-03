@@ -42,7 +42,7 @@ Which published rules are in, which are room variations, and their tests: `docs/
 - `npm test`: rules, bots, and protocol unit tests (seconds). Run first after any `shared/` or `server/protocol.ts` change.
 - `npx playwright test tests/<file>.spec.ts`: browser and real-server tests (starts wrangler and Vite). Run the relevant file, not the whole suite, while iterating.
 - Tests that play whole games in real time are tagged `@slow` (`{ tag: '@slow' }`); `npm run test:e2e` skips them and CI runs them as a separate job (`npm run test:e2e:slow`).
-- Layout sweeps across widths and other lower-priority browser checks are tagged `@local`: `npm run test:e2e` runs them, CI (`npm run test:e2e:ci`, three shards) does not. Run them locally when touching that UI.
+- Layout sweeps across widths and other lower-priority browser checks are tagged `@local`: `npm run test:e2e` runs them, CI (`npm run test:e2e:ci`, four shards) does not. Run them locally when touching that UI.
 - With dev servers already on 5173/8787 (another checkout), start this one's on other ports and point the tests there: `wrangler dev --port 8788 --inspector-port 9230 --var DEV_MODE:true --var ALLOWED_ORIGINS:http://127.0.0.1:5174`, `DEV_WEB_PORT=5174 DEV_API_PORT=8788 npx vite`, then `PLAYTEST_URL=http://127.0.0.1:5174 DEV_WEB_PORT=5174 DEV_API_PORT=8788 npx playwright test ...`.
 - `npx playwright test --project=iphone`: phone checks (`tests/phone.spec.ts`).
 - Screenshots for review: `npx playwright test tests/visual.spec.ts` writes `test-results/visual-*.png` and `phone-*.png`. It and `art-compare.spec.ts` only take screenshots, so CI skips them (`playwright.config.ts`); CI splits the rest across two runners.

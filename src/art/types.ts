@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import type { Track } from '../../shared/knights';
 import type { BaseTerrain, CLASSIC_RESOURCES, Commodity, PieceStyle, Resource, SeaTerrain } from '../../shared/types';
 
+/** What Christmas Candy draws: the base resources and lodestone. */
+export type CandyResource = (typeof CLASSIC_RESOURCES)[number] | 'lodestone';
 /** The base game's resources: what every version draws. Lodestone comes from `cartographers`. */
 export type ClassicResource = (typeof CLASSIC_RESOURCES)[number];
 
@@ -63,6 +65,8 @@ export interface ChristmasArt {
     /** The roll's id when this tile just paid out: it plays its motion once. */
     paid?: number;
   }) => ReactElement;
+  /** The lodestone moor in winter. Versions before v27 leave it out (the plain moor shows). */
+  WinterLodestoneTile?: (props: { uid: string; seed?: number; paid?: number }) => ReactElement;
   /** A winter tile's standing figures (the desert's polar bear), drawn above trains and pieces. Versions before v23 leave it out. */
   TileFigure?: (props: { terrain: BaseTerrain }) => ReactElement | null;
   /** Santa's home, centered at the origin. */
@@ -78,6 +82,9 @@ export interface ChristmasArt {
   /** Christmas Candy: a standard resource card's face and small icon. Versions before v23 leave these out. */
   CandyCardArt?: (props: { resource: ClassicResource }) => ReactElement;
   CandyIcon?: (props: { resource: ClassicResource; size?: number }) => ReactElement;
+  /** Christmas Candy: lodestone's card face and icon. Versions before v27 leave these out. */
+  RockCandyArt?: () => ReactElement;
+  RockCandyIcon?: (props: { size?: number }) => ReactElement;
   /** The logo's mark: a decorated pine with a star, centered at the origin (about ±15 by -32..12). */
   LogoTree: () => ReactElement;
   /** The robber in a Christmas room: the Grinch, in the usual robber's footprint. */
@@ -119,6 +126,12 @@ export interface EdgePieceProps {
   inset: number;
 }
 
+/** A lookout or watchtower: in the room's piece style, whole or only its road (`bar`) or `tower`. */
+export interface StationProps extends EdgePieceProps {
+  style?: PieceStyle;
+  part?: 'bar' | 'tower';
+}
+
 /** Cartographers: lodestone, relay stations, survey ships, and charted numbers. */
 export interface CartographersArt {
   terrain: { name: string; color: string };
@@ -128,10 +141,10 @@ export interface CartographersArt {
   ResourceIcon: (props: { size?: number }) => ReactElement;
   ResourceArt: () => ReactElement;
   /** A relay station on its edge. */
-  Relay: (props: EdgePieceProps) => ReactElement;
+  Relay: (props: StationProps) => ReactElement;
   /** Variant 1's lookout, watchtower, and temporary path. Versions before v25 borrow v25's. */
-  Lookout?: (props: EdgePieceProps) => ReactElement;
-  Watchtower?: (props: EdgePieceProps) => ReactElement;
+  Lookout?: (props: StationProps) => ReactElement;
+  Watchtower?: (props: StationProps) => ReactElement;
   /** `turn`: on an edge two players share, whether this one's dashes come first (0) or second (1). */
   Path?: (props: EdgePieceProps & { turn?: number }) => ReactElement;
   SurveyShip: (props: { from: { x: number; y: number }; to: { x: number; y: number }; color: string }) => ReactElement;

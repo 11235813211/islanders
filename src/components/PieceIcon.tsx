@@ -1,13 +1,30 @@
+import type { ReactElement } from 'react';
 import { playerColor } from '../../shared/colors';
 import type { PieceStyle, PlayerColor } from '../../shared/types';
-import { BuildingPiece, CARTOGRAPHERS, Lookout, MegacityPiece, Path, ROAD_INSET, Road, SEA, Watchtower } from '../art';
+import {
+  BuildingPiece,
+  CARTOGRAPHERS,
+  Lookout,
+  MegacityPiece,
+  Path,
+  ROAD_INSET,
+  Road,
+  SEA,
+  type StationProps,
+  Watchtower,
+} from '../art';
 import type { PlaceKind } from './Board';
 
 /** Pieces with their own drawing: every kind placed on the board, and Variant 1's look for a relay station. */
 export type DrawnKind = PlaceKind | 'lookout';
 
 /** Edge pieces that stand on a road, at icon size. */
-const STATIONS = { relay: CARTOGRAPHERS.Relay, lookout: Lookout, watchtower: Watchtower, path: Path };
+const STATIONS: Record<'relay' | 'lookout' | 'watchtower' | 'path', (props: StationProps) => ReactElement> = {
+  relay: CARTOGRAPHERS.Relay,
+  lookout: Lookout,
+  watchtower: Watchtower,
+  path: Path,
+};
 const isStation = (kind: DrawnKind): kind is keyof typeof STATIONS => kind in STATIONS;
 
 /** A piece as the board draws it, small, centered a little left of the origin (the confirm card's check sits right). */
@@ -15,7 +32,9 @@ export function PieceArt({ kind, color, style }: { kind: DrawnKind; color: strin
   if (kind === 'road') return <Road from={{ x: -26, y: 10 }} to={{ x: 4, y: -14 }} color={color} />;
   if (isStation(kind)) {
     const Station = STATIONS[kind];
-    return <Station from={{ x: -28, y: 10 }} to={{ x: 6, y: -12 }} color={color} inset={ROAD_INSET / 2} />;
+    return (
+      <Station from={{ x: -28, y: 10 }} to={{ x: 6, y: -12 }} color={color} inset={ROAD_INSET / 2} style={style} />
+    );
   }
   if (kind === 'ship')
     return (

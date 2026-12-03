@@ -66,6 +66,11 @@ import from `src/art` and never draw art themselves.
   path. Older versions borrow them. Everything else is v24.
   `v26/` makes the lookout one story, the watchtower 15% shorter, and paths short dashes that alternate when two
   players share an edge, and tucks charted numbers under the number token, right then left.
+  `v27/` gives each piece style its own lookout and watchtower (`pieces/stations.ts`): Korean ones are a jeongja
+  (one-story pavilion) and a gongsimdon (Hwaseong Fortress's stone-and-brick watchtower), gingerbread ones stand on
+  candy canes; the chalet still borrows the classic ones. Lodestone gets a winter tile (`christmas/lodestone.tsx`)
+  and rock candy for Christmas Candy (`christmas/rock-candy.tsx`). The board draws towers among the buildings, so
+  candy trains pass in front of or behind them.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;

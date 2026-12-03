@@ -132,8 +132,10 @@ const LODESTONE: HelpSection = {
   ],
 };
 
-/** Cartographers Variant 1 (admins pick the variant; see shared/cartographers.ts). */
+/** Cartographers' standard rules (Variant 1; see shared/cartographers.ts). */
 function scouting(view: GameView): HelpSection[] {
+  const trains = !!view.board.trains?.length;
+  const style = view.settings.pieceStyle;
   return [
     LODESTONE,
     {
@@ -148,9 +150,12 @@ function scouting(view: GameView): HelpSection[] {
     {
       tab: 'cartographers',
       title: 'Paths',
+      piece: 'path',
+      cost: BUILD_COSTS.path,
+      facts: ['Temporary'],
       lines: [
-        'Cost: 1 lodestone. A temporary road: build on from it, or settle at its end.',
-        'It does not count for Longest Road and uses no road piece.',
+        'A temporary road: build on from it, or settle at its end.',
+        'It does not count for Longest Road, joins no network, and uses no road piece.',
         'Two players’ paths may share an edge. A path may not share with a road or anything else.',
         'All your paths disappear when you next build a settlement, city, lookout, or watchtower. What you built stays.',
       ],
@@ -158,27 +163,38 @@ function scouting(view: GameView): HelpSection[] {
     {
       tab: 'cartographers',
       title: 'Lookouts',
+      piece: 'lookout',
+      style,
+      cost: BUILD_COSTS.relay,
+      facts: ['4 each', 'No points'],
       lines: [
-        'Cost: 1 lodestone, 1 grain, 1 lumber. 4 each. No points. It is also a road, and counts for Longest Road.',
+        'Goes on an edge joined to your road. It is also a road, and counts for Longest Road.',
         'No settlement or city at either end, then or later, and no two lookouts (anyone’s) may share a corner.',
         'It earns 1 card from the tile on each side. Beside a desert or water it earns 2 from the other side instead.',
         'On a harbor’s edge it gives you that harbor’s rate.',
+        ...(trains ? ['With the candy train running along its edge, it takes 1 card off the train.'] : []),
       ],
     },
     {
       tab: 'cartographers',
       title: 'Watchtowers',
+      piece: 'watchtower',
+      style,
+      cost: BUILD_COSTS.watchtower,
+      facts: ['Upgrades a lookout', '1 point'],
       lines: [
-        'Cost: 2 lodestone, 1 grain, 1 wool. Upgrades one of your lookouts. 1 point.',
         'It earns 1 card from each of the four tiles around it: both sides and both ends.',
         'Beside a desert or water it earns 2 from the other side.',
+        ...(trains ? ['With the candy train passing either of its ends, it takes 1 card off the train.'] : []),
       ],
     },
     {
       tab: 'cartographers',
       title: 'Charting',
+      cost: BUILD_COSTS.survey,
+      facts: ['Once per tile'],
       lines: [
-        `On your turn after the roll, pay ${BUILD_COSTS.survey.lodestone} lodestone to chart any tile with a number. Once per tile.`,
+        'On your turn after the roll, chart any tile with a number.',
         'The tile gains 5 random dots: a 6 or an 8, or two smaller numbers. Never a number it already has.',
         'The robber blocks every number on its tile, for lookouts and watchtowers too.',
         view.settings.chartSpecial
@@ -247,9 +263,32 @@ function cartographers(view: GameView): HelpSection[] {
   ];
 }
 
+/** The candy train, on a board that has one. */
+function candyTrain(view: GameView): HelpSection[] {
+  if (!view.board.trains?.length) return [];
+  return [
+    {
+      tab: 'base',
+      title: 'The candy train',
+      lines: [
+        'When a train’s number is rolled it arrives with one random card for every pick, plus 2 more.',
+        'Each settlement on its track takes 1 card and each city 2, in order from the start station.',
+        'Cards left over go back to the bank. The robber does not stop the train.',
+      ],
+    },
+  ];
+}
+
 /** Every rules tab's sections, worded for this room's settings. */
 export function ruleSections(view: GameView): HelpSection[] {
-  return [...base(view), ...northPole(view), ...seafarers(), ...tropics(view), ...cartographers(view)];
+  return [
+    ...base(view),
+    ...candyTrain(view),
+    ...northPole(view),
+    ...seafarers(),
+    ...tropics(view),
+    ...cartographers(view),
+  ];
 }
 
 /** The North Pole, when the room has it. */

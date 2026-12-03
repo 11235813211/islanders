@@ -2,7 +2,8 @@ import { scoutRules } from '../../../shared/cartographers';
 import { isHugeGame, isLargeGame } from '../../../shared/engine';
 import type { PieceContext } from '../../../shared/maps';
 import { setupPieces, specialRules } from '../../../shared/maps/special';
-import type { GameView, Terrain } from '../../../shared/types';
+import type { GameView, PieceStyle, ResourceBag, Terrain } from '../../../shared/types';
+import type { DrawnKind } from '../PieceIcon';
 import { knightsHowTo, knightsRules } from './helpKnights';
 import { ruleSections } from './helpRules';
 
@@ -22,6 +23,11 @@ export interface HelpSection {
   title: string;
   lines: string[];
   tab?: HelpTab;
+  /** A piece shown beside the title, in the room's piece style, and its cost and short facts under it. */
+  piece?: DrawnKind;
+  style?: PieceStyle;
+  cost?: ResourceBag;
+  facts?: string[];
 }
 
 /** Words that differ between touch screens and a mouse. */
