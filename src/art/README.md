@@ -73,6 +73,7 @@ import from `src/art` and never draw art themselves.
   candy trains pass in front of or behind them.
   `v28/` gives the chalet its own: mountain rescue, as an open shelter with a brass bell and a hut on a stone
   tower with a lit lantern.
+  `v29/` cuts the snow on the winter lodestone moor by 70%.
 - Review the candy hexes (v22 above the v21 picks) with the train beside roads and buildings:
   `npx playwright test tests/candy-art.spec.ts` writes `test-results/christmas-candy-review.png`.
   `tests/candy-editor.spec.ts` checks authoring, save/reload, votes, animation, and five widths;
