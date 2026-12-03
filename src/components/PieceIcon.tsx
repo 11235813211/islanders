@@ -3,7 +3,7 @@ import type { PieceStyle, PlayerColor } from '../../shared/types';
 import { BuildingPiece, CARTOGRAPHERS, Lookout, MegacityPiece, Path, ROAD_INSET, Road, SEA, Watchtower } from '../art';
 import type { PlaceKind } from './Board';
 
-/** Pieces with their own drawing: every kind placed on the board, and Variant 2's look for a relay station. */
+/** Pieces with their own drawing: every kind placed on the board, and Variant 1's look for a relay station. */
 export type DrawnKind = PlaceKind | 'lookout';
 
 /** Edge pieces that stand on a road, at icon size. */

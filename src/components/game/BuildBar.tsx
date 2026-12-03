@@ -345,7 +345,7 @@ export default function BuildBar({
   );
 }
 
-/** Cartographers Variant 2: path, lookout, watchtower, and chart. */
+/** Cartographers Variant 1: path, lookout, watchtower, and chart. */
 function ScoutButtons({
   view,
   self,

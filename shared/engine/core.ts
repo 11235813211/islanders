@@ -1,5 +1,5 @@
 import { type IslandSize, islandSize } from '../board';
-import { scoutRules } from '../cartographers';
+import { isPath, scoutRules } from '../cartographers';
 import { copyData } from '../copy';
 import { ownEdges } from '../crossings';
 import { KNIGHTS_LIMITS } from '../knights';
@@ -189,12 +189,12 @@ export const BUILD_COSTS: Record<
   split: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 1, paper: 0, cloth: 0, coin: 0 },
   /** Cartographers: a city beside a tile with two or more numbers becomes a megacity. */
   megacity: { wood: 0, brick: 1, sheep: 0, wheat: 1, ore: 0, lodestone: 3, paper: 0, cloth: 0, coin: 0 },
-  /** Variant 2: a one-time chart (chartCost picks between this and `chart`). */
-  survey: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 2, paper: 0, cloth: 0, coin: 0 },
-  /** Variant 2: a temporary road. */
+  /** Variant 1: a one-time chart (chartCost picks between this and `chart`). */
+  survey: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 3, paper: 0, cloth: 0, coin: 0 },
+  /** Variant 1: a temporary road. */
   path: { wood: 0, brick: 0, sheep: 0, wheat: 0, ore: 0, lodestone: 1, paper: 0, cloth: 0, coin: 0 },
-  /** Variant 2: a lookout becomes a watchtower. */
-  watchtower: { wood: 0, brick: 0, sheep: 1, wheat: 2, ore: 0, lodestone: 2, paper: 0, cloth: 0, coin: 0 },
+  /** Variant 1: a lookout becomes a watchtower. */
+  watchtower: { wood: 0, brick: 0, sheep: 1, wheat: 1, ore: 0, lodestone: 2, paper: 0, cloth: 0, coin: 0 },
 };
 
 /** What charting a tile costs in this room's Cartographers variant. */
@@ -322,7 +322,7 @@ export function pieceCounts(
   // Relay stations stand on road edges but don't use up a road.
   const relays = (state.relays ?? []).filter(id => state.roads[id] === playerId).length;
   // Neither do temporary paths.
-  const paths = (state.paths ?? []).filter(id => state.roads[id] === playerId).length;
+  const paths = Object.keys(state.paths ?? {}).filter(id => isPath(state, playerId, id)).length;
   const roads = ownEdges(state, playerId, 'road').length - relays - paths;
   const ships = ownEdges(state, playerId, 'ship').length;
   return { settlements, cities, roads, ships, relays, points: settlements + cities * 2 };

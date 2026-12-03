@@ -26,6 +26,7 @@ import {
   TowerControl,
   Trash2,
   Trophy,
+  Unlink,
   Users,
 } from 'lucide-react';
 import { CLASSIC_RESOURCES, type GameView, type PublicPlayer, RESOURCES, type Resource } from '../../../shared/types';
@@ -124,6 +125,13 @@ export const STAT_CATEGORIES: StatCategory[] = [
         label: 'Towers',
         title: 'Watchtowers (1 each)',
         value: p => p.watchtowers,
+        optional: true,
+      },
+      {
+        icon: Unlink,
+        label: 'Not joined',
+        title: 'Points not counted: only the best 2 networks do',
+        value: p => -p.strandedPoints,
         optional: true,
       },
       { label: 'Total', title: 'Victory points', value: p => p.points, total: true },

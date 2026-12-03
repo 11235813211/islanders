@@ -49,7 +49,7 @@ export interface PieceContext {
   sea?: boolean;
   cartographers?: boolean;
   knights?: boolean;
-  /** Cartographers Variant 2 calls its relay stations lookouts. */
+  /** Cartographers Variant 1 calls its relay stations lookouts. */
   lookouts?: boolean;
 }
 

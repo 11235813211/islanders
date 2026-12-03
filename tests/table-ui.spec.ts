@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { applyAction, ownBoard } from '../shared/engine';
+import { applyAction, getView, ownBoard } from '../shared/engine';
 import { grant, richGame, seeded, settled, TEST_NOW } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
@@ -526,4 +526,29 @@ test('the hand turns red once a 7 would make you discard', async ({ page }) => {
   await expect(hand).toHaveClass(/over-limit/);
   await hand.screenshot({ path: 'test-results/hand-over-limit.png' });
   expect(game.errors).toEqual([]);
+});
+
+test('after winning, View board lets the winner keep building; others only look', async ({ page }) => {
+  const g = settled(3);
+  g.phase = 'finished';
+  g.winnerId = 'p0';
+  g.turnDeadline = null;
+  g.rollDeadline = null;
+  grant(g, 'p0', { wood: 5, brick: 1 });
+  const room = await mountGame(page, g);
+  await page.getByRole('button', { name: 'View board' }).click();
+  await expect(page.getByText('You won. Keep building if you like')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'End turn' })).toHaveCount(0);
+  const road = getView(g, 'p0').legal.roads[0]!;
+  await page.getByRole('button', { name: 'Build road', exact: true }).click();
+  await page.getByRole('button', { name: `Build road at ${road}` }).click();
+  await expect.poll(() => room.state().roads[road]).toBe('p0');
+  expect(room.state().phase).toBe('finished');
+  // Cards still trade with the bank, not with players.
+  await page.locator('.table-hand .cards-wood').first().click();
+  await expect(page.getByRole('button', { name: 'Offer to players' })).toBeDisabled();
+  await page.screenshot({ path: 'test-results/after-win.png' });
+  await page.getByRole('button', { name: 'Results' }).click();
+  await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible();
+  expect(room.errors).toEqual([]);
 });

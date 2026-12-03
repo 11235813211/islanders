@@ -147,12 +147,14 @@ export default function PlayerPanel({
                 <td
                   className="points"
                   title={
-                    p.points !== p.publicPoints
+                    (p.strandedPoints ? `${p.strandedPoints} more not counted: only the best 2 networks do · ` : '') +
+                    (p.points !== p.publicPoints
                       ? `${p.publicPoints} public points · ${p.points} including victory cards`
-                      : `${p.points} public points`
+                      : `${p.points} public points`)
                   }
                 >
                   {p.publicPoints}
+                  <Stranded points={p.strandedPoints} />
                   {p.points !== p.publicPoints && <span className="private-points"> ({p.points})</span>}
                 </td>
               </tr>
@@ -237,6 +239,11 @@ function RouteMark({ view, player }: { view: GameView; player: GameView['players
   );
 }
 
+/** Points that don't count (Cartographers: on a third network or beyond), as "+2" after the ones that do. */
+function Stranded({ points }: { points: number }) {
+  return points ? <span className="stranded-points">+{points}</span> : null;
+}
+
 /** The folded scoreboard: each seat's color with its points; the seat whose turn it is is ringed. */
 function FoldedScores({ view }: { view: GameView }) {
   return (
@@ -247,9 +254,10 @@ function FoldedScores({ view }: { view: GameView }) {
           className={turnMark(view, p.id)}
           data-player-id={p.id}
           style={playerVars(p.color) as CSSProperties}
-          aria-label={`${p.name}: ${p.publicPoints} points`}
+          aria-label={`${p.name}: ${p.publicPoints} points${p.strandedPoints ? `, ${p.strandedPoints} more not counted` : ''}`}
         >
           {p.publicPoints}
+          <Stranded points={p.strandedPoints} />
         </li>
       ))}
     </ol>

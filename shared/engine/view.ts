@@ -3,6 +3,7 @@ import { type KnightsView, TRACKS } from '../knights';
 import { fogLandShare, fogMayErupt } from '../maps/fog';
 import { routeFinished } from '../maps/special';
 import { boardExpansions, type Pool } from '../maps/types';
+import { strandedPoints } from '../networks';
 import { longestRoad, megacityCount, tradeRates, victoryPoints, watchtowerCount } from '../rules';
 import { bankShown } from '../settings';
 import { type GameState, type GameView, type PlayerStats, RESOURCES, type Resource } from '../types';
@@ -108,6 +109,7 @@ export function getView(state: GameState, selfId: string): GameView {
         relaysLeft: limits.relays - pieces.relays,
         megacities: megacityCount(state, candidate.id),
         watchtowers: watchtowerCount(state, candidate.id),
+        strandedPoints: strandedPoints(state, candidate.id),
         // A city burned to a settlement may leave more settlements than the supply holds.
         settlementsLeft: Math.max(0, limits.settlements - pieces.settlements),
         citiesLeft: limits.cities - pieces.cities,

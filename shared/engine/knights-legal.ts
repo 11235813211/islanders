@@ -12,6 +12,7 @@ import {
 import { victoryPoints } from '../rules';
 import { boardIndex, isLandTerrain, isLandVertex, terrainResource } from '../seafaring';
 import type { GameState } from '../types';
+import { winnersTurn } from './after-win';
 import { canAfford, emptyBag, getActivePlayerId, pieceCounts, pieceLimits } from './core';
 import { hasPlainCity, knightReach, levelOf, robberLocked } from './knights';
 
@@ -156,6 +157,8 @@ function cardPlayable(state: GameState, playerId: string, kind: keyof typeof PRO
 
 /** Everything the expansion lets this seat do now. Empty unless it is their move. */
 export function knightMoves(state: GameState, selfId: string): KnightMoves {
+  if (state.phase === 'finished' && state.winnerId === selfId && state.players.some(p => p.id === selfId))
+    return knightMoves(winnersTurn(state), selfId);
   const moves = NO_MOVES();
   const ck = state.ck;
   const player = state.players.find(p => p.id === selfId);
@@ -202,7 +205,7 @@ export function knightMoves(state: GameState, selfId: string): KnightMoves {
     moves.targets.merchant = merchantHexes(state, selfId);
     moves.targets.intrigue = knightsOnYourRoads(state, selfId);
     // A temporary path isn't worth a card, and moving one would make a free road.
-    moves.targets.diplomat = openRoads(state).filter(id => !state.paths.includes(id));
+    moves.targets.diplomat = openRoads(state).filter(id => !state.paths[id]);
     if (pieceCounts(state, selfId).cities < pieceLimits(state, selfId).cities)
       moves.targets.medicine = Object.entries(state.buildings)
         .filter(([, b]) => b.playerId === selfId && b.kind === 'settlement')

@@ -221,12 +221,12 @@ export default function BoardScene({
                 paid={paid?.hexIds.has(hex.id) ? paid.rollId : undefined}
               />
             )}
-            {hex.number !== null && <NumberToken uid={uid} number={hex.number} />}
             {!!hex.extra?.length && (
               <g transform="translate(0 8)">
                 <CARTOGRAPHERS.ExtraNumbers numbers={hex.extra} />
               </g>
             )}
+            {hex.number !== null && <NumberToken uid={uid} number={hex.number} />}
             {!!hex.bonus && <SEA.BonusChip points={hex.bonus} />}
           </g>
         </g>

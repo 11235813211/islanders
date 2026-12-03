@@ -1,5 +1,5 @@
-import { drawChart, scoutRules } from '../cartographers';
-import { removePiece } from '../crossings';
+import { drawChart, isPath, scoutRules } from '../cartographers';
+import { pieceOn, placePiece, removePiece } from '../crossings';
 import { chartedNumbers, hexNumbers, megacityTile } from '../rules';
 import { boardIndex, terrainResource } from '../seafaring';
 import { type GameState, isTileResource, type Player } from '../types';
@@ -7,17 +7,26 @@ import { addLog, BUILD_COSTS, chartCost, type Handlers, needPhase, ownBoard, pay
 import { revealFog } from './fog';
 import { chartHexes, legalMoves, peekHexes, splitCost, splitHexes } from './legal';
 
-/** A settlement, city, lookout, or watchtower makes its builder's temporary paths disappear (Variant 2). */
+/** Drop paths whose piece is gone. */
+export function prunePaths(next: GameState): void {
+  for (const [id, owners] of Object.entries(next.paths)) {
+    const left = owners.filter(owner => pieceOn(next, owner, id) === 'road');
+    if (left.length) next.paths[id] = left;
+    else delete next.paths[id];
+  }
+}
+
+/** A settlement, city, lookout, or watchtower makes its builder's temporary paths disappear (Variant 1). */
 export function clearPaths(next: GameState, playerId: string): void {
-  const mine = next.paths.filter(id => next.roads[id] === playerId);
+  const mine = Object.keys(next.paths).filter(id => isPath(next, playerId, id));
   if (!mine.length) return;
   for (const id of mine) removePiece(next, playerId, id);
-  next.paths = next.paths.filter(id => !mine.includes(id));
+  prunePaths(next);
   const name = next.players.find(p => p.id === playerId)!.name;
   addLog(next, `${name}'s ${mine.length === 1 ? 'path' : 'paths'} disappeared.`);
 }
 
-/** Relay stations (lookouts in Variant 2), peeks, charts, splits, megacities, paths, and watchtowers. */
+/** Relay stations (lookouts in Variant 1), peeks, charts, splits, megacities, paths, and watchtowers. */
 export const cartographersHandlers: Pick<
   Handlers,
   'build-relay' | 'peek-fog' | 'chart-hex' | 'split-hex' | 'build-megacity' | 'build-path' | 'build-watchtower'
@@ -44,10 +53,13 @@ export const cartographersHandlers: Pick<
   /** A road that costs a lodestone, vanishes with your next building, and never counts for Longest Road. */
   'build-path'({ next, player, playerId }, action) {
     needPhase(next, 'build', 'special-build');
-    requireRule(legalMoves(next, playerId).paths.includes(action.edgeId), 'Choose an open edge joined to your road.');
+    requireRule(
+      legalMoves(next, playerId).paths.includes(action.edgeId),
+      'Choose an edge joined to your road, open or with one other player’s path.',
+    );
     pay(next, player, BUILD_COSTS.path);
-    next.roads[action.edgeId] = playerId;
-    next.paths.push(action.edgeId);
+    placePiece(next, playerId, action.edgeId, 'road');
+    next.paths[action.edgeId] = [...(next.paths[action.edgeId] ?? []), playerId];
     tally(next, playerId, 'built', 'path');
     addLog(next, `${player.name} built a path.`, {
       kind: 'build',
@@ -110,7 +122,7 @@ export const cartographersHandlers: Pick<
     });
   },
 
-  /** Lodestone to step one tile's number toward 7 (chartedNumbers), or in Variant 2 add numbers (drawChart). */
+  /** Lodestone to step one tile's number toward 7 (chartedNumbers), or in Variant 1 add numbers (drawChart). */
   'chart-hex'({ next, player, random }, action) {
     needPhase(next, 'build');
     requireRule(chartHexes(next).includes(action.hexId), 'Choose a tile with a number that can still be charted.');

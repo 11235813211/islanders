@@ -1,4 +1,10 @@
-/* Cartographers Variant 2 has the longest button names: with labels shown on a mid-width screen, the buttons tighten to fit. */
+/* Points on networks that don't count, after the ones that do: 7+2. */
+.stranded-points {
+  opacity: 0.62;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+/* Cartographers Variant 1 has the longest button names: with labels shown on a mid-width screen, the buttons tighten to fit. */
 @media (min-width: 1025px) and (max-width: 1500px) {
   .table-actions.scouting {
     gap: 5px;

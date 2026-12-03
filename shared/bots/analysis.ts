@@ -33,7 +33,7 @@ export const pips = (n: number | null) => (n ? 6 - Math.abs(7 - n) : 0);
 /** Dice combinations (out of 36) a tile pays on: its own number plus any charted ones (Cartographers). */
 export const hexPips = (hex: Pick<Hex, 'number' | 'extra'>) => hexNumbers(hex).reduce((sum, n) => sum + pips(n), 0);
 
-/** Pips a tile's buildings still earn on, robber counted (it blocks the most likely number, or with `blocksAll`, Variant 2, all of them). */
+/** Pips a tile's buildings still earn on, robber counted (it blocks the most likely number, or with `blocksAll`, Variant 1, all of them). */
 export const paidPips = (hex: Pick<Hex, 'number' | 'extra'>, robbed: boolean, blocksAll = false) =>
   payingNumbers(hex, robbed, blocksAll).reduce((sum, n) => sum + pips(n), 0);
 

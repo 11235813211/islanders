@@ -4,7 +4,7 @@ import { upgradeDesign } from '../maps/numbers';
 import { playerRanges } from '../maps/types';
 import { developmentDeck, updateAwards } from '../rules';
 import { AUTO_ROLL_SECONDS, DEFAULT_SETTINGS } from '../settings';
-import type { CandyCargo, GameSettings, GameState } from '../types';
+import type { CandyCargo, GameSettings, GameState, UndoRecord } from '../types';
 import { loadCargo } from './candy';
 import { emptyDiceCounts, emptyStats } from './core';
 import { startHandGuess } from './hands';
@@ -321,6 +321,13 @@ const MIGRATIONS: Migration[] = [
   // 44 → 45: catastrophes.
   next => {
     next.pendingBurns ??= [];
+  },
+  // 45 → 46: Cartographers variants swap numbers (older rooms keep their rules), and paths may be shared.
+  next => {
+    next.settings.cartographersVariant = next.settings.cartographersVariant === 2 ? 1 : 2;
+    const states = [next, next.undo?.snapshot, ...(next.undoHistory ?? []).map((u: UndoRecord) => u.snapshot)];
+    for (const s of states)
+      if (Array.isArray(s?.paths)) s.paths = Object.fromEntries(s.paths.map((id: string) => [id, [s.roads[id]]]));
   },
 ];
 

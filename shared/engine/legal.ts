@@ -1,4 +1,4 @@
-import { scoutRules } from '../cartographers';
+import { isPath, PATHS_PER_EDGE, scoutRules } from '../cartographers';
 import { allPieces, crosses, edgeOpen, edgeOwners, ownEdges, pieceOn } from '../crossings';
 import type { KnightsBoard } from '../knights';
 import { chartedNumbers, hexNumbers, linksAnywhere, megacitySpots, victoryPoints } from '../rules';
@@ -13,6 +13,7 @@ import {
   terrainResource,
 } from '../seafaring';
 import { type GameState, type LegalMoves, type Player, RESOURCES, type Resource, type ResourceBag } from '../types';
+import { winnersTurn } from './after-win';
 import { burnNow, burnSites } from './catastrophe';
 import {
   BUILD_COSTS,
@@ -88,8 +89,22 @@ export function roadSites(state: RouteState, playerId: string, setup: boolean): 
     .filter(edge => {
       if (!edgeOpen(state, playerId, edge.id) || !isRoadEdge(state.board, edge.id)) return false;
       // A relay station or path is never crossed.
-      if (state.roads[edge.id] && (state.relays?.includes(edge.id) || state.paths?.includes(edge.id))) return false;
+      if (state.roads[edge.id] && state.relays?.includes(edge.id)) return false;
+      if (state.paths?.[edge.id]) return false;
       if (setup) return edge.a === state.lastSettlement || edge.b === state.lastSettlement;
+      return [edge.a, edge.b].some(id => reaches(state, playerId, id, 'road'));
+    })
+    .map(edge => edge.id);
+}
+
+/** Where a path may go: where a road could, or on an edge holding only another player's path. */
+export function pathSites(state: GameState, playerId: string): string[] {
+  return state.board.edges
+    .filter(edge => {
+      if (!isRoadEdge(state.board, edge.id)) return false;
+      const owners = edgeOwners(state, edge.id);
+      if (owners.length >= PATHS_PER_EDGE) return false;
+      if (owners.some(id => id === playerId || !isPath(state, id, edge.id))) return false;
       return [edge.a, edge.b].some(id => reaches(state, playerId, id, 'road'));
     })
     .map(edge => edge.id);
@@ -131,7 +146,7 @@ export function affordsSplit(hand: ResourceBag, resource: Resource): boolean {
   return RESOURCES.every(r => hand[r] >= cost[r]);
 }
 
-/** Tiles that can be charted: producing land with room for another step (see chartedNumbers), or in Variant 2 not charted yet. */
+/** Tiles that can be charted: producing land with room for another step (see chartedNumbers), or in Variant 1 not charted yet. */
 export function chartHexes(state: Pick<GameState, 'board' | 'settings'>): string[] {
   return state.board.hexes
     .filter(hex => {
@@ -282,6 +297,8 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
     shipMoves: {},
     development: false,
   };
+  if (state.phase === 'finished' && state.winnerId === selfId && state.players.some(p => p.id === selfId))
+    return legalMoves(winnersTurn(state), selfId);
   const player = state.players.find(candidate => candidate.id === selfId);
   if (!player || getActivePlayerId(state) !== selfId || state.pausedAt !== null) return legal;
   const pieces = pieceCounts(state, selfId);
@@ -315,8 +332,7 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
     if (pieces.relays < limits.relays && canAfford(player, BUILD_COSTS.relay)) legal.relays = relaySites(state, selfId);
     const cartographers = cartographersRules(state);
     const scouting = cartographers && scoutRules(state);
-    if (scouting && canAfford(player, BUILD_COSTS.path))
-      legal.paths = roadSites(state, selfId, false).filter(id => !edgeOwners(state, id).length);
+    if (scouting && canAfford(player, BUILD_COSTS.path)) legal.paths = pathSites(state, selfId);
     if (scouting && canAfford(player, BUILD_COSTS.watchtower))
       legal.watchtowers = state.relays.filter(id => state.roads[id] === selfId && !state.watchtowers.includes(id));
     if (cartographers && !scouting && canAfford(player, BUILD_COSTS.megacity))

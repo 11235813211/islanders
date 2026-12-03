@@ -132,16 +132,26 @@ const LODESTONE: HelpSection = {
   ],
 };
 
-/** Cartographers Variant 2 (admins pick the variant; see shared/cartographers.ts). */
+/** Cartographers Variant 1 (admins pick the variant; see shared/cartographers.ts). */
 function scouting(view: GameView): HelpSection[] {
   return [
     LODESTONE,
+    {
+      tab: 'cartographers',
+      title: 'Two networks',
+      lines: [
+        'A network is your settlements, cities, and watchtowers joined by your roads and ships. Paths don’t join anything, and another player’s building cuts a network.',
+        'Only your best two networks count. 7+2 means 7 points count and 2 don’t.',
+        'Cards, awards, and bonus points always count.',
+      ],
+    },
     {
       tab: 'cartographers',
       title: 'Paths',
       lines: [
         'Cost: 1 lodestone. A temporary road: build on from it, or settle at its end.',
         'It does not count for Longest Road and uses no road piece.',
+        'Two players’ paths may share an edge. A path may not share with a road or anything else.',
         'All your paths disappear when you next build a settlement, city, lookout, or watchtower. What you built stays.',
       ],
     },
@@ -159,9 +169,9 @@ function scouting(view: GameView): HelpSection[] {
       tab: 'cartographers',
       title: 'Watchtowers',
       lines: [
-        'Cost: 2 lodestone, 2 grain, 1 wool. Upgrades one of your lookouts. 1 point.',
-        'It earns 2 cards from the tile on each side and 1 from the tile at each end.',
-        'Beside a desert or water it earns 3 from the other side instead of 2.',
+        'Cost: 2 lodestone, 1 grain, 1 wool. Upgrades one of your lookouts. 1 point.',
+        'It earns 1 card from each of the four tiles around it: both sides and both ends.',
+        'Beside a desert or water it earns 2 from the other side.',
       ],
     },
     {

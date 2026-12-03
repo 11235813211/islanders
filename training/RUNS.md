@@ -77,6 +77,12 @@ _Nothing running._
 - **Setup:** `select` of trainSpot 0.6 / 0.85 / 1.1 vs 0 (trains ignored), 600 rotated seeds, `--settings '{"christmasCandy":true,"candyTrains":true}'`, field Intermediate. A 60-seed smoke run gave +35 ±4.7 pp for 0.85.
 - **Result (2026-11-27, 600 seeds × 4 arms, about 15 minutes):** 0.85 won **76.9%** vs 48.6% ignoring trains (**+26.78 ±1.43 pp** paired); 1.1 +27.42, 0.6 +21.89. Shipped at 0.85. [Write-up](analysis/2026-11-27-candy-train-stops.md). Standard `eval --games 2000` (no candy) after the change: 58.9% ±1.1% (×1.98), same as before.
 
+### Check after making the lookout rules the Cartographers standard
+
+- **Why:** Cartographers maps now play lookouts, watchtowers, paths, one-time charts, and the two-network points rule by default (the variants swapped numbers: "Variant 2" in the entry below is now Variant 1); confirm Advanced still beats Intermediate.
+- **Result (2026-12-03, `eval --games 2000`, a few minutes on a busy machine):** Advanced won **62.8% ±1.1%** against a fair 30.0% (×2.10), 1051 ms per game. 62.3% before, over the full map mix, so this says nothing about Cartographers maps alone. The same 0.4% unfinished, on `new-base-board-331r`.
+  Bots don't plan around the two-network rule, beyond not pathing to a third network.
+
 ### Check after adding Cartographers Variant 2 and bot personalities
 
 - **Why:** Variant 2 (lookouts, watchtowers, paths) and the admin-only "Lodestone" personality touch income, robber, and Cartographers code every bot shares; confirm the default rules and the standard bot play as before.

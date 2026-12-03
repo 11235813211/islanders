@@ -561,9 +561,9 @@ export interface GameState {
   relays: string[];
   /** Cartographers: corners whose city is a megacity (3 cards a number, 3 points). */
   megacities: string[];
-  /** Cartographers Variant 2: edges in `roads` that are temporary paths. */
-  paths: string[];
-  /** Cartographers Variant 2: edges in `relays` upgraded to watchtowers. */
+  /** Cartographers Variant 1: temporary paths, as edge → who has one there (each also in `roads` or `crossings`). */
+  paths: Record<string, string[]>;
+  /** Cartographers Variant 1: edges in `relays` upgraded to watchtowers. */
   watchtowers: string[];
   /** Cities & Knights (null without it). Decks and progress hands are hidden; see getView. */
   ck: KnightsState | null;
@@ -637,8 +637,10 @@ export interface PublicPlayer {
   relaysLeft: number;
   /** Cartographers: megacities this player has. */
   megacities: number;
-  /** Cartographers Variant 2: watchtowers this player has. */
+  /** Cartographers Variant 1: watchtowers this player has. */
   watchtowers: number;
+  /** Cartographers Variant 1: points not counted, on networks beyond this player's best two. */
+  strandedPoints: number;
   settlementsLeft: number;
   citiesLeft: number;
   /** Cities & Knights: city walls, and knights of each rank, the player may have in all. */
@@ -673,7 +675,7 @@ export interface LegalMoves {
   splitHexes: string[];
   /** Cartographers: your cities that can become megacities now. */
   megacities: string[];
-  /** Cartographers Variant 2: edges for a path, and your lookouts that can become watchtowers now. */
+  /** Cartographers Variant 1: edges for a path, and your lookouts that can become watchtowers now. */
   paths: string[];
   watchtowers: string[];
   /** A catastrophe is yours to handle: your buildings that may burn. */
@@ -724,7 +726,7 @@ export interface GameView {
   routeOf: Record<string, number>;
   relays: string[];
   megacities: string[];
-  paths: string[];
+  paths: Record<string, string[]>;
   watchtowers: string[];
   /** Cartographers rules are in play: lodestone, relay stations, charts, and splits. */
   cartographers: boolean;

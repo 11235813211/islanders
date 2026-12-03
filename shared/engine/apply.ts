@@ -4,9 +4,10 @@ import { CHOICE_SECONDS, TUNING } from '../default-settings';
 import type { BoardDesign } from '../maps/types';
 import { choiceMs, type ShortChoice, timedChoosers, timeFactor, updateAwards, victoryPoints } from '../rules';
 import type { GameAction, GameState } from '../types';
+import { backToFinished, playsOn, winnersTurn } from './after-win';
 import { boardPickHandlers } from './board-pick';
 import { candyHandlers, startCandyClocks } from './candy';
-import { cartographersHandlers } from './cartographers';
+import { cartographersHandlers, prunePaths } from './cartographers';
 import { catastropheHandlers, startCatastrophe } from './catastrophe';
 import { type ActionContext, addLog, cloneState, getActivePlayerId, type Handlers, requireRule } from './core';
 import { developmentHandlers } from './development';
@@ -198,10 +199,11 @@ export function applyAction(
     state.players.some(player => player.id === playerId),
     'You are not a player in this room.',
   );
-  if (!ALWAYS.has(action.type)) requireRule(state.phase !== 'finished', 'This game has finished.');
-  if (!OFF_TURN.has(action.type)) requireRule(getActivePlayerId(state) === playerId, 'Wait for your turn.');
+  const after = playsOn(state, playerId, action.type);
+  if (!ALWAYS.has(action.type)) requireRule(after || state.phase !== 'finished', 'This game has finished.');
+  if (!after && !OFF_TURN.has(action.type)) requireRule(getActivePlayerId(state) === playerId, 'Wait for your turn.');
 
-  const next = cloneState(state);
+  const next = cloneState(after ? winnersTurn(state) : state);
   const ctx: ActionContext = {
     state,
     next,
@@ -212,7 +214,8 @@ export function applyAction(
     design: context.design,
   };
   (HANDLERS[action.type] as (ctx: ActionContext, action: GameAction) => void)(ctx, action);
-  afterAction(state, next, playerId, action, now);
+  if (after) afterWin(state, next, now);
+  else afterAction(state, next, playerId, action, now);
   return next;
 }
 
@@ -246,6 +249,24 @@ const PICKING: Partial<Record<GameState['phase'], ShortChoice>> = {
   catastrophe: 'burn',
 };
 
+/** Drop marks whose piece is gone: cities, roads, and what stood on them can be taken away. */
+function pruneMarks(next: GameState): void {
+  next.megacities = next.megacities.filter(id => next.buildings[id]?.kind === 'city');
+  next.relays = next.relays.filter(id => next.roads[id]);
+  prunePaths(next);
+  next.watchtowers = next.watchtowers.filter(id => next.relays.includes(id));
+}
+
+/** Bookkeeping for the winner's moves after the game: the score follows, the result stays. */
+function afterWin(state: GameState, next: GameState, now: number): void {
+  pruneMarks(next);
+  updateAwards(next);
+  updatePeaks(next);
+  backToFinished(state, next);
+  next.updatedAt = now;
+  next.version++;
+}
+
 /** Bookkeeping shared by every move: awards, winning, trade validity, clocks, and undo history. */
 function afterAction(state: GameState, next: GameState, playerId: string, action: GameAction, now: number): void {
   if (next.phase === 'robber' && !legalMoves(next, getActivePlayerId(next)!).robberHexes.length) {
@@ -253,12 +274,7 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
     addLog(next, 'No legal robber destination is available.');
   }
   pruneMapProposals(next);
-  // A megacity's mark goes with its city (barbarians, eruptions, and cards can take the city away).
-  next.megacities = next.megacities.filter(id => next.buildings[id]?.kind === 'city');
-  // A card can take any road away, with whatever stood on it.
-  next.relays = next.relays.filter(id => next.roads[id]);
-  next.paths = next.paths.filter(id => next.roads[id]);
-  next.watchtowers = next.watchtowers.filter(id => next.relays.includes(id));
+  pruneMarks(next);
   updateAwards(next);
   updatePeaks(next);
   startCatastrophe(next);

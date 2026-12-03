@@ -1,22 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { checkAdminAction } from '../server/admin-actions';
 import { chooseBotAction } from '../shared/bots';
-import { CARTOGRAPHERS_VARIANTS, drawChart, stationShares } from '../shared/cartographers';
+import { drawChart, scoutRules, stationShares } from '../shared/cartographers';
+import { edgeOwners } from '../shared/crossings';
 import { applyAction, getActivePlayerId, getView, normalizeGame } from '../shared/engine';
 import { pieceCounts } from '../shared/engine/core';
 import { produce } from '../shared/engine/production';
 import { BUILTIN_BOARDS } from '../shared/maps';
+import { networkPoints } from '../shared/networks';
 import { longestRoad, victoryPoints } from '../shared/rules';
 import { boardIndex, isProducing } from '../shared/seafaring';
 import type { GameState, Hex } from '../shared/types';
 import { playBotGame } from './bot-harness';
 import { act, cartographersGame, conserved, grant, hexOf, seaLobby, seeded, TEST_NOW } from './fixtures';
 
-// Cartographers Variant 2: lookouts, watchtowers, paths, one-time charts, and who may choose it.
+// Cartographers Variant 1: lookouts, watchtowers, paths, one-time charts, and who may choose it.
 
 function scoutGame(): GameState {
   const g = cartographersGame();
-  g.settings.cartographersVariant = 2;
+  g.settings.cartographersVariant = 1;
   g.buildings = {};
   g.roads = {};
   return g;
@@ -54,11 +56,11 @@ describe('lookouts and watchtowers', () => {
     expect(stationShares(g, lookoutOn(g, barrenSide).edge.id).map(([, n]) => n)).toEqual([2]);
   });
 
-  it('a watchtower earns 2 from each side (3 from an only side) and 1 from each paying end', () => {
+  it('a watchtower earns 1 from each side (2 from an only side) and 1 from each paying end', () => {
     const g = scoutGame();
     for (const [fits, each] of [
-      [inland, 2],
-      [barrenSide, 3],
+      [inland, 1],
+      [barrenSide, 2],
     ] as const) {
       const { edge, sides } = lookoutOn(g, fits);
       g.watchtowers = [edge.id];
@@ -71,10 +73,10 @@ describe('lookouts and watchtowers', () => {
     }
   });
 
-  it('upgrading costs 2 lodestone, 2 grain, 1 wool and gives a point; the robber stops it', () => {
+  it('upgrading costs 2 lodestone, 1 grain, 1 wool and gives a point; the robber stops it', () => {
     const g = scoutGame();
     const { edge, sides } = lookoutOn(g, inland);
-    grant(g, 'p0', { lodestone: 2, wheat: 2, sheep: 1 });
+    grant(g, 'p0', { lodestone: 2, wheat: 1, sheep: 1 });
     const before = victoryPoints(g, 'p0');
     const next = act(g, 'p0', { type: 'build-watchtower', edgeId: edge.id });
     expect(victoryPoints(next, 'p0')).toBe(before + 1);
@@ -85,7 +87,7 @@ describe('lookouts and watchtowers', () => {
     const paid = Object.values(produce(structuredClone(next), hex.number!).p0!).reduce((a, b) => a + b, 0);
     next.robber = hex.id;
     const robbed = Object.values(produce(next, hex.number!).p0 ?? {}).reduce((a, b) => a + b, 0);
-    expect(paid - robbed).toBeGreaterThanOrEqual(2);
+    expect(paid - robbed).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -101,7 +103,7 @@ describe('paths', () => {
     const far = [index.edge.get(path)!.a, index.edge.get(path)!.b].find(v => v !== road.b)!;
     expect(getView(built, 'p0').legal.settlements).toContain(far);
     const settled = act(built, 'p0', { type: 'build-settlement', vertexId: far });
-    expect(settled.paths).toEqual([]);
+    expect(settled.paths).toEqual({});
     expect(settled.roads).toEqual({ [road.id]: 'p0' });
     expect(settled.buildings[far]).toEqual({ playerId: 'p0', kind: 'settlement' });
     expect(conserved(settled)).toBe(true);
@@ -112,11 +114,99 @@ describe('paths', () => {
     const { road, index } = townAndRoad(g);
     const [mine, theirs] = index.vertex.get(road.b)!.edgeIds.filter(id => id !== road.id);
     Object.assign(g.roads, { [mine!]: 'p0', [theirs!]: 'p1' });
-    g.paths = [mine!, theirs!];
+    g.paths = { [mine!]: ['p0'], [theirs!]: ['p1'] };
     grant(g, 'p0', { wheat: 2, ore: 3 });
     const next = act(g, 'p0', { type: 'build-city', vertexId: road.a });
-    expect(next.paths).toEqual([theirs]);
+    expect(next.paths).toEqual({ [theirs!]: ['p1'] });
     expect(next.roads[mine!]).toBeUndefined();
+  });
+});
+
+describe('shared paths', () => {
+  it('two players may path one edge, each keeping their own; a third and roads may not', () => {
+    const g = scoutGame();
+    const { road, index } = townAndRoad(g);
+    const [edge, rival] = index.vertex.get(road.b)!.edgeIds.filter(id => id !== road.id);
+    const far = (id: string) => [index.edge.get(id)!.a, index.edge.get(id)!.b].find(v => v !== road.b)!;
+    const beyond = index.vertex.get(far(edge!))!.edgeIds.filter(id => id !== edge);
+    g.roads[rival!] = 'p1';
+    g.roads[beyond[0]!] = 'p1';
+    g.roads[edge!] = 'p0';
+    g.paths = { [edge!]: ['p0'] };
+    grant(g, 'p1', { lodestone: 1, wood: 1, brick: 1 });
+    g.turnIndex = 1;
+    expect(getView(g, 'p1').legal.roads).not.toContain(edge);
+    const shared = act(g, 'p1', { type: 'build-path', edgeId: edge! });
+    expect(shared.paths[edge!]).toEqual(['p0', 'p1']);
+    expect(longestRoad(shared, 'p1')).toBe(longestRoad(g, 'p1'));
+    grant(shared, 'p1', { lodestone: 1 });
+    expect(getView(shared, 'p1').legal.paths).not.toContain(edge);
+    // p0's next building clears only p0's.
+    shared.turnIndex = 0;
+    grant(shared, 'p0', { wheat: 2, ore: 3 });
+    const cleared = act(shared, 'p0', { type: 'build-city', vertexId: road.a });
+    expect(cleared.paths).toEqual({ [edge!]: ['p1'] });
+    expect(edgeOwners(cleared, edge!)).toEqual(['p1']);
+  });
+});
+
+describe('networks', () => {
+  /** p0 with a city and two lone settlements, far apart. */
+  function spread() {
+    const g = scoutGame();
+    const index = boardIndex(g.board);
+    const corners = g.board.vertices.filter(v =>
+      v.hexIds.some(id => isProducing(index.hex.get(id)!.terrain) && v.edgeIds.length > 1),
+    );
+    const apart = (v: { x: number; y: number }, w: { x: number; y: number }) => Math.hypot(v.x - w.x, v.y - w.y) > 100;
+    const picked: typeof corners = [];
+    for (const v of corners) if (picked.length < 3 && picked.every(w => apart(v, w))) picked.push(v);
+    picked.forEach((v, i) => {
+      g.buildings[v.id] = { playerId: 'p0', kind: i ? 'settlement' : 'city' };
+    });
+    return { g, picked: picked.map(v => v.id), index };
+  }
+
+  it('only the best two count; the rest show apart', () => {
+    const { g } = spread();
+    expect(networkPoints(g, 'p0')).toEqual([2, 1, 1]);
+    expect(victoryPoints(g, 'p0')).toBe(3);
+    expect(getView(g, 'p1').players[0]).toMatchObject({ publicPoints: 3, strandedPoints: 1 });
+    g.settings.cartographersVariant = 2;
+    expect(victoryPoints(g, 'p0')).toBe(4);
+  });
+
+  it('roads join them, paths do not, and another player’s building cuts them', () => {
+    const { g, picked, index } = spread();
+    // The shortest way between two of p0's buildings.
+    const from = new Map<string, string | null>([[picked[0]!, null]]);
+    const queue = [picked[0]!];
+    while (queue.length && !from.has(picked[1]!)) {
+      const v = queue.shift()!;
+      for (const id of index.vertex.get(v)!.edgeIds) {
+        const edge = index.edge.get(id)!;
+        const to = edge.a === v ? edge.b : edge.a;
+        if (from.has(to)) continue;
+        from.set(to, id);
+        queue.push(to);
+      }
+    }
+    const way: string[] = [];
+    const corners: string[] = [];
+    for (let v = picked[1]!; from.get(v); ) {
+      const edge = index.edge.get(from.get(v)!)!;
+      way.push(edge.id);
+      v = edge.a === v ? edge.b : edge.a;
+      corners.push(v);
+    }
+    for (const id of way) g.roads[id] = 'p0';
+    expect(networkPoints(g, 'p0')).toEqual([3, 1]);
+    expect(victoryPoints(g, 'p0')).toBe(4);
+    g.buildings[corners[0]!] = { playerId: 'p1', kind: 'settlement' };
+    expect(networkPoints(g, 'p0')).toEqual([2, 1, 1]);
+    delete g.buildings[corners[0]!];
+    g.paths = { [way[0]!]: ['p0'] };
+    expect(networkPoints(g, 'p0')).toEqual([2, 1, 1]);
   });
 });
 
@@ -134,14 +224,14 @@ describe('charts', () => {
     expect([...sizes].sort()).toEqual([1, 2]);
   });
 
-  it('cost 2 lodestone, once per tile, and the robber then blocks every number', () => {
+  it('cost 3 lodestone, once per tile, and the robber then blocks every number', () => {
     const g = scoutGame();
     const hex = hexOf(g, 'wheat');
-    grant(g, 'p0', { lodestone: 1 });
+    grant(g, 'p0', { lodestone: 2 });
     expect(getView(g, 'p0').legal.chartHexes).toEqual([]);
     grant(g, 'p0', { lodestone: 3 });
     const next = act(g, 'p0', { type: 'chart-hex', hexId: hex.id });
-    expect(next.players[0]!.resources.lodestone).toBe(g.players[0]!.resources.lodestone - 2);
+    expect(next.players[0]!.resources.lodestone).toBe(g.players[0]!.resources.lodestone - 3);
     expect(getView(next, 'p0').legal.chartHexes).not.toContain(hex.id);
     const charted = boardIndex(next.board).hex.get(hex.id)!;
     next.buildings[hex.vertexIds[0]!] = { playerId: 'p0', kind: 'city' };
@@ -166,33 +256,37 @@ describe('choosing a variant', () => {
 
   it('only admins may change the variant or a personality', () => {
     const personality = { type: 'set-bot-personality', playerId: 'p1', personality: 'lodestone' } as const;
-    for (const action of [configure(2), personality]) {
+    for (const action of [configure(1), personality]) {
       expect(() => checkAdminAction(false, lobby, action)).toThrow('Only an admin');
       expect(() => checkAdminAction(true, lobby, action)).not.toThrow();
     }
     // Other settings are sent along with the variant the room already has.
-    expect(() => checkAdminAction(false, lobby, configure(1))).not.toThrow();
+    expect(() => checkAdminAction(false, lobby, configure(2))).not.toThrow();
   });
 
-  it('rooms saved before variants play Variant 1', () => {
-    const old = structuredClone(lobby) as unknown as Record<string, unknown> & GameState;
-    old.schemaVersion = 43;
-    delete (old as Partial<GameState>).paths;
-    delete (old as Partial<GameState>).watchtowers;
-    delete (old.settings as Partial<GameState['settings']>).cartographersVariant;
-    const up = normalizeGame(old, TEST_NOW);
-    expect(up.settings.cartographersVariant).toBe(1);
-    expect([up.paths, up.watchtowers]).toEqual([[], []]);
-    expect(CARTOGRAPHERS_VARIANTS[1].label).toBe('Variant 1');
+  it('older rooms keep their rules: the numbers swapped, and paths moved', () => {
+    const old = (variant: 1 | 2 | undefined) => {
+      const g = structuredClone(lobby) as unknown as Record<string, unknown> & GameState;
+      g.schemaVersion = 45;
+      g.settings.cartographersVariant = variant as 1 | 2;
+      g.roads = { e1: 'p0' };
+      (g as Record<string, unknown>).paths = ['e1'];
+      return normalizeGame(g, TEST_NOW);
+    };
+    expect(old(undefined).settings.cartographersVariant).toBe(2);
+    expect(old(1).settings.cartographersVariant).toBe(2);
+    expect(old(2).settings.cartographersVariant).toBe(1);
+    expect(old(2).paths).toEqual({ e1: ['p0'] });
+    expect(scoutRules({ settings: { cartographersVariant: 1 } })).toBe(true);
   });
 });
 
 describe('bots', () => {
-  it('finish a Variant 2 game and use the new pieces', { timeout: 20_000 }, () => {
+  it('finish a Variant 1 game and use the new pieces', { timeout: 20_000 }, () => {
     const design = BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!;
     const built: Record<string, number> = {};
     const g = playBotGame(['advanced', 'intermediate', 'advanced'], 1, 9000, design, undefined, {
-      cartographersVariant: 2,
+      cartographersVariant: 1,
     });
     expect(g.phase).toBe('finished');
     for (const s of Object.values(g.stats))

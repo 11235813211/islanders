@@ -56,7 +56,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   volcanoDice: 'balanced',
   // Cartographers: gold fields and volcanoes may be charted too: true or false.
   chartSpecial: true,
-  // Cartographers rules variant: 1 or 2 (shared/cartographers.ts). Only admins can change it in a room.
+  // Cartographers rules variant: 1 (standard) or 2 (shared/cartographers.ts). Only admins can change it in a room.
   cartographersVariant: 1,
   // Cities & Knights: true or false. Turning it on in the lobby also sets points to win to 13.
   citiesKnights: false,

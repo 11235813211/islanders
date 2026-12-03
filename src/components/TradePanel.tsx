@@ -116,6 +116,7 @@ const ALL: Tradable[] = [...RESOURCES, 'discovery'];
  */
 export default function TradeComposer({
   view,
+  bankOnly,
   draft,
   setDraft,
   busy,
@@ -123,6 +124,8 @@ export default function TradeComposer({
   close,
 }: {
   view: GameView;
+  /** The winner playing on after the game: the bank is the only one left to trade with. */
+  bankOnly?: boolean;
   draft: TradeDraft;
   setDraft: (draft: TradeDraft) => void;
   busy: boolean;
@@ -137,7 +140,7 @@ export default function TradeComposer({
   const specialBank = specialTradeOpen(view, view.activePlayerId, view.selfId);
   const trading = (view.phase === 'build' || specialBank) && view.pausedAt === null;
   const full = view.tradeOffers.filter(o => o.fromId === view.selfId).length >= MAX_OPEN_OFFERS;
-  const active = countering ? !!offer && trading : trading && !full && !specialBank;
+  const active = countering ? !!offer && trading : trading && !full && !specialBank && !bankOnly;
   const valid =
     bagTotal(give) > 0 &&
     bagTotal(want) > 0 &&

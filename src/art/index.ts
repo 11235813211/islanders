@@ -19,21 +19,21 @@ import { cartographers as splitCartographers } from './v16/cartographers';
 import { knights as fallbackKnights } from './v18/knights';
 import { MegacityPiece as fallbackMegacity } from './v19/pieces';
 import { art as christmasPack } from './v20';
-import { art } from './v25';
-import { CandyTile } from './v25/christmas/candy-tiles';
-import { Lookout as fallbackLookout, Path as fallbackPath, Watchtower as fallbackWatchtower } from './v25/lookouts';
+import { art } from './v26';
+import { CandyTile } from './v26/christmas/candy-tiles';
+import { Lookout as fallbackLookout, Path as fallbackPath, Watchtower as fallbackWatchtower } from './v26/lookouts';
 
-export type { Frame, SeaTileKind } from './types';
-export { CandyTile } from './v25/christmas/candy-tiles';
-export { TRAIN_COLORS } from './v25/christmas/junctions';
-export { RAIL_OFFSET } from './v25/christmas/rail-geometry';
+export type { EdgePieceProps, Frame, SeaTileKind } from './types';
+export { CandyTile } from './v26/christmas/candy-tiles';
+export { TRAIN_COLORS } from './v26/christmas/junctions';
+export { RAIL_OFFSET } from './v26/christmas/rail-geometry';
 export {
   CandyRailways,
   designTracks,
   type RailRoad,
   type RailTrack,
   trainInFront,
-} from './v25/christmas/train';
+} from './v26/christmas/train';
 export const ART_VERSION = art.version;
 export const ROAD_INSET = art.roadInset ?? 0.19;
 export const { ArtDefs, SeaBackdrop, HexTile, NumberToken, Road, BuildingPiece, SeaDecorations } = art;
@@ -43,7 +43,7 @@ export const CARTOGRAPHERS: CartographersArt =
 /** Split seams and peek veils: the active version's, or v16's for versions made before them. */
 export const SplitSeam = CARTOGRAPHERS.SplitSeam ?? splitCartographers.SplitSeam!;
 export const PeekVeil = CARTOGRAPHERS.PeekVeil ?? splitCartographers.PeekVeil!;
-/** Cartographers Variant 2 pieces: the active version's, or v25's for versions made before them. */
+/** Cartographers Variant 1 pieces: the active version's, or v25's for versions made before them. */
 export const Lookout = CARTOGRAPHERS.Lookout ?? fallbackLookout;
 export const Watchtower = CARTOGRAPHERS.Watchtower ?? fallbackWatchtower;
 export const Path = CARTOGRAPHERS.Path ?? fallbackPath;

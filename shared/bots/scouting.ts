@@ -1,6 +1,7 @@
 import { stationShares } from '../cartographers';
 import { BUILD_COSTS } from '../engine/core';
 import { relaySpots } from '../engine/legal';
+import { COUNTED_NETWORKS, networkPoints } from '../networks';
 import { hexNumbers } from '../rules';
 import { boardIndex } from '../seafaring';
 import { type GameAction, type GameView, RESOURCES } from '../types';
@@ -8,7 +9,7 @@ import { bestRelay, givesLodestone, relayMove, tradeToward } from './cartographe
 import { chartMove, settleable, type TileTuning, tileDots } from './charting';
 
 /**
- * Cartographers Variant 2 for every bot level, kept simple: a watchtower when it can, a path that
+ * Cartographers Variant 1 for every bot level, kept simple: a watchtower when it can, a path that
  * opens a settlement it can already pay for, a chart or lookout with the lodestone left over.
  */
 
@@ -30,6 +31,8 @@ function watchtowerMove(view: GameView): GameAction | null {
 function pathMove(view: GameView): GameAction | null {
   const self = view.players.find(p => p.id === view.selfId)!;
   const affordable = RESOURCES.every(r => view.hand[r] >= BUILD_COSTS.settlement[r]);
+  // Paths join nothing: a settlement at one's end counts only as one of the networks that do.
+  if (networkPoints(view, view.selfId).length >= COUNTED_NETWORKS) return null;
   if (!affordable || !self.settlementsLeft || view.legal.settlements.length) return null;
   const index = boardIndex(view.board);
   const relayEnd = (v: string) => index.vertex.get(v)!.edgeIds.some(id => view.relays.includes(id));
@@ -52,7 +55,7 @@ export function scoutUse(view: GameView): 'watchtower' | 'relay' | null {
   return self.relaysLeft && bestRelay(view, relaySpots(view, view.selfId)) ? 'relay' : null;
 }
 
-/** A bot's own turn under Variant 2, given what its level planned. */
+/** A bot's own turn under Variant 1, given what its level planned. */
 export function scoutTurn(view: GameView, planned: GameAction, tuning: TileTuning): GameAction {
   const first = watchtowerMove(view) ?? pathMove(view);
   if (first) return first;

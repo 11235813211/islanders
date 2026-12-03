@@ -23,7 +23,7 @@ import {
  * Pay out a roll. Resource tiles pay cards (if the bank can't cover everyone owed a resource,
  * nobody gets it unless only one player is owed). Gold fields, volcanoes, and split tiles leave
  * each owner a choice (state.pendingGold, state.pendingSplit); jungles pay discoveries. Relay
- * stations collect even under the robber, which blocks only a tile's most likely number (Variant 2: the whole tile, for everyone).
+ * stations collect even under the robber, which blocks only a tile's most likely number (Variant 1: the whole tile, for everyone).
  */
 export function produce(state: GameState, total: number): Record<string, ResourceBag> {
   const demand = new Map<string, ResourceBag>(state.players.map(player => [player.id, emptyBag()]));
@@ -44,7 +44,7 @@ export function produce(state: GameState, total: number): Record<string, Resourc
     const resource = terrainResource(hex.terrain);
     const owed: [string, number, boolean][] = [
       ...hex.vertexIds.flatMap(id => buildingShare(state, id, paid)),
-      // Relay stations earn under the robber too, except in Variant 2 (its lookouts and watchtowers don't).
+      // Relay stations earn under the robber too, except in Variant 1 (its lookouts and watchtowers don't).
       ...(relays.get(hex.id) ?? []).map(([owner, share]): [string, number, boolean] => [
         owner,
         share * (scoutRules(state) ? paid : all),

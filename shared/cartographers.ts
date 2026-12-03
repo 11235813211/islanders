@@ -3,25 +3,25 @@ import type { Board, GameSettings, Hex } from './types';
 
 /**
  * Variants of the Cartographers rules, for trying out changes side by side. Only admins see or
- * change the choice (server/room.ts); every other room plays Variant 1. To add one: list it here
+ * change the choice (server/room.ts); every other room plays Variant 1, the standard rules. To add one: list it here
  * and branch on it where the rule lives.
  */
 export const CARTOGRAPHERS_VARIANTS = {
   1: {
     label: 'Variant 1',
-    description: 'Relay stations, charts that step toward 7, splits, peeks, and megacities.',
+    description:
+      'Lookouts, watchtowers, and temporary paths. A chart adds 5 random dots, once per tile. Your best 2 networks count. The robber blocks the whole tile.',
   },
   2: {
     label: 'Variant 2',
-    description:
-      'Lookouts, watchtowers, and temporary paths. A chart adds 5 random dots, once per tile. The robber blocks the whole tile. No splits, peeks, or megacities.',
+    description: 'Relay stations, charts that step toward 7, splits, peeks, and megacities.',
   },
 } as const;
 export type CartographersVariant = keyof typeof CARTOGRAPHERS_VARIANTS;
 
-/** Variant 2: lookouts (its relay stations), watchtowers, paths, and one-time charts. */
+/** Variant 1: lookouts (its relay stations), watchtowers, paths, and one-time charts. */
 export const scoutRules = (state: { settings: Pick<GameSettings, 'cartographersVariant'> }): boolean =>
-  state.settings.cartographersVariant === 2;
+  state.settings.cartographersVariant === 1;
 
 /** What a route piece that collects stands on. */
 interface StationState {
@@ -35,8 +35,8 @@ const barren = (hex: Hex) => !isProducing(hex.terrain) && hex.terrain !== 'fog';
 
 /**
  * Cards a relay station, lookout, or watchtower earns from each tile when its number rolls.
- * Variant 1: 1 from each side. Variant 2: a lookout gets 1 from each side (2 from its only paying
- * side, beside a desert or water); a watchtower 2 (3), and 1 from the tile at each end.
+ * Variant 2: 1 from each side. Variant 1: 1 from each side (2 from its only paying side, beside a
+ * desert or water), and for a watchtower also 1 from the tile at each end.
  */
 export function stationShares(state: StationState, edgeId: string): [Hex, number][] {
   const index = boardIndex(state.board);
@@ -45,7 +45,7 @@ export function stationShares(state: StationState, edgeId: string): [Hex, number
   const tower = state.watchtowers.includes(edgeId);
   const paying = sides.filter(hex => !barren(hex));
   // A side off the board's edge is water too, so one paying side is alone either way.
-  const each = (tower ? 2 : 1) + (paying.length === 1 ? 1 : 0);
+  const each = paying.length === 1 ? 2 : 1;
   const shares: [Hex, number][] = paying.map(hex => [hex, each]);
   if (!tower) return shares;
   const edge = index.edge.get(edgeId)!;
@@ -57,7 +57,7 @@ export function stationShares(state: StationState, edgeId: string): [Hex, number
   return shares;
 }
 
-/** Dots a Variant 2 chart adds. */
+/** Dots a Variant 1 chart adds. */
 export const SCOUT_CHART_DOTS = 5;
 const CHART_SINGLES = [[6], [8]];
 const CHART_PAIRS = [
@@ -65,9 +65,16 @@ const CHART_PAIRS = [
   ...[4, 10].flatMap(a => [3, 11].map(b => [a, b])),
 ];
 
-/** The numbers a Variant 2 chart adds: one or two of them (even odds), five dots in all, none the tile has. */
+/** The numbers a Variant 1 chart adds: one or two of them (even odds), five dots in all, none the tile has. */
 export function drawChart(numbers: readonly number[], random: () => number): number[] {
   const from = random() < 0.5 ? CHART_SINGLES : CHART_PAIRS;
   const open = from.filter(set => set.every(n => !numbers.includes(n)));
   return open[Math.floor(random() * open.length)]!;
 }
+
+/** Players whose paths may share one edge. */
+export const PATHS_PER_EDGE = 2;
+
+/** Whether this player's piece on an edge is a temporary path. */
+export const isPath = (state: { paths?: Record<string, string[]> }, playerId: string, edgeId: string): boolean =>
+  !!state.paths?.[edgeId]?.includes(playerId);

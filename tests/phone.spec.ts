@@ -230,6 +230,7 @@ test('the scoreboard fold button sits in the header row, clear of the first name
 test('a Cartographers game: the build bar fits its buttons, each easy to tap', async ({ page }) => {
   const g = seaSettled(BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!, 3);
   g.testMode = true;
+  g.settings.cartographersVariant = 2;
   g.phase = 'build';
   g.rollDeadline = null;
   g.turnDeadline = Date.now() + 120_000;
@@ -264,6 +265,7 @@ test('a Cartographers game: the build bar fits its buttons, each easy to tap', a
 test('the split panel fits a phone and its buttons are reachable', async ({ page }) => {
   const g = seaSettled(BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!, 3);
   g.testMode = true;
+  g.settings.cartographersVariant = 2;
   g.phase = 'build';
   g.rollDeadline = null;
   g.turnDeadline = Date.now() + 120_000;
@@ -288,6 +290,7 @@ test('Cartographers with fog: the Peek button fits the bar, and peeked tiles sho
 }) => {
   const g = seaSettled(BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!, 3);
   g.testMode = true;
+  g.settings.cartographersVariant = 2;
   g.phase = 'build';
   g.rollDeadline = null;
   g.turnDeadline = Date.now() + 120_000;

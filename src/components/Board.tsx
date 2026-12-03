@@ -1,5 +1,5 @@
-import { type CSSProperties, useEffect, useId, useState } from 'react';
-import { scoutRules } from '../../shared/cartographers';
+import { type CSSProperties, type ReactElement, useEffect, useId, useState } from 'react';
+import { isPath, scoutRules } from '../../shared/cartographers';
 import { playerColor } from '../../shared/colors';
 import { allPieces } from '../../shared/crossings';
 import type { GameLog, GameView } from '../../shared/types';
@@ -7,6 +7,7 @@ import {
   ArtDefs,
   BuildingPiece,
   CARTOGRAPHERS,
+  type EdgePieceProps,
   Lookout,
   MegacityPiece,
   Path,
@@ -87,13 +88,14 @@ function icebergDrifts(rolled: GameLog[]): Drift[] {
   return drifts;
 }
 
+type StationArt = (props: EdgePieceProps & { turn?: number }) => ReactElement;
 /** Art of the pieces a road edge can hold besides a plain road. */
 const STATION_ART = { 'relay station': CARTOGRAPHERS.Relay, lookout: Lookout, watchtower: Watchtower, path: Path };
 
 /** What a player's road edge holds. */
 function roadKind(view: GameView, edgeId: string, owner: string): keyof typeof STATION_ART | 'road' {
+  if (isPath(view, owner, edgeId)) return 'path';
   if (view.roads[edgeId] !== owner) return 'road';
-  if (view.paths.includes(edgeId)) return 'path';
   if (view.watchtowers.includes(edgeId)) return 'watchtower';
   return view.relays.includes(edgeId) ? stationName(view) : 'road';
 }
@@ -311,15 +313,18 @@ export default function Board({
             <GroupGlow view={view} groups={groups} picked={groupPick} vertices={vertices} edgeEnds={edgeEnds} />
           )}
           {allPieces(view, 'road').map(([edgeId, owner]) => {
-            const [a, b] = pieceEnds(view, edgeId, owner, edgeEnds(edgeId));
             const kind = roadKind(view, edgeId, owner);
-            const Station = kind === 'road' ? null : STATION_ART[kind];
+            // Paths share the middle of an edge, dash by dash; other crossing pieces sit side by side.
+            const [a, b] = kind === 'path' ? edgeEnds(edgeId) : pieceEnds(view, edgeId, owner, edgeEnds(edgeId));
+            const sharers = view.paths[edgeId];
+            const turn = sharers && sharers.length > 1 ? sharers.indexOf(owner) : undefined;
+            const Station: StationArt | null = kind === 'road' ? null : STATION_ART[kind];
             const name = `${playerName(owner)}'s ${kind}`;
             return (
               <g key={`${edgeId}:${owner}`} className="board-road" aria-label={name}>
                 <title>{name}</title>
                 {Station ? (
-                  <Station from={a} to={b} color={color(owner)} inset={ROAD_INSET} />
+                  <Station from={a} to={b} color={color(owner)} inset={ROAD_INSET} turn={turn} />
                 ) : (
                   <Road from={a} to={b} color={color(owner)} />
                 )}

@@ -1,5 +1,5 @@
 import { ArrowRight, Clock3, Dices, Flame, Hammer, Trophy, Undo2, X } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { scoutRules } from '../../shared/cartographers';
 import { picksNow } from '../../shared/choices';
 import { playerVars } from '../../shared/colors';
@@ -207,7 +207,7 @@ export default function GameTable({
   /** Change your name in this room (and on your account, if signed in). */
   saveName: (name: string) => void;
 }) {
-  const view = room.view!;
+  const live = room.view!;
   const send = room.send;
   const [mode, setModeState] = useState<BoardMode>(null);
   const [selected, setSelected] = useState<Selection | null>(null);
@@ -216,6 +216,12 @@ export default function GameTable({
   const [devKind, setDevKind] = useState<DevelopmentType | null>(null);
   const [discard, setDiscard] = useState<TradeBag>(emptyBag);
   const [endHidden, setEndHidden] = useState(false);
+  // The winner may go on building after the game: with the results put away, their table works as on their turn.
+  const playingOn = live.phase === 'finished' && live.winnerId === live.selfId && live.role === 'player' && endHidden;
+  const view = useMemo<GameView>(
+    () => (playingOn ? { ...live, phase: 'build', activePlayerId: live.selfId } : live),
+    [live, playingOn],
+  );
   const [buying, setBuying] = useState(false);
   /** Host: the seat whose hand-to-bot dialog is open. */
   const [seatPick, setSeatPick] = useState<string | null>(null);
@@ -236,7 +242,7 @@ export default function GameTable({
   const ownTurn = view.activePlayerId === view.selfId;
   const spectator = view.role === 'spectator';
   const paused = view.pausedAt !== null;
-  const finished = view.phase === 'finished';
+  const finished = live.phase === 'finished';
   const self = view.players.find(p => p.id === view.selfId);
   // A 7 would make you discard: the hand's background turns red.
   const overLimit =
@@ -245,7 +251,7 @@ export default function GameTable({
   const blocked = busy || paused || spectator || !ownTurn;
   // Your seat color marks the table while it waits on you.
   const myMove = ownTurn && !spectator && !finished && view.phase !== 'pick-board';
-  useTurnAlerts(view);
+  useTurnAlerts(live);
   const landscapePhone = useMedia(LANDSCAPE_PHONE);
 
   const setMode = (next: BoardMode) => {
@@ -460,6 +466,7 @@ export default function GameTable({
     return (
       <TradeComposer
         view={view}
+        bankOnly={playingOn}
         draft={trade}
         setDraft={setTrade}
         busy={busy}
@@ -477,7 +484,7 @@ export default function GameTable({
         <span>Roll dice</span>
       </button>
     );
-  if (ownTurn && view.phase === 'build')
+  if (ownTurn && view.phase === 'build' && !playingOn)
     turnAction = (
       <button className="button primary turn-action" disabled={blocked} onClick={() => send({ type: 'end-turn' })}>
         <span>End turn</span>
@@ -611,7 +618,7 @@ export default function GameTable({
         <BarbarianTrack view={view} />
         <ProposalNotice view={view} busy={busy} send={send} />
         <SetupOrder view={view} />
-        <Milestones view={view} />
+        <Milestones view={live} />
         {view.phase === 'eruption' && (
           <div className="eruption-banner" role="alert">
             <Flame size={20} />
@@ -632,10 +639,10 @@ export default function GameTable({
           className={`turn-owner${active && !spectator ? ' has-color' : ''}`}
           style={active ? (playerVars(active.color) as CSSProperties) : undefined}
         >
-          {spectator ? 'Spectating' : ownTurn ? 'Your turn' : active?.name}
+          {spectator ? 'Spectating' : playingOn ? 'Game over' : ownTurn ? 'Your turn' : active?.name}
         </span>
         <span className="turn-instruction" role="status">
-          {instructionFor(view, ownTurn, clock)}
+          {playingOn ? 'You won. Keep building if you like' : instructionFor(view, ownTurn, clock)}
         </span>
         <span
           className={`turn-clock ${view.turnExpired ? 'expired' : ''}`}
@@ -707,7 +714,7 @@ export default function GameTable({
       {renaming && <NameDialog view={view} busy={busy} save={saveName} close={() => setRenaming(false)} />}
       {leaving && (
         <LeaveDialog
-          view={view}
+          view={live}
           busy={busy}
           signedIn={signedIn}
           close={() => setLeaving(false)}

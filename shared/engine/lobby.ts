@@ -86,7 +86,7 @@ export function createGame(
     crossings: {},
     relays: [],
     megacities: [],
-    paths: [],
+    paths: {},
     watchtowers: [],
     ck: null,
     robber,

@@ -129,10 +129,11 @@ export interface CartographersArt {
   ResourceArt: () => ReactElement;
   /** A relay station on its edge. */
   Relay: (props: EdgePieceProps) => ReactElement;
-  /** Variant 2's lookout, watchtower, and temporary path. Versions before v25 borrow v25's. */
+  /** Variant 1's lookout, watchtower, and temporary path. Versions before v25 borrow v25's. */
   Lookout?: (props: EdgePieceProps) => ReactElement;
   Watchtower?: (props: EdgePieceProps) => ReactElement;
-  Path?: (props: EdgePieceProps) => ReactElement;
+  /** `turn`: on an edge two players share, whether this one's dashes come first (0) or second (1). */
+  Path?: (props: EdgePieceProps & { turn?: number }) => ReactElement;
   SurveyShip: (props: { from: { x: number; y: number }; to: { x: number; y: number }; color: string }) => ReactElement;
   /** A tile's charted numbers, beside its number token (drawn at the token's origin). */
   ExtraNumbers: (props: { numbers: number[] }) => ReactElement;

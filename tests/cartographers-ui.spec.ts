@@ -16,6 +16,7 @@ const COMPASS_SEA = BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!;
 function game(): GameState {
   const g = seaSettled(COMPASS_SEA, 3);
   g.testMode = true;
+  g.settings.cartographersVariant = 2;
   g.phase = 'build';
   g.rollDeadline = null;
   g.turnDeadline = Date.now() + 120_000;
@@ -186,10 +187,10 @@ test('relay and peek start from a tap on the board, with no button first', async
   expect(room.errors).toEqual([]);
 });
 
-test('Variant 2: paths, a lookout, and a watchtower are built from the bar', async ({ page }) => {
+test('Variant 1: paths, a lookout, and a watchtower are built from the bar', async ({ page }) => {
   const initial = game();
-  initial.settings.cartographersVariant = 2;
-  grant(initial, 'p0', { wheat: 3, sheep: 1 });
+  initial.settings.cartographersVariant = 1;
+  grant(initial, 'p0', { wheat: 3, sheep: 1, lodestone: 1 });
   const { paths, relays } = getView(initial, 'p0').legal;
   test.skip(!relays.length, 'No lookout spot on this seed');
   const room = await mountGame(page, initial);
@@ -218,9 +219,12 @@ test('an admin picks the variant and a bot personality in the lobby', async ({ p
   Object.assign(lobby.players[2]!, { bot: 'beginner' });
   const room = await mountGame(page, lobby);
   const variant = page.getByLabel('Rules variant', { exact: true });
+  await expect(variant).toHaveValue('1');
   await variant.selectOption('2');
+  await expect(page.getByText('Relay stations, charts that step')).toBeVisible();
+  await variant.selectOption('1');
   await expect(page.getByText('Lookouts, watchtowers, and temporary paths.')).toBeVisible();
-  expect(room.state().settings.cartographersVariant).toBe(2);
+  await expect.poll(() => room.state().settings.cartographersVariant).toBe(1);
   // Only the Advanced bot has one.
   const personality = page.getByLabel(/^Personality for/);
   await expect(personality).toHaveCount(1);
@@ -229,7 +233,7 @@ test('an admin picks the variant and a bot personality in the lobby', async ({ p
   expect(room.errors).toEqual([]);
 });
 
-test('Variant 2 pieces, large, in every seat color @local', async ({ page }) => {
+test('Variant 1 pieces, large, in every seat color @local', async ({ page }) => {
   const ends = { from: { x: -28, y: 14 }, to: { x: 28, y: -14 }, inset: ROAD_INSET };
   const cells = Object.values(PLAYER_COLORS).flatMap(({ fill: color }, x) =>
     [Path, Lookout, Watchtower].map((Piece, y) =>
@@ -242,9 +246,43 @@ test('Variant 2 pieces, large, in every seat color @local', async ({ page }) => 
   await page.locator('svg').screenshot({ path: 'test-results/scouting-pieces.png' });
 });
 
-test('Variant 2: the build bar and the admin lobby never spill @local', async ({ page }) => {
+test('Variant 1: shared paths alternate dashes, charts sit beside the token, and points not counted show apart', async ({
+  page,
+}) => {
   const initial = game();
-  initial.settings.cartographersVariant = 2;
+  initial.settings.cartographersVariant = 1;
+  initial.board = structuredClone(initial.board);
+  initial.board.hexes
+    .filter(h => h.number !== null)
+    .forEach((hex, i) => {
+      hex.extra = i % 2 ? [10, 12] : [6];
+    });
+  // Two players' paths on one edge, and one alone.
+  const [shared, alone] = getView(initial, 'p0').legal.paths;
+  initial.roads[shared!] = 'p0';
+  initial.crossings[shared!] = { p1: 'road' };
+  initial.roads[alone!] = 'p2';
+  initial.paths = { [shared!]: ['p0', 'p1'], [alone!]: ['p2'] };
+  // A third network for p0.
+  const taken = new Set(Object.keys(initial.buildings));
+  const site = initial.board.vertices.find(
+    v => !taken.has(v.id) && v.hexIds.some(id => initial.board.hexes.find(h => h.id === id)!.bonus),
+  )!;
+  initial.buildings[site.id] = { playerId: 'p0', kind: 'city' };
+  const room = await mountGame(page, initial);
+  await expect(page.locator('.board-path')).toHaveCount(3);
+  const row = page.locator('.stranded-points:visible').first();
+  await expect(row).toHaveText('+1');
+  await page.screenshot({ path: 'test-results/scouting-board.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(row).toBeVisible();
+  await page.screenshot({ path: 'test-results/scouting-board-390.png' });
+  expect(room.errors).toEqual([]);
+});
+
+test('Variant 1: the build bar and the admin lobby never spill @local', async ({ page }) => {
+  const initial = game();
+  initial.settings.cartographersVariant = 1;
   await mountGame(page, initial);
   for (const [width, height] of [
     [1600, 900],
@@ -259,7 +297,7 @@ test('Variant 2: the build bar and the admin lobby never spill @local', async ({
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   const lobby = seaLobby(COMPASS_SEA, 3);
-  lobby.settings.cartographersVariant = 2;
+  lobby.settings.cartographersVariant = 1;
   Object.assign(lobby.players[1]!, { bot: 'advanced' });
   await page.goto('about:blank');
   await mountGame(page, lobby);
