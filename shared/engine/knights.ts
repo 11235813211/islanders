@@ -1,6 +1,7 @@
 // Cities & Knights: the parts of the expansion that run by themselves (setup, the event die,
 // barbarians, progress draws, metropolises, chased knights). Player moves are in knights-actions.ts
 // and progress.ts; what each seat may do is in knights-legal.ts.
+
 import { shuffled } from '../board';
 import {
   activeStrength,
@@ -15,8 +16,9 @@ import {
   type Track,
 } from '../knights';
 import { DEFAULT_SETUP } from '../maps/special';
-import { hexNumbers } from '../rules';
+import { hexNumbers, victoryPoints } from '../rules';
 import { boardIndex } from '../seafaring';
+import { tableDiscardLimit } from '../settings';
 import { CLASSIC_RESOURCES, type GameState, type ResourceBag } from '../types';
 import { addLog, ownBoard, pieceCounts, pieceLimits, resourceCount } from './core';
 
@@ -81,10 +83,11 @@ export function startKnights(next: GameState, random: () => number): void {
 export const levelOf = (ck: Pick<KnightsState, 'improvements'>, playerId: string, track: Track): number =>
   ck.improvements[playerId]?.[track] ?? 0;
 
-/** Cards a player may hold on a 7: the room's limit plus 2 for each of their city walls. */
+/** Cards a player may hold on a 7: the table's limit plus 2 for each of their city walls. */
 export function discardLimit(state: GameState, playerId: string): number {
   const walls = state.ck?.walls.filter(v => state.buildings[v]?.playerId === playerId).length ?? 0;
-  return state.settings.discardLimit + walls * KNIGHTS_LIMITS.wallCards;
+  const points = state.players.map(p => victoryPoints(state, p.id, false));
+  return tableDiscardLimit(state.settings, points) + walls * KNIGHTS_LIMITS.wallCards;
 }
 
 /** Where a 7's discards lead: the robber, or back to building (Saboteur, or before the first attack). */

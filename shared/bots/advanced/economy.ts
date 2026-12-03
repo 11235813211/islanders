@@ -2,6 +2,7 @@ import { scoutRules, stationShares } from '../../cartographers';
 import { ownEdges } from '../../crossings';
 import { emptyBag } from '../../engine/core';
 import { boardIndex, terrainResource } from '../../seafaring';
+import { shownDiscardLimit } from '../../settings';
 import { type GameAction, type GameView, type Hex, type Resource, type ResourceBag, TILE_RESOURCES } from '../../types';
 import {
   addTileYield,
@@ -76,11 +77,13 @@ export class Economy {
   /** Per seat (view.players order): corners its routes can grow from. */
   readonly frontiers: number[][];
 
+  private readonly discardLimit: number;
   constructor(
     readonly view: GameView,
     readonly knobs: Knobs,
   ) {
     this.board = new Board(view);
+    this.discardLimit = shownDiscardLimit(view);
     this.geo = geometry(view, knobs.trainSpot);
     this.self = view.players.find(p => p.id === view.selfId)!;
     this.seat = view.players.indexOf(this.self);
@@ -399,7 +402,7 @@ export class Economy {
     }
     best += this.knobs.secondGoal * second;
     const cards = TILE_RESOURCES.reduce((n, r) => n + hand[r], 0);
-    const over = Math.max(0, cards - this.view.settings.discardLimit);
+    const over = Math.max(0, cards - this.discardLimit);
     return best + cards * 0.02 - over * 0.06;
   }
 

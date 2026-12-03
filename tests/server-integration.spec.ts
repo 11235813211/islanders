@@ -276,6 +276,12 @@ test('accounts reclaim seats across devices and logout revokes only the current 
     expect(
       (await request.post(`${server}/api/accounts/look`, { headers: h1, data: { christmas: 'yes' } })).status(),
     ).toBe(400);
+    // So is turning it off for a December.
+    const off = { christmas: false, offYear: 2026 };
+    expect((await request.post(`${server}/api/accounts/look`, { headers: h1, data: off })).ok()).toBe(true);
+    expect(
+      (await (await request.get(`${server}/api/accounts/me`, { headers: h2 })).json()) as Record<string, unknown>,
+    ).toMatchObject({ christmasLook: false, christmasOffYear: 2026 });
     const logout = await request.post(`${server}/api/accounts/logout`, { headers: h1, data: {} });
     expect(logout.ok()).toBe(true);
     await expect.poll(() => one.closeCode).toBe(4401);

@@ -2,7 +2,7 @@ import { Bot, ChevronDown, ChevronUp, Flag, Hourglass, Route, WifiOff } from 'lu
 import { type CSSProperties, useState } from 'react';
 import { playerVars } from '../../../shared/colors';
 import { activeStrength, type KnightsView, TRACK_INFO, TRACKS } from '../../../shared/knights';
-import { DISCOVERY_RULES } from '../../../shared/settings';
+import { DISCOVERY_RULES, shownDiscardLimit } from '../../../shared/settings';
 import { COMMODITIES, type Commodity, type GameView, type Resource } from '../../../shared/types';
 import { KNIGHTS, ResourceIcon, SEA } from '../../art';
 import { cardStyle, RESOURCE_LABELS } from '../ResourceHand';
@@ -113,7 +113,7 @@ export default function PlayerPanel({
                 </th>
                 <td
                   aria-label={`${p.resourceCount} resource cards`}
-                  title={overLimit(view, p) ? `Over ${view.settings.discardLimit}: discards on a 7` : undefined}
+                  title={overLimit(view, p) ? `Over ${shownDiscardLimit(view)}: discards on a 7` : undefined}
                 >
                   <CardCount count={p.resourceCount} over={overLimit(view, p)} />
                 </td>
@@ -177,7 +177,7 @@ function turnMark(view: GameView, playerId: string): string | undefined {
 /** A seat holds more cards than the discard limit, counting discoveries where they count. */
 const overLimit = (view: GameView, player: GameView['players'][number]) =>
   player.resourceCount + (DISCOVERY_RULES[view.settings.discoveries].inHand ? player.discoveries : 0) >
-  view.settings.discardLimit;
+  shownDiscardLimit(view);
 
 /** A seat's name with its marks; a button for your own name, and for the host's hand-to-bot dialog. */
 function NameText({

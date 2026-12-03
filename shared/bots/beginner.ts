@@ -1,4 +1,5 @@
 import { emptyBag } from '../engine/core';
+import { setupSites } from '../maps/special';
 import { type GameAction, type GameView, type ResourceBag, TILE_RESOURCES, type TradeOffer } from '../types';
 import { Board, COSTS, canPay, linkAction, pips, roadPaths, routeGoalAt } from './analysis';
 import type { Brain, TurnOptions } from './types';
@@ -51,7 +52,7 @@ export const beginner: Brain = {
   turn(view: GameView, { builds = 0 }: TurnOptions): GameAction {
     const board = new Board(view);
     if (view.phase === 'setup-settlement')
-      return { type: 'place-settlement', vertexId: best(board, view.legal.settlements) };
+      return { type: 'place-settlement', vertexId: best(board, setupSites(view.legal)) };
     if (view.phase === 'setup-road') return setupRoad(board);
     if (view.phase === 'roll') return { type: 'roll' };
     if (view.phase === 'robber') {

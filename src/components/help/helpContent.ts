@@ -1,7 +1,7 @@
 import { scoutRules } from '../../../shared/cartographers';
 import { isHugeGame, isLargeGame } from '../../../shared/engine';
 import type { PieceContext } from '../../../shared/maps';
-import { setupPieces, specialRules } from '../../../shared/maps/special';
+import { setupPieceNow, specialRules } from '../../../shared/maps/special';
 import type { GameView, PieceStyle, ResourceBag, Terrain } from '../../../shared/types';
 import type { DrawnKind } from '../PieceIcon';
 import { knightsHowTo, knightsRules } from './helpKnights';
@@ -66,7 +66,7 @@ function rightNow(view: GameView, v: Verbs): string | null {
   }
   switch (view.phase) {
     case 'setup-settlement': {
-      const piece = setupPieces(view.board.rules)[Math.floor(view.setupIndex / view.players.length)] ?? 'settlement';
+      const piece = setupPieceNow(view);
       const route = view.board.rules?.routes ? ' Your route’s outlined areas show where it may go.' : '';
       return `Place a starting ${piece}: ${v.tap.toLowerCase()} a glowing corner, then the check mark.${route}`;
     }

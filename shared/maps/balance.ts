@@ -11,30 +11,65 @@ export const pips = (n: number) => 6 - Math.abs(7 - n);
 export const NUMBER_SET = [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12];
 const isRed = (n: number) => n === 6 || n === 8;
 
-/**
- * `total` picks spread over the weighted kinds so that, together with the `fixed` ones
- * already placed, each kind lands near its share. Largest remainder, ties broken at random.
- */
-export function apportion<K>(total: number, weights: Map<K, number>, fixed: Map<K, number>, random: () => number): K[] {
+/** Whole picks per kind and the remainders left over, so that with the `fixed` ones each kind nears its share. */
+function wholeShares<K>(total: number, weights: Map<K, number>, fixed: Map<K, number>) {
   const kinds = [...weights].filter(([, w]) => w > 0).map(([k]) => k);
-  if (!total || !kinds.length) return [];
+  if (!total || !kinds.length) return { shares: [], left: 0 };
   const weightSum = kinds.reduce((n, k) => n + weights.get(k)!, 0);
   const all = total + kinds.reduce((n, k) => n + (fixed.get(k) ?? 0), 0);
   let need = kinds.map(k => Math.max(0, (all * weights.get(k)!) / weightSum - (fixed.get(k) ?? 0)));
   if (need.reduce((a, b) => a + b, 0) <= 0) need = kinds.map(k => weights.get(k)!);
   const scale = total / need.reduce((a, b) => a + b, 0);
-  const shares = need.map((n, i) => ({ kind: kinds[i]!, exact: n * scale, tie: random() }));
-  const counts = shares.map(s => Math.floor(s.exact));
-  let left = total - counts.reduce((a, b) => a + b, 0);
+  const shares = need.map((n, i) => {
+    const count = Math.floor(n * scale);
+    return { kind: kinds[i]!, count, rest: n * scale - count };
+  });
+  return { shares, left: total - shares.reduce((n, s) => n + s.count, 0) };
+}
+
+const dealt = <K>(shares: { kind: K; count: number }[]): K[] => shares.flatMap(s => Array<K>(s.count).fill(s.kind));
+
+/**
+ * `total` picks spread over the weighted kinds so that, together with the `fixed` ones
+ * already placed, each kind lands near its share. Largest remainder, ties broken at random.
+ */
+export function apportion<K>(total: number, weights: Map<K, number>, fixed: Map<K, number>, random: () => number): K[] {
+  const { shares, left } = wholeShares(total, weights, fixed);
   const order = shares
-    .map((s, i) => ({ i, frac: s.exact - Math.floor(s.exact), tie: s.tie }))
-    .sort((a, b) => b.frac - a.frac || b.tie - a.tie);
-  for (const { i } of order) {
-    if (left <= 0) break;
-    counts[i]!++;
-    left--;
+    .map(share => ({ share, tie: random() }))
+    .sort((a, b) => b.share.rest - a.share.rest || b.tie - a.tie);
+  for (const { share } of order.slice(0, left)) share.count++;
+  return dealt(shares);
+}
+
+/**
+ * `apportion` for terrains. With fewer tiles than kinds some must be left out, so the picks left
+ * after whole shares go to kinds with a chance equal to their remainder: the largest remainders
+ * would give a one-tile island its mix's commonest kind every game.
+ */
+export function apportionTerrain<K>(
+  total: number,
+  weights: Map<K, number>,
+  fixed: Map<K, number>,
+  random: () => number,
+): K[] {
+  const { shares, left } = wholeShares(total, weights, fixed);
+  if (total >= shares.length) return apportion(total, weights, fixed, random);
+  // Marks one apart along the remainders laid end to end: no kind (each under 1) is hit twice.
+  const order = shuffled(shares, random);
+  const start = random();
+  let end = 0;
+  let given = 0;
+  for (const share of order) {
+    end += share.rest;
+    if (given < left && start + given < end) {
+      share.count++;
+      given++;
+    }
   }
-  return shares.flatMap((s, i) => Array<K>(counts[i]!).fill(s.kind));
+  // Rounding can leave the last mark just past the end.
+  if (given < left) order.at(-1)!.count += left - given;
+  return dealt(shares);
 }
 
 /**

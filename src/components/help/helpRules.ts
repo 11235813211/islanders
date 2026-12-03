@@ -1,5 +1,6 @@
 import { scoutRules } from '../../../shared/cartographers';
 import { BUILD_COSTS } from '../../../shared/engine';
+import { shownDiscardLimit } from '../../../shared/settings';
 import type { GameView } from '../../../shared/types';
 import type { HelpSection } from './helpContent';
 
@@ -39,7 +40,7 @@ function base(view: GameView): HelpSection[] {
       tab: 'base',
       title: 'A 7',
       lines: [
-        `Anyone holding more than ${view.settings.discardLimit} cards discards half. The roller moves the robber and takes a card from someone beside it.`,
+        `Anyone holding more than ${shownDiscardLimit(view)} cards discards half. The roller moves the robber and takes a card from someone beside it.`,
         'The robber stops its tile from paying.',
         ...(view.settings.friendlyRobber
           ? ['In this room the robber skips players with 2 or fewer visible points.']

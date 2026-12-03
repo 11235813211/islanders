@@ -37,6 +37,8 @@ interface AccountRecord {
   rooms: AccountRoom[];
   /** The Christmas look outside games, kept from the last game played (src/components/christmas/useChristmasLook.ts). */
   christmasLook?: boolean;
+  /** The year whose December look this account turned off. */
+  christmasOffYear?: number;
   /** As host, save games for bot training (off unless set). */
   saveGames?: boolean;
   /** As a guest, opt out of saved games (off unless set). */
@@ -204,6 +206,7 @@ export class AccountStore extends DurableObject<Env> {
     hasRecoveryCode: boolean;
     /** Unset until the account first keeps or drops the look. */
     christmasLook?: boolean;
+    christmasOffYear?: number;
   } | null> {
     return this.serial(async () => {
       const session = this.liveSession(sessionHash);
@@ -221,6 +224,7 @@ export class AccountStore extends DurableObject<Env> {
         rooms: this.account.rooms,
         hasRecoveryCode: !!this.account.recoveryHash,
         christmasLook: this.account.christmasLook,
+        christmasOffYear: this.account.christmasOffYear,
       };
     });
   }
@@ -234,11 +238,15 @@ export class AccountStore extends DurableObject<Env> {
     });
   }
 
-  /** Remember whether this account wears the Christmas look outside games, on every device. */
-  async setChristmasLook(sessionHash: string, on: boolean): Promise<boolean> {
+  /** Remember this account's Christmas look on every device; `offYear` (null: none) only when the switch was used. */
+  async setChristmasLook(sessionHash: string, on: boolean, offYear?: number | null): Promise<boolean> {
     return this.serial(async () => {
       if (!this.account || !this.liveSession(sessionHash)) return false;
-      await this.save({ ...this.account, christmasLook: on });
+      await this.save({
+        ...this.account,
+        christmasLook: on,
+        ...(offYear === undefined ? {} : { christmasOffYear: offYear ?? undefined }),
+      });
       return true;
     });
   }

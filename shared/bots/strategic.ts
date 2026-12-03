@@ -1,4 +1,5 @@
 import { emptyBag } from '../engine/core';
+import { setupSites } from '../maps/special';
 import {
   type DevelopmentCard,
   type GameAction,
@@ -98,7 +99,7 @@ class Planner {
   // ---- setup ----
 
   setupSettlement(): GameAction {
-    const ids = [...this.view.legal.settlements];
+    const ids = setupSites(this.view.legal);
     const score = (id: string) => spotValue(this.board, id, this.weights, this.profile.spot);
     ids.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
     return { type: 'place-settlement', vertexId: ids[0]! };

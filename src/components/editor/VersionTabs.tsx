@@ -32,7 +32,7 @@ export default function VersionTabs({
   version: number | null;
   setVersion: (version: number | null) => void;
   add: () => void;
-  remove: (version: number) => void;
+  remove: (version: number | null) => void;
   /** Make the layout for this many players (its fewest) the board's picture. */
   setThumbnail: (players: number) => void;
 }) {
@@ -53,13 +53,13 @@ export default function VersionTabs({
             {playerRange(tab.players)}
             {tabs.length > 1 && tab.players.min === picture && <Image size={12} aria-label="(card picture)" />}
           </button>
-          {tab.version !== null && (
+          {tabs.length > 1 && (
             <button
               type="button"
               className="version-remove"
               aria-label={`Delete the ${playerRange(tab.players)} player version`}
               onClick={() => {
-                if (window.confirm(`Delete the ${playerRange(tab.players)} player version?`)) remove(tab.version!);
+                if (window.confirm(`Delete the ${playerRange(tab.players)} player version?`)) remove(tab.version);
               }}
             >
               <X size={12} />

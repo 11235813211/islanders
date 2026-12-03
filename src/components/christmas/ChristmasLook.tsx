@@ -5,34 +5,36 @@ import { setCandyNames } from '../ResourceHand';
 import './christmas-theme.css';
 
 /**
- * The Christmas look for a room that has it on: winter tiles and festive cards (through the art's
- * ChristmasTheme), candy tiles, cards, and names with `candy`, the page's colors (the `theme-christmas` class on the document), and snow falling
- * behind the page.
+ * The Christmas look. `art`: winter tiles and festive cards (through the art's ChristmasTheme), with
+ * candy tiles, cards, and names for `candy`. `page`: the page's colors (the `theme-christmas` class
+ * on the document) and snow falling behind it.
  */
 export default function ChristmasLook({
-  on,
+  page,
+  art,
   candy = false,
   children,
 }: {
-  on: boolean;
+  page: boolean;
+  art: boolean;
   candy?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => {
-    document.documentElement.classList.toggle('theme-christmas', on);
+    document.documentElement.classList.toggle('theme-christmas', page);
     return () => document.documentElement.classList.remove('theme-christmas');
-  }, [on]);
-  setCandyNames(on && candy);
+  }, [page]);
+  setCandyNames(art && candy);
   return (
-    <ChristmasTheme.Provider value={on}>
-      {on && (
+    <ChristmasTheme.Provider value={art}>
+      {page && (
         <div className="xmas-snowfall" aria-hidden="true">
           <i />
           <i />
           <i />
         </div>
       )}
-      <CandyTheme.Provider value={on && candy}>{children}</CandyTheme.Provider>
+      <CandyTheme.Provider value={art && candy}>{children}</CandyTheme.Provider>
     </ChristmasTheme.Provider>
   );
 }

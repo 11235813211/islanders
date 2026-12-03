@@ -4,6 +4,7 @@ import { Economy } from '../shared/bots/advanced/economy';
 import { makeParams, type StoredParams } from '../shared/bots/advanced/params';
 import { roadRace } from '../shared/bots/advanced/road-race';
 import { getActivePlayerId, getView } from '../shared/engine';
+import { shownDiscardLimit } from '../shared/settings';
 import { type GameAction, type GameState, type GameView, RESOURCES } from '../shared/types';
 import { loadCheckpoint, paramsOf } from './checkpoints';
 import { outcome } from './override-study';
@@ -63,7 +64,7 @@ function optionsAt(view: GameView, econ: Economy): { name: string; action: GameA
 
 function handBucket(view: GameView): string {
   const cards = RESOURCES.reduce((n, r) => n + view.hand[r], 0);
-  const limit = view.settings.discardLimit;
+  const limit = shownDiscardLimit(view);
   return cards > limit ? 'over the limit' : cards >= limit - 1 ? 'near the limit' : 'safe';
 }
 

@@ -22,9 +22,9 @@ export const BURNS: Record<BurnKind, { label: string; text: string }> = {
 /** Whether a kind can burn the building's roads too (it has to be able to take a building away). */
 export const canBurnRoads = (burn: BurnKind): boolean => burn !== 'downgrade';
 
-/** The milestones for a table of `players`, by points; ones at the same points keep the map's order. */
-export function milestonesFor(list: readonly Milestone[], players: number): Milestone[] {
-  return list.filter(m => !m.players || m.players.includes(players)).sort((a, b) => a.points - b.points);
+/** Milestones by points; ones at the same points keep the map's order. */
+export function milestonesInOrder(list: readonly Milestone[]): Milestone[] {
+  return [...list].sort((a, b) => a.points - b.points);
 }
 
 /**

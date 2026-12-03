@@ -26,6 +26,7 @@ import {
   type FogMix,
   type LandMix,
   type LinkRule,
+  type Milestone,
   NUMBER_KINDS,
   type NumberLevels,
   PIECE_KINDS,
@@ -264,7 +265,7 @@ function parseLabels(value: unknown): Pick<BoardDesign, 'labels'> {
   return labels.length ? { labels } : {};
 }
 
-/** The parts a version for other player counts can change: players, points, tiles, harbors, starts. */
+/** The parts a version for other player counts can change: players, points, tiles, harbors, starts, extra pieces. */
 function parseLayout(value: Record<string, unknown>): BoardVersion {
   const players = value.players as Record<string, unknown>;
   if (
@@ -302,6 +303,7 @@ function parseLayout(value: Record<string, unknown>): BoardVersion {
     pirate: cell(value.pirate, 'Pirate start'),
     ...((noStart as string[]).length ? { noStart: [...new Set(noStart as string[])] } : {}),
     ...(value.routes === undefined ? {} : { routes: parseRoutes(value.routes) }),
+    ...(value.pieceRewards === undefined ? {} : { pieceRewards: parseRewards(value.pieceRewards) }),
   };
 }
 
@@ -346,7 +348,19 @@ function parseRoutes(value: unknown): RouteZones[] {
   });
 }
 
-/** Setup pieces, piece rewards, and the route goal (board-wide special rules). */
+/** Extra pieces and catastrophes, in order. */
+function parseRewards(value: unknown): Milestone[] {
+  if (!Array.isArray(value) || value.length > SPECIAL_LIMITS.rewards) return fail('Invalid piece rewards.');
+  return (value as unknown[]).map(r => {
+    if (!record(r)) return fail('Invalid piece reward.');
+    const known = ['points', 'burn', ...('burn' in r ? ['roads'] : PIECE_KINDS)];
+    const milestone = Object.fromEntries(known.filter(k => r[k] !== undefined).map(k => [k, r[k]]));
+    if (!validReward(milestone) && !validCatastrophe(milestone)) return fail('Invalid piece reward.');
+    return milestone;
+  });
+}
+
+/** Setup pieces and the route goal (board-wide special rules). */
 function parseSpecial(value: Record<string, unknown>): Partial<BoardDesign> {
   const out: Partial<BoardDesign> = {};
   const { min, max } = SPECIAL_LIMITS.setupRounds;
@@ -360,17 +374,6 @@ function parseSpecial(value: Record<string, unknown>): Partial<BoardDesign> {
     )
       fail(`Setup has ${min}–${max} rounds of settlements or cities.`);
     out.setupPieces = pieces as SetupPiece[];
-  }
-  if (value.pieceRewards !== undefined) {
-    const rewards = value.pieceRewards;
-    if (!Array.isArray(rewards) || rewards.length > SPECIAL_LIMITS.rewards) fail('Invalid piece rewards.');
-    out.pieceRewards = (rewards as unknown[]).map(r => {
-      if (!record(r)) return fail('Invalid piece reward.');
-      const known = ['points', 'burn', 'players', ...('burn' in r ? ['roads'] : PIECE_KINDS)];
-      const milestone = Object.fromEntries(known.filter(k => r[k] !== undefined).map(k => [k, r[k]]));
-      if (!validReward(milestone) && !validCatastrophe(milestone)) return fail('Invalid piece reward.');
-      return milestone;
-    });
   }
   if (value.supply !== undefined) out.supply = parseSupply(value.supply, out.setupPieces ?? DEFAULT_SETUP);
   if (value.routeGoal !== undefined) {

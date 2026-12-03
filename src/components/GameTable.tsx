@@ -4,15 +4,15 @@ import { scoutRules } from '../../shared/cartographers';
 import { picksNow } from '../../shared/choices';
 import { playerVars } from '../../shared/colors';
 import { candyTurns, emptyBag, handSize, isHugeGame, isLargeGame, specialTradeOpen } from '../../shared/engine';
-import { setupPieces } from '../../shared/maps/special';
+import { setupPieceNow } from '../../shared/maps/special';
 import { candyPickers } from '../../shared/rules';
-import { isBotGame } from '../../shared/settings';
+import { isBotGame, shownDiscardLimit } from '../../shared/settings';
 import type { DevelopmentType, GameView, Tradable, TradeBag } from '../../shared/types';
 import { SEA } from '../art';
 import { useMedia } from '../hooks/useMedia';
 import type { useRoom } from '../hooks/useRoom';
 import { useTurnAlerts } from '../hooks/useTurnAlerts';
-import type { BoardMode, PlaceKind, Selection } from './Board';
+import { type BoardMode, type PlaceKind, type Selection, vertexPiece } from './Board';
 import BoardViewport from './BoardViewport';
 import { santaSpots } from './christmas/santa';
 import BoardPick, { useBoardLook } from './game/BoardPick';
@@ -79,20 +79,15 @@ const LANDSCAPE_PHONE = '(orientation: landscape) and (max-height: 600px)';
 const PHONE_LAYOUT = '(max-width: 720px) and (orientation: portrait), (orientation: landscape) and (max-height: 600px)';
 
 /** Whole seconds until a deadline (never below 0), or null when there is none. */
-/** Cards you may hold on a 7: the room's limit, plus 2 for each of your city walls (Cities & Knights). */
+/** Cards you may hold on a 7: the table's limit, plus 2 for each of your city walls (Cities & Knights). */
 const handLimit = (view: GameView) =>
-  view.settings.discardLimit +
-  2 * (view.ck?.walls.filter(v => view.buildings[v]?.playerId === view.selfId).length ?? 0);
+  shownDiscardLimit(view) + 2 * (view.ck?.walls.filter(v => view.buildings[v]?.playerId === view.selfId).length ?? 0);
 
 const secondsUntil = (deadline: number | null, clock: number) =>
   deadline === null ? null : Math.max(0, Math.ceil((deadline - clock) / 1000));
 
 /** " · 12s" after an instruction, or nothing without a deadline. */
 const countdown = (seconds: number | null) => (seconds === null ? '' : ` · ${seconds}s`);
-
-/** What the current setup step places: a settlement, or a city on maps that start with cities. */
-const setupPieceNow = (view: GameView) =>
-  setupPieces(view.board.rules)[Math.floor(view.setupIndex / Math.max(1, view.players.length))] ?? 'settlement';
 
 /** Solo test rooms: the seat to show for the candy trains, staying on this one while it has a pick. */
 function nextCandySeat(view: GameView): string | undefined {
@@ -180,7 +175,7 @@ function instructionFor(view: GameView, ownTurn: boolean, clock: number): string
 function undoLabel(view: GameView, ownTurn: boolean, spectator: boolean): string | null {
   const undo = view.undoAvailable;
   if (spectator || !undo || undo.actorId !== view.selfId) return null;
-  if (ownTurn && view.phase === 'setup-road') return 'Undo settlement';
+  if (ownTurn && view.phase === 'setup-road') return `Undo ${setupPieceNow(view)}`;
   if (ownTurn || !undo.endsTurn) return null;
   return view.phase.startsWith('setup') ? 'Undo placement' : 'Undo end turn';
 }
@@ -376,11 +371,7 @@ export default function GameTable({
     setMode(null);
   }
   function pickVertex(id: string) {
-    const kind = view.legal.megacities.includes(id)
-      ? 'megacity'
-      : view.legal.cities.includes(id)
-        ? 'city'
-        : 'settlement';
+    const kind = vertexPiece(view, id);
     if (mode) place(kind, id);
     else setSelected({ kind, id });
   }
@@ -662,7 +653,7 @@ export default function GameTable({
         <section
           className={`table-hand${overLimit ? ' over-limit' : ''}`}
           aria-label="Your hand"
-          title={overLimit ? `Over ${view.settings.discardLimit} cards: a 7 makes you discard half` : undefined}
+          title={overLimit ? `Over ${shownDiscardLimit(view)} cards: a 7 makes you discard half` : undefined}
         >
           <ResourceHand hand={shown.hand} playerName={self?.name} compact onSelect={tapCard} disabled={busy || paused}>
             {view.development.length > 0 && <DevelopmentHand view={view} open={openCard} />}

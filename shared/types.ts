@@ -347,6 +347,8 @@ export interface GameSettings {
   turnSeconds: number;
   friendlyRobber: boolean;
   discardLimit: number;
+  /** In games to 15 or more points, the discard limit rises with the leader's visible points. */
+  discardRises: boolean;
   victoryPoints: number;
   /** Extra pieces at some points (see POINT_REWARDS). Used only on maps without their own. */
   pieceRewards: PieceReward[];

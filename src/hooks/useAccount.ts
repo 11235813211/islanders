@@ -37,6 +37,8 @@ export function useAccount() {
   const [hasRecoveryCode, setHasRecoveryCode] = useState(true);
   /** The account's Christmas look outside games: null until loaded (or signed out), 'unset' if never kept. */
   const [christmasLook, setChristmasLookState] = useState<boolean | 'unset' | null>(null);
+  /** The year whose December look the account turned off. */
+  const [christmasOffYear, setChristmasOffYear] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -53,8 +55,10 @@ export function useAccount() {
         playtest?: boolean;
         hasRecoveryCode?: boolean;
         christmasLook?: boolean;
+        christmasOffYear?: number;
       }>('/api/accounts/me', {}, account);
       setChristmasLookState(data.christmasLook ?? 'unset');
+      setChristmasOffYear(data.christmasOffYear ?? null);
       setRooms(data.rooms);
       setPlaytest(data.playtest === true);
       setHasRecoveryCode(data.hasRecoveryCode !== false);
@@ -117,11 +121,16 @@ export function useAccount() {
     signedIn({ ...account, displayName });
   }
 
-  /** Keep the Christmas look outside games on this account, so every device signed in to it follows. */
-  async function setChristmasLook(on: boolean): Promise<void> {
+  /** Keep the Christmas look on this account, so every device signed in to it follows. `offYear`: the switch was used. */
+  async function setChristmasLook(on: boolean, offYear?: number | null): Promise<void> {
     if (!account) return;
     setChristmasLookState(on);
-    await apiRequest('/api/accounts/look', { method: 'POST', body: JSON.stringify({ christmas: on }) }, account);
+    if (offYear !== undefined) setChristmasOffYear(offYear);
+    await apiRequest(
+      '/api/accounts/look',
+      { method: 'POST', body: JSON.stringify({ christmas: on, offYear }) },
+      account,
+    );
   }
 
   async function replaceRecoveryCode(password: string): Promise<string> {
@@ -162,6 +171,7 @@ export function useAccount() {
     playtest,
     hasRecoveryCode,
     christmasLook,
+    christmasOffYear,
     setChristmasLook,
     error,
     refresh,

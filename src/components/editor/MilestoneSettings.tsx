@@ -10,7 +10,6 @@ import {
   type Milestone,
   type PIECE_KINDS,
   type PieceReward,
-  playerRanges,
   rewardCount,
   SPECIAL_LIMITS,
   shownKinds,
@@ -31,34 +30,6 @@ const LABELS: Record<(typeof PIECE_KINDS)[number], string> = {
   walls: 'Walls',
   knights: 'Knights',
 };
-
-/** Every player count the board is made for. */
-function playerCounts(design: BoardDesign): number[] {
-  const counts = new Set<number>();
-  for (const { min, max } of playerRanges(design)) for (let n = min; n <= max; n++) counts.add(n);
-  return [...counts].sort((a, b) => a - b);
-}
-
-/** Chips for the player counts a milestone is for; all of them is stored as none. */
-function PlayerChips({ counts, value, set }: { counts: number[]; value?: number[]; set: (value?: number[]) => void }) {
-  const on = counts.filter(n => !value || value.includes(n));
-  const toggle = (n: number) => {
-    const next = on.includes(n) ? on.filter(x => x !== n) : [...on, n].sort((a, b) => a - b);
-    if (next.length) set(next.length === counts.length ? undefined : next);
-  };
-  return (
-    <div className="special-line">
-      <span className="special-name">Players</span>
-      <span className="chip-row" role="group" aria-label="Player counts">
-        {counts.map(n => (
-          <button key={n} type="button" aria-pressed={on.includes(n)} onClick={() => toggle(n)}>
-            {n}
-          </button>
-        ))}
-      </span>
-    </div>
-  );
-}
 
 /** How many of each piece, for the pieces the board's expansions use. */
 function RewardPieces({
@@ -121,7 +92,7 @@ function BurnChoice({ event, set }: { event: Catastrophe; set: (next: Catastroph
   );
 }
 
-/** One milestone: its points, place among others at the same points, player counts, and what happens. */
+/** One milestone: its points, place among others at the same points, and what happens. */
 function MilestoneRow({
   design,
   list,
@@ -137,7 +108,6 @@ function MilestoneRow({
 }) {
   const milestone = list[index]!;
   const burns = isCatastrophe(milestone);
-  const counts = playerCounts(design);
   const name = burns ? 'catastrophe' : 'extra pieces';
   const earlier = moveMilestone(list, index, -1);
   const later = moveMilestone(list, index, 1);
@@ -178,16 +148,6 @@ function MilestoneRow({
           </button>
         </span>
       </div>
-      {counts.length > 1 && (
-        <PlayerChips
-          counts={counts}
-          value={milestone.players}
-          set={players => {
-            const { players: _p, ...rest } = milestone;
-            set(players ? { ...rest, players } : rest);
-          }}
-        />
-      )}
       {burns ? (
         <>
           <BurnChoice event={milestone} set={set} />

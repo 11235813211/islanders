@@ -3,7 +3,7 @@ import { keepRoutePiece } from '../shared/bots/analysis';
 import { applyAction, getActivePlayerId, getView, normalizeGame } from '../shared/engine';
 import { resourceCount } from '../shared/engine/core';
 import { type BoardDesign, parseDesign, roundForward, setupSequence, specialRules, tileKey } from '../shared/maps';
-import { routeFinished } from '../shared/maps/special';
+import { routeFinished, setupSites } from '../shared/maps/special';
 import {
   inRouteZone,
   paintRoute,
@@ -41,7 +41,7 @@ function finishSetup(game: GameState, pick: (sites: string[], id: string) => str
     const legal = getView(game, id).legal;
     const action: GameAction =
       game.phase === 'setup-settlement'
-        ? { type: 'place-settlement', vertexId: pick(legal.settlements, id) }
+        ? { type: 'place-settlement', vertexId: pick(setupSites(legal), id) }
         : { type: 'place-road', edgeId: legal.roads[0]! };
     game = applyAction(game, id, action, seeded(), TEST_NOW);
   }
@@ -101,7 +101,7 @@ describe('setup pieces', () => {
         game,
         id,
         game.phase === 'setup-settlement'
-          ? { type: 'place-settlement', vertexId: legal.settlements[0]! }
+          ? { type: 'place-settlement', vertexId: setupSites(legal)[0]! }
           : { type: 'place-road', edgeId: legal.roads[0]! },
         seeded(),
         TEST_NOW,

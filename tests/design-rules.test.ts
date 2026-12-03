@@ -248,6 +248,20 @@ describe('fog in each layout', () => {
     expect('fogPool' in upgraded.versions![0]!).toBe(false);
   });
 
+  it('a fog island of one tile draws every kind in its mix, by its share', () => {
+    const mix = { pool: { sea: 3, wheat: 2, ore: 1 } };
+    const lone = testDesign(['~ ~ ~ ~ ~', ' ~ L ~ L ~', '~ ~ ~ ~ ~']);
+    lone.tiles = withFogMix({ tiles: fogged(['~ ~ ~ ~ ~', ' ~ L ~ L ~', '~ ~ ~ ~ ~']) }, mix).tiles;
+    expect(fogIslandsOf(lone).map(island => island.length)).toEqual([1]);
+    const seen: Record<string, number> = {};
+    const random = seeded(7);
+    for (let i = 0; i < 1200; i++)
+      for (const { terrain } of Object.values(buildBoard(lone, random).fog)) seen[terrain] = (seen[terrain] ?? 0) + 1;
+    expect(seen.sea! / 1200).toBeCloseTo(3 / 6, 1);
+    expect(seen.wheat! / 1200).toBeCloseTo(2 / 6, 1);
+    expect(seen.ore! / 1200).toBeCloseTo(1 / 6, 1);
+  });
+
   it('the map view says "exactly" only when the counts fill that fog island', () => {
     const d = design();
     expect(fogOutlooks(designFor(d, 3))).toMatchObject([{ size: 2, certainty: 'exactly', kinds: [['gold', 2]] }]);

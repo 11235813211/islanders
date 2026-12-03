@@ -124,13 +124,14 @@ async function handleAccounts(operation: string, request: Request, env: Env, req
         playtest: canPlaytest(env, identity),
         hasRecoveryCode: current.hasRecoveryCode,
         christmasLook: current.christmasLook,
+        christmasOffYear: current.christmasOffYear,
       });
     }
     case 'look': {
-      const christmas = parseLook(await readBody(request));
-      if (!(await stub.setChristmasLook(identity.sessionHash, christmas)))
+      const look = parseLook(await readBody(request));
+      if (!(await stub.setChristmasLook(identity.sessionHash, look.christmas, look.offYear)))
         throw new ProtocolError('Sign in again to continue.', 401);
-      return json({ christmas });
+      return json(look);
     }
     case 'name': {
       const displayName = parseName(await readBody(request));

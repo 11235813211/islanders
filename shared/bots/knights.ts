@@ -1,6 +1,7 @@
 // Cities & Knights for every bot level, kept simple and cheap: defend against the barbarians when
 // they are close, raise city improvements whenever it can, play progress cards that only help,
 // and leave everything else to the level's own turn. The trained bots don't know the expansion.
+
 import {
   activeStrength,
   barbarianStrength,
@@ -11,6 +12,7 @@ import {
 } from '../knights';
 import { hexNumbers } from '../rules';
 import { boardIndex, terrainResource } from '../seafaring';
+import { shownDiscardLimit } from '../settings';
 import {
   CLASSIC_RESOURCES,
   COMMODITIES,
@@ -226,8 +228,7 @@ function buildMove(view: GameView): GameAction | null {
   if (ck.smith > 0 && legal.promote.length) return { type: 'promote-knight', vertexId: legal.promote[0]! };
   // Walls when the hand is big enough to fear a 7.
   const cards = RESOURCES.reduce((n, r) => n + view.hand[r], 0);
-  if (legal.walls.length && cards >= view.settings.discardLimit)
-    return { type: 'build-wall', vertexId: legal.walls[0]! };
+  if (legal.walls.length && cards >= shownDiscardLimit(view)) return { type: 'build-wall', vertexId: legal.walls[0]! };
   return null;
 }
 

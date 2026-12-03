@@ -1,3 +1,4 @@
+import { setupSites } from '../../maps/special';
 import { boardIndex } from '../../seafaring';
 import { CLASSIC_RESOURCES, type GameAction, type GameView } from '../../types';
 import { linkAction } from '../analysis';
@@ -465,7 +466,7 @@ function viewNoise(view: GameView): number {
 function placement(view: GameView, params: AdvancedParams) {
   const ctx = context(view, params);
   const owners = ownersOf(ctx);
-  const legal = new Set(view.legal.settlements.map(id => ctx.geo.indexOf.get(id)!));
+  const legal = new Set(setupSites(view.legal).map(id => ctx.geo.indexOf.get(id)!));
   // Corners the board allows but the engine doesn't list (should not happen) are dropped here.
   ctx.starts = ctx.starts.filter(c => legal.has(c) || !isOpen(ctx.geo, occupiedOf(owners), c));
   return {
@@ -512,7 +513,7 @@ export function setupSettlement(view: GameView, params: AdvancedParams, explore 
       corner = options[Math.floor((noise / explore) * options.length)]!;
     }
   }
-  const id = legal.has(corner) ? ctx.geo.ids[corner]! : view.legal.settlements[0]!;
+  const id = legal.has(corner) ? ctx.geo.ids[corner]! : setupSites(view.legal)[0]!;
   return { type: 'place-settlement', vertexId: id };
 }
 

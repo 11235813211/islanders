@@ -1,6 +1,7 @@
 import { isPath, PATHS_PER_EDGE, scoutRules } from '../cartographers';
 import { allPieces, crosses, edgeOpen, edgeOwners, ownEdges, pieceOn } from '../crossings';
 import type { KnightsBoard } from '../knights';
+import { setupPieceNow } from '../maps/special';
 import { chartedNumbers, hexNumbers, linksAnywhere, megacitySpots, victoryPoints } from '../rules';
 import {
   boardIndex,
@@ -304,7 +305,11 @@ export function legalMoves(state: GameState, selfId: string): LegalMoves {
   const pieces = pieceCounts(state, selfId);
   const limits = pieceLimits(state, selfId);
   if (state.phase === 'setup-settlement')
-    legal.settlements = routeSetupSites(state, selfId, settlementSites(state, selfId, true));
+    legal[setupPieceNow(state) === 'city' ? 'cities' : 'settlements'] = routeSetupSites(
+      state,
+      selfId,
+      settlementSites(state, selfId, true),
+    );
   // Starting picks from gold, volcano, or split tiles come before the setup road.
   if (state.phase === 'setup-road' && !state.pendingGold[selfId]) {
     legal.roads = roadSites(state, selfId, true);

@@ -34,6 +34,18 @@ export type SupplyKind = keyof typeof SUPPLY_LIMITS;
 /** What each setup round places on this board. */
 export const setupPieces = (rules: BoardRules | undefined): SetupPiece[] => rules?.setup ?? DEFAULT_SETUP;
 
+/** What the current setup step places. The one answer to "settlement or city?" during setup. */
+export function setupPieceNow(state: { board: Board; setupIndex: number; players: readonly unknown[] }): SetupPiece {
+  const round = Math.floor(state.setupIndex / Math.max(1, state.players.length));
+  return setupPieces(state.board.rules)[round] ?? 'settlement';
+}
+
+/** Where the setup piece being placed may go: legal moves list it under what it is, a settlement or a city. */
+export const setupSites = (legal: { settlements: string[]; cities: string[] }): string[] => [
+  ...legal.settlements,
+  ...legal.cities,
+];
+
 /**
  * Whether setup round `round` (0-based) goes first seat to last. Rounds follow the Thue–Morse
  * sequence (forward, back, back, forward): two rounds are the usual snake, a third round goes back
@@ -188,8 +200,7 @@ export function specialRules(rules: BoardRules | undefined, context: PieceContex
   if (rules?.rewards?.length) {
     const list = [...rules.rewards].sort((a, b) => a.points - b.points);
     const lines = list.map(m => {
-      const seats = m.players ? ` (${m.players.join(', ')} players)` : '';
-      return `At ${m.points} points${seats}: ${milestoneText(m, context)}.`;
+      return `At ${m.points} points: ${milestoneText(m, context)}.`;
     });
     lines.push('Counts points everyone can see. Each happens once.');
     const burns = list.some(isCatastrophe);

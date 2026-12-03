@@ -1,6 +1,7 @@
 import { geometry } from '../shared/bots/advanced/geometry';
 import { getView } from '../shared/engine';
 import { pendingBotActor } from '../shared/engine/time';
+import { setupSites } from '../shared/maps/special';
 import type { GameState } from '../shared/types';
 import { brainFor, type SeatSpec } from './jobs';
 import { drawScenario, type ScenarioFilter } from './scenarios';
@@ -58,7 +59,9 @@ export function setupPicks(seed: number, spec: SeatSpec, filter?: ScenarioFilter
     const after = states[i + 1] ?? end;
     const id = Object.keys(after.buildings).find(v => !g.buildings[v] && after.buildings[v]!.playerId === view.selfId);
     if (!id) return;
-    const totals = view.legal.settlements.map(v => corner(g, view.selfId, v).total).sort((a, b) => b - a);
+    const totals = setupSites(view.legal)
+      .map(v => corner(g, view.selfId, v).total)
+      .sort((a, b) => b - a);
     const chosen = corner(g, view.selfId, id);
     picks.push({
       round: i < scenario.players ? 1 : 2,

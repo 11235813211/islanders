@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { hexCenter } from '../shared/board';
 import { applyAction, getActivePlayerId, getView } from '../shared/engine';
 import { type BoardDesign, BUILTIN_BOARDS, tileKey } from '../shared/maps';
+import { setupSites } from '../shared/maps/special';
 import type { GameState } from '../shared/types';
 import { grant, inSeatOrder, seaLobby, seeded, settled, TEST_NOW } from './fixtures';
 import { server, signIn } from './server-helpers';
@@ -82,7 +83,7 @@ function afterSetup(game: GameState): GameState {
       game,
       id,
       game.phase === 'setup-settlement'
-        ? { type: 'place-settlement', vertexId: legal.settlements[0]! }
+        ? { type: 'place-settlement', vertexId: setupSites(legal)[0]! }
         : legal.ships.length
           ? { type: 'place-ship', edgeId: legal.ships[0]! }
           : { type: 'place-road', edgeId: legal.roads[0]! },
@@ -281,7 +282,22 @@ test('milestone badges fit a phone', async ({ page }) => {
   expect(room.errors).toEqual([]);
 });
 
-test('the editor adds ships, catastrophes, player counts, and their order', async ({ page }) => {
+test('a starting city is a city in its confirm card, label, and undo', async ({ page }) => {
+  const game = setupGame();
+  game.board = {
+    ...structuredClone(game.board),
+    rules: { ...game.board.rules, setup: ['city', 'settlement'], routes: undefined },
+  };
+  const room = await mountGame(page, game);
+  await expect(page.getByRole('button', { name: 'Build settlement', exact: true })).toBeDisabled();
+  await page.locator('[aria-label^="Build city at"]').first().press('Enter');
+  await page.getByRole('button', { name: 'Confirm city' }).press('Enter');
+  await expect.poll(() => Object.values(room.state().buildings).map(b => b.kind)).toEqual(['city']);
+  await expect(page.getByRole('button', { name: 'Undo city' })).toBeVisible();
+  expect(room.errors).toEqual([]);
+});
+
+test('the editor adds ships and catastrophes, and their order', async ({ page }) => {
   await signIn(page);
   await page.route('**/api/boards/outer-isles/lock', route => route.fulfill({ json: { ok: true } }));
   await page.goto('/#editor');
@@ -300,14 +316,33 @@ test('the editor adds ships, catastrophes, player counts, and their order', asyn
   await fire.getByRole('button', { name: 'Burn the roads touching it' }).click();
   await fire.getByRole('button', { name: /^Happens earlier/ }).click();
   await expect(rows.first()).toHaveClass(/burns/);
-  const chips = fire.getByRole('group', { name: 'Player counts' }).getByRole('button');
-  if (await chips.count()) {
-    await chips.first().click();
-    await expect(chips.first()).toHaveAttribute('aria-pressed', 'false');
-  }
+  await expect(special.getByRole('group', { name: 'Player counts' })).toHaveCount(0);
   await special.scrollIntoViewIfNeeded();
   await expectNoSpill(special);
   await special.screenshot({ path: 'test-results/milestones-editor.png' });
+  // A new version starts with a copy, and changing it leaves the first layout's alone.
+  const versions = page.getByRole('tablist', { name: 'Versions by player count' });
+  await page.getByRole('button', { name: 'Add a version for other player counts' }).click();
+  await expect(rows).toHaveCount(2);
+  await special.getByRole('button', { name: /^Remove the catastrophe/ }).click();
+  await expect(rows).toHaveCount(1);
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoSpill(page.locator('.editor-bar'));
+    await page.screenshot({ path: `test-results/versions-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await versions.getByRole('tab').first().click();
+  await expect(rows).toHaveCount(2);
+  // Deleting the main layout leaves the version in its place, and the last one can't be deleted.
+  page.once('dialog', dialog => void dialog.accept());
+  await versions
+    .getByRole('button', { name: /^Delete the/ })
+    .first()
+    .click();
+  await expect(versions.getByRole('tab')).toHaveCount(1);
+  await expect(rows).toHaveCount(1);
+  await expect(versions.getByRole('button', { name: /^Delete the/ })).toHaveCount(0);
   page.once('dialog', dialog => void dialog.accept());
   await page.getByRole('button', { name: 'Home', exact: true }).click();
 });

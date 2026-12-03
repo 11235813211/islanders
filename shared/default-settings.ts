@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   decisionSeconds: 30,
   // Cards you may hold on a 7 without discarding: 3 to 20.
   discardLimit: 10,
+  // In games to 15 or more points, the limit rises to the leader's visible points: true or false.
+  discardRises: true,
   // Robber can't block players with 2 or fewer points: true or false.
   friendlyRobber: true,
   // Dice: 'balanced' (shuffled deck of the 36 rolls) or 'random'.

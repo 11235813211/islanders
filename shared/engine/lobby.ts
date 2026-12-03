@@ -1,7 +1,7 @@
 import { assignNumbers, islandSize, shuffled } from '../board';
 import { firstFreeColor } from '../colors';
 import { KNIGHTS_LIMITS } from '../knights';
-import { isReward, milestonesFor } from '../maps/milestones';
+import { isReward, milestonesInOrder } from '../maps/milestones';
 import { DEFAULT_SETUP, setupPieces, setupSequence } from '../maps/special';
 import { type BoardDesign, boardExpansions, designFor, layoutsOf, playerRange, playerRanges } from '../maps/types';
 import { developmentDeck } from '../rules';
@@ -38,7 +38,7 @@ function setupLogLine(pieces: string[]): string {
 }
 
 /**
- * Fix the board's milestones for the seats at the table, where the engine reads them. The room's
+ * Put the board's milestones in order, where the engine reads them. The room's
  * extra pieces go on a board with none of its own.
  */
 function dealMilestones(next: GameState): void {
@@ -46,7 +46,7 @@ function dealMilestones(next: GameState): void {
   const list = own.some(isReward) ? own : [...own, ...next.settings.pieceRewards];
   if (!list.length) return;
   ownBoard(next);
-  next.board.rules = { ...next.board.rules, rewards: milestonesFor(list, next.players.length) };
+  next.board.rules = { ...next.board.rules, rewards: milestonesInOrder(list) };
 }
 
 /** The board, bank, and development deck for the seats at the table (bigger tables get more of each). */

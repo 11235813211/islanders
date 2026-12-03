@@ -8,6 +8,7 @@ import {
   type BotLevel,
   type DiscoveryRule,
   type GameSettings,
+  type GameView,
   type Phase,
   PIECE_STYLES,
   type PlayerCountSwitch,
@@ -72,17 +73,32 @@ export const DISCOVERY_RULES: Record<
 };
 export const VICTORY_POINT_RANGE = { min: 3, max: 50 } as const;
 
+/** Games to at least this many points may raise the discard limit (setting `discardRises`). */
+export const DISCARD_RISES_FROM = 15;
+
+/** Cards a player may hold on a 7 before walls: the room's limit, or in long games the leader's visible points if higher. */
+export function tableDiscardLimit(settings: GameSettings, visiblePoints: readonly number[]): number {
+  const rises = settings.discardRises && settings.victoryPoints >= DISCARD_RISES_FROM;
+  return Math.max(settings.discardLimit, ...(rises ? visiblePoints : []));
+}
+
+/** `tableDiscardLimit` from what a seat sees. */
+export const shownDiscardLimit = (view: Pick<GameView, 'settings' | 'players'>): number =>
+  tableDiscardLimit(
+    view.settings,
+    view.players.map(p => p.publicPoints),
+  );
+
 /** One extra-pieces reward within limits (rooms and the board editor share them). */
 export function validReward(value: unknown): value is PieceReward {
   if (!value || typeof value !== 'object') return false;
   const r = value as Record<string, unknown>;
   const int = (n: unknown, max: number, min = 0) => Number.isInteger(n) && Number(n) >= min && Number(n) <= max;
-  const optional = ['ships', 'relays', 'walls', 'knights', 'players'];
+  const optional = ['ships', 'relays', 'walls', 'knights'];
   const required = ['points', 'settlements', 'cities', 'roads'];
   return (
     Object.keys(r).every(key => required.includes(key) || optional.includes(key)) &&
     int(r.points, VICTORY_POINT_RANGE.max, 1) &&
-    validPlayers(r.players) &&
     PIECE_KINDS.every(kind => (r[kind] === undefined && optional.includes(kind)) || int(r[kind], rewardMax(kind)))
   );
 }
@@ -91,26 +107,17 @@ export function validReward(value: unknown): value is PieceReward {
 export const rewardMax = (kind: (typeof PIECE_KINDS)[number]): number =>
   kind === 'roads' || kind === 'ships' ? SPECIAL_LIMITS.rewardPieces * 3 : SPECIAL_LIMITS.rewardPieces;
 
-/** The player counts a milestone is for: absent, or some different counts. */
-const validPlayers = (value: unknown): boolean =>
-  value === undefined ||
-  (Array.isArray(value) &&
-    value.length > 0 &&
-    new Set(value).size === value.length &&
-    value.every(n => Number.isInteger(n) && n >= 2 && n <= MAX_PLAYERS));
-
 /** One catastrophe within limits (maps only). */
 export function validCatastrophe(value: unknown): value is Catastrophe {
   if (!value || typeof value !== 'object') return false;
   const c = value as Record<string, unknown>;
   return (
-    Object.keys(c).every(key => ['points', 'burn', 'roads', 'players'].includes(key)) &&
+    Object.keys(c).every(key => ['points', 'burn', 'roads'].includes(key)) &&
     Number.isInteger(c.points) &&
     Number(c.points) >= 1 &&
     Number(c.points) <= VICTORY_POINT_RANGE.max &&
     Object.hasOwn(BURNS, c.burn as string) &&
-    (c.roads === undefined || c.roads === true) &&
-    validPlayers(c.players)
+    (c.roads === undefined || c.roads === true)
   );
 }
 
@@ -163,6 +170,7 @@ export function validSettings(
     (s.numberLayout === undefined || ['random', 'ordered'].includes(s.numberLayout as string)) &&
     (s.turnSeconds === undefined || integerIn(s.turnSeconds, 15, 900)) &&
     (s.friendlyRobber === undefined || typeof s.friendlyRobber === 'boolean') &&
+    (s.discardRises === undefined || typeof s.discardRises === 'boolean') &&
     (s.discardLimit === undefined || integerIn(s.discardLimit, 3, 20)) &&
     (s.victoryPoints === undefined || integerIn(s.victoryPoints, VICTORY_POINT_RANGE.min, VICTORY_POINT_RANGE.max)) &&
     (s.pieceRewards === undefined ||

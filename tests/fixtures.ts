@@ -10,6 +10,7 @@ import {
 } from '../shared/engine';
 import { BASE_POOL, type BoardDesign, type FogMix, setupSequence } from '../shared/maps';
 import { parseGrid } from '../shared/maps/builtin';
+import { setupSites } from '../shared/maps/special';
 import { boardIndex } from '../shared/seafaring';
 import { type GameAction, type GameState, type Hex, RESOURCES, type ResourceBag, type Terrain } from '../shared/types';
 export const TEST_NOW = 1_800_000_000_000;
@@ -45,7 +46,7 @@ export function settled(count = 3, lobby = makeLobby(count)) {
       game,
       id,
       game.phase === 'setup-settlement'
-        ? { type: 'place-settlement', vertexId: legal.settlements[0] }
+        ? { type: 'place-settlement', vertexId: setupSites(legal)[0]! }
         : { type: 'place-road', edgeId: legal.roads[0] },
       seeded(),
       TEST_NOW,
@@ -144,7 +145,7 @@ export function seaSettled(design: BoardDesign, count = 3) {
     const legal = getView(game, id).legal;
     const action: GameAction =
       game.phase === 'setup-settlement'
-        ? { type: 'place-settlement', vertexId: legal.settlements[Math.floor(legal.settlements.length / 3)]! }
+        ? { type: 'place-settlement', vertexId: setupSites(legal)[Math.floor(setupSites(legal).length / 3)]! }
         : legal.ships.length
           ? { type: 'place-ship', edgeId: legal.ships[0]! }
           : { type: 'place-road', edgeId: legal.roads[0]! };

@@ -1,5 +1,6 @@
 import { scoutRules } from '../../cartographers';
 import { boardIndex } from '../../seafaring';
+import { shownDiscardLimit } from '../../settings';
 import { CLASSIC_RESOURCES, type Resource, type ResourceBag, TILE_RESOURCES } from '../../types';
 import { COSTS, paidPips } from '../analysis';
 import type { Economy } from './economy';
@@ -205,7 +206,7 @@ function featuresOf(econ: Economy, pos: Position, k: number, mover: number, [lea
     CLASSIC_RESOURCES.filter(r => pos.production[r] > 0).length / 5,
     ...CLASSIC_RESOURCES.map(r => pos.hand[r] / 4),
     cards / 10,
-    Math.max(0, cards - view.settings.discardLimit) / 4,
+    Math.max(0, cards - shownDiscardLimit(view)) / 4,
     pos.citiesLeft ? turns(COSTS.city) : 1,
     pos.settlementsLeft && (pos.spots || pos.reach) ? turns(COSTS.settlement) : 1,
     view.developmentRemaining ? turns(COSTS.development) : 1,

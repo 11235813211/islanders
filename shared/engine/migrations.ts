@@ -333,6 +333,10 @@ const MIGRATIONS: Migration[] = [
   next => {
     next.stealDraws ??= {};
   },
+  // 47 → 48: the discard limit may rise in long games; older rooms (and saved games, which replay from the lobby) don't.
+  next => {
+    next.settings.discardRises ??= false;
+  },
 ];
 
 /** Give every resource bag found under `value` a lodestone count of 0 (a bag has wood and ore counts). */

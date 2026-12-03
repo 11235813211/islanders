@@ -51,7 +51,8 @@ function App() {
   const canPlaytest = import.meta.env.DEV || account.playtest;
   // The board editor always shows the plain art, so a map is edited as most players will see it.
   const inEditor = !session && editing && canPlaytest;
-  const winterLook = !inEditor && christmas.on;
+  const winterLook = !inEditor && christmas.page;
+  const winterArt = !inEditor && christmas.art;
 
   useEffect(() => {
     const change = () => {
@@ -340,7 +341,7 @@ function App() {
   return (
     <div className={`app ${hasGame ? 'app-game' : ''}`}>
       {header}
-      <ChristmasLook on={winterLook} candy={winterLook && candyLook}>
+      <ChristmasLook page={winterLook} art={winterArt} candy={winterArt && candyLook}>
         {screen}
       </ChristmasLook>
       {(message || notice) && (
@@ -379,8 +380,9 @@ function App() {
             setNotice('Your account was deleted.');
           }}
           onRenamed={renameInRoom}
-          christmas={christmas.sticky}
-          setChristmas={christmas.setSticky}
+          christmas={christmas.chosen}
+          december={christmas.december}
+          setChristmas={christmas.choose}
         />
       )}
       {recoveryCode && <RecoveryCodeDialog code={recoveryCode} close={() => setRecoveryCode(null)} />}

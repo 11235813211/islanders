@@ -11,6 +11,7 @@ import {
 } from '../types';
 import {
   apportion,
+  apportionTerrain,
   balancedNumbers,
   type Cell,
   clumping,
@@ -163,6 +164,13 @@ function chooseLinks(
     const fits = (k: FillKind) =>
       !g.harbor || (TILE_RESOURCES.includes(k as TileResource) && !design.harborExclude.includes(k as TileResource));
     let allowed = (shared.length ? shared : [...pools.get(first)!.keys()]).filter(fits);
+    // A draw of fewer tiles than kinds leaves some out by chance; they stand by for rules that need them.
+    const size = [...counts.get(first)!.values()].reduce((n, c) => n + Math.max(0, c), 0);
+    const spare =
+      size < pools.get(first)!.size
+        ? [...pools.get(first)!.keys()].filter(k => inEvery(k) && fits(k) && !allowed.includes(k))
+        : [];
+    allowed.push(...spare);
     for (const rule of rules)
       if (rule.kind === 'in' && rule.links.includes(link)) {
         const within = allowed.filter(k => rule.terrains.includes(k));
@@ -172,7 +180,7 @@ function chooseLinks(
     const ordered: FillKind[] = [];
     const left = [...allowed];
     while (left.length) {
-      const k = weightedPick(left, x => room(x) + 0.25, random)!;
+      const k = weightedPick(left, x => (spare.includes(x) ? 1e-9 : room(x) + 0.25), random)!;
       ordered.push(k);
       left.splice(left.indexOf(k), 1);
     }
@@ -245,7 +253,7 @@ function keepNotLinks(
     singles.forEach((t, i) => {
       if (mixKey(t) === mix && !tiles.includes(i)) held.set(kinds[i]!, (held.get(kinds[i]!) ?? 0) + 1);
     });
-    const draw = shuffled(apportion(tiles.length, weights, held, random), random);
+    const draw = shuffled(apportionTerrain(tiles.length, weights, held, random), random);
     tiles.forEach((i, n) => {
       kinds[i] = draw[n] ?? kinds[i]!;
     });
@@ -271,8 +279,8 @@ function mixDraw(
     drawn.push(...Array<FillKind>(n).fill(k));
   }
   const shares = new Map([...pool].filter(([k]) => !exactKinds.includes(k)));
-  if (!shares.size) return [...drawn, ...apportion(size - drawn.length, pool, new Map(), random)];
-  return [...drawn, ...apportion(size - drawn.length, shares, fixed, random)];
+  if (!shares.size) return [...drawn, ...apportionTerrain(size - drawn.length, pool, new Map(), random)];
+  return [...drawn, ...apportionTerrain(size - drawn.length, shares, fixed, random)];
 }
 
 /**
@@ -629,14 +637,16 @@ function exactFog(counts: Map<FogKind, number>, size: number, random: () => numb
     random,
   );
   if (stack.length >= size) return stack.slice(0, size);
-  return shuffled([...stack, ...apportion(size - stack.length, counts, new Map(), random)], random);
+  return shuffled([...stack, ...apportionTerrain(size - stack.length, counts, new Map(), random)], random);
 }
 
 /** One fog island's hidden tiles, `size` of them: a balanced draw from its mix, or its exact counts. */
 function fogStack(mix: FogMix, size: number, random: () => number): FogKind[] {
   const weights = new Map(fogKinds(mix));
   if (!weights.size) for (const [k, w] of Object.entries(FOG_POOL)) weights.set(k as FogKind, w!);
-  return mix.exact ? exactFog(weights, size, random) : shuffled(apportion(size, weights, new Map(), random), random);
+  return mix.exact
+    ? exactFog(weights, size, random)
+    : shuffled(apportionTerrain(size, weights, new Map(), random), random);
 }
 
 /**

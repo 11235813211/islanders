@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactElement, useEffect, useId, useState } fro
 import { isPath, scoutRules } from '../../shared/cartographers';
 import { playerColor } from '../../shared/colors';
 import { allPieces } from '../../shared/crossings';
+import { setupSites } from '../../shared/maps/special';
 import type { GameLog, GameView } from '../../shared/types';
 import {
   ArtDefs,
@@ -40,6 +41,11 @@ import './Board.css';
 
 export type PlaceKind = 'road' | 'ship' | 'settlement' | 'city' | 'relay' | 'megacity' | 'path' | 'watchtower';
 export type BoardMode = PlaceKind | 'robber' | 'move-ship' | 'peek' | 'chart' | 'split' | 'knights' | null;
+/** What a tap on a corner places. */
+export function vertexPiece(view: GameView, vertexId: string): 'settlement' | 'city' | 'megacity' {
+  if (view.legal.megacities.includes(vertexId)) return 'megacity';
+  return view.legal.cities.includes(vertexId) ? 'city' : 'settlement';
+}
 /** Pieces that go on an edge. */
 export const isEdgeKind = (kind: PlaceKind) => kind !== 'settlement' && kind !== 'city' && kind !== 'megacity';
 /** A picked spot waiting for confirmation. `choices` lists both pieces when a coastal edge takes either. */
@@ -118,8 +124,8 @@ function edgeTargetsFor(view: GameView, mode: BoardMode, moveFrom: string | null
 
 /** What a tap on a corner target builds, for its label. */
 function vertexAction(view: GameView, vertexId: string): string {
-  if (view.legal.megacities.includes(vertexId)) return 'Build megacity';
-  return view.legal.cities.includes(vertexId) ? 'Upgrade to city' : 'Build settlement';
+  const piece = vertexPiece(view, vertexId);
+  return piece === 'city' && view.buildings[vertexId] ? 'Upgrade to city' : `Build ${piece}`;
 }
 
 /** What this room calls the relay station piece. */
@@ -142,7 +148,9 @@ function hintFor(
   if (mode === 'watchtower') return 'Choose a lookout to upgrade';
   if (edges) return mode === 'ship' ? 'Place your ship' : 'Place your road';
   if (mode === 'megacity') return 'Choose a city to make a megacity';
-  return mode === 'city' ? 'Choose a settlement to upgrade' : 'Choose a highlighted corner';
+  return mode === 'city' && view.phase !== 'setup-settlement'
+    ? 'Choose a settlement to upgrade'
+    : 'Choose a highlighted corner';
 }
 
 /** Interactive board: art comes from BoardScene and src/art; this file owns targets, clicks, and the camera. */
@@ -191,7 +199,7 @@ export default function Board({
   const playerName = (id: string) => view.players.find(player => player.id === id)?.name;
   const color = (playerId: string) => playerColor(view.players.find(player => player.id === playerId)?.color).fill;
   const selfColor = view.players.find(player => player.id === view.selfId)?.color;
-  const settlementMode = view.phase === 'setup-settlement' || mode === 'settlement';
+  const settingUp = view.phase === 'setup-settlement';
   const direct = mode === null && buildingPhase(view);
   const robberMode = view.phase === 'robber' || mode === 'robber';
   // With no tool picked, fog tiles you can peek at are tappable too.
@@ -205,9 +213,11 @@ export default function Board({
           ? view.legal.cities
           : mode === 'megacity'
             ? view.legal.megacities
-            : settlementMode
+            : mode === 'settlement'
               ? view.legal.settlements
-              : [],
+              : settingUp
+                ? setupSites(view.legal)
+                : [],
   );
   const edgeTargets = new Set(disabled ? [] : edgeTargetsFor(view, mode, moveFrom));
   const hexTargets = new Set(disabled ? [] : peeking ? view.legal.peekHexes : robberMode ? view.legal.robberHexes : []);

@@ -1,6 +1,6 @@
 import { placePiece } from '../crossings';
 import { TUNING } from '../default-settings';
-import { setupPieces } from '../maps/special';
+import { setupPieceNow, setupPieces, setupSites } from '../maps/special';
 import { CHOICE_CLOCKS, canGiveTime, timedChoosers } from '../rules';
 import { boardIndex, islandBonus, vertexIsland } from '../seafaring';
 import { type GameState, type Player, RESOURCES, type Tradable } from '../types';
@@ -232,12 +232,12 @@ export const turnHandlers: Pick<
   'place-settlement'({ next, player, playerId }, action) {
     needPhase(next, 'setup-settlement');
     requireRule(
-      legalMoves(next, playerId).settlements.includes(action.vertexId),
+      setupSites(legalMoves(next, playerId)).includes(action.vertexId),
       'Choose an open intersection at least two roads from other settlements.',
     );
     const pieces = setupPieces(next.board.rules);
     const round = Math.floor(next.setupIndex / next.players.length);
-    const kind = pieces[round] ?? 'settlement';
+    const kind = setupPieceNow(next);
     next.buildings[action.vertexId] = { playerId, kind };
     next.lastSettlement = action.vertexId;
     tally(next, playerId, 'built', kind);
@@ -254,7 +254,7 @@ export const turnHandlers: Pick<
     requireRule(!next.pendingGold[playerId], 'Choose your starting resources first.');
     requireRule(
       legalMoves(next, playerId).roads.includes(action.edgeId),
-      'Connect this road to the settlement you just placed.',
+      'Connect this road to the piece you just placed.',
     );
     placePiece(next, playerId, action.edgeId, 'road');
     tally(next, playerId, 'built', 'road');

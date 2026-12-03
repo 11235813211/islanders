@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { advanceTime, applyAction, botDueAt, getView } from '../shared/engine';
 import { pieceCounts, pieceLimits } from '../shared/engine/core';
 import { knightsLeft } from '../shared/engine/knights-legal';
-import { type Milestone, milestonesFor, parseDesign } from '../shared/maps';
-import { moveMilestone } from '../shared/maps/special-edit';
+import { type BoardDesign, designFor, type Milestone, milestonesInOrder, parseDesign } from '../shared/maps';
+import { moveMilestone, setRewards } from '../shared/maps/special-edit';
 import { victoryPoints } from '../shared/rules';
 import { boardIndex } from '../shared/seafaring';
 import type { GameState } from '../shared/types';
+import { addVersion, editVersion, removeVersion } from '../src/components/editor/versions';
 import { playBotGame } from './bot-harness';
 import { act, grant, knightsTable, seeded, settled, TEST_NOW, testDesign } from './fixtures';
 
@@ -17,7 +18,7 @@ function table(...rewards: Milestone[]): GameState {
   const g = settled(3);
   g.phase = 'build';
   g.rollDeadline = null;
-  g.board = { ...structuredClone(g.board), rules: { rewards: milestonesFor(rewards, 3) } };
+  g.board = { ...structuredClone(g.board), rules: { rewards: milestonesInOrder(rewards) } };
   for (const p of g.players) g.peakPoints[p.id] = victoryPoints(g, p.id, false);
   grant(g, 'p0', { wheat: 2, ore: 3 });
   return g;
@@ -157,10 +158,23 @@ describe('extra pieces', () => {
     expect(pieceLimits(reach3(table(pieces(), burn)), 'p0').cities).toBe(5);
   });
 
-  it('may be for some player counts', () => {
-    const list = [pieces({ players: [4] }), pieces({ points: 2, players: [3, 4] }), pieces({ points: 5 })];
-    expect(milestonesFor(list, 3).map(m => m.points)).toEqual([2, 5]);
-    expect(milestonesFor(list, 4).map(m => m.points)).toEqual([2, 3, 5]);
+  it('belong to one version of the board each', () => {
+    const base = testDesign(['~ ~ ~ ~', ' ~ w6 s5 ~', '~ b8 w9 o4 ~', ' ~ ~ ~ ~'], { players: { min: 3, max: 4 } });
+    const points = (d: BoardDesign, players: number) => designFor(d, players).pieceRewards?.map(m => m.points) ?? [];
+    let design = addVersion({ ...base, pieceRewards: [pieces()] }, { ...base, pieceRewards: [pieces()] });
+    design = editVersion(design, 0, d => setRewards(d, []));
+    design = editVersion(design, null, d => setRewards(d, [pieces({ points: 7 })]));
+    const saved = parseDesign(JSON.parse(JSON.stringify(design)), [base.categoryId]);
+    expect(points(saved, 4)).toEqual([7]);
+    expect(points(saved, 5)).toEqual([]);
+
+    // Saved when versions shared the main layout's: each keeps them when the main's change.
+    const { pieceRewards: _own, ...old } = design.versions![0]!;
+    const shared = { ...design, versions: [old] };
+    expect(points(shared, 5)).toEqual([7]);
+    const changed = editVersion(shared, null, d => setRewards(d, []));
+    expect(points(changed, 4)).toEqual([]);
+    expect(points(changed, 5)).toEqual([7]);
   });
 
   it('can be relays, walls, and knights', () => {
@@ -183,18 +197,37 @@ describe('in the editor', () => {
     expect(moveMilestone(list, 2, 1)).toBeNull();
   });
 
-  it('only valid ones are saved, and the game plays the ones for its table', () => {
+  it('only valid ones are saved, and the game plays them', () => {
     const design = testDesign(['~ ~ ~ ~', ' ~ w6 s5 ~', '~ b8 w9 o4 ~', ' ~ ~ ~ ~']);
-    const list: Milestone[] = [pieces({ players: [3] }), { points: 4, burn: 'city', roads: true, players: [2, 3] }];
+    const list: Milestone[] = [pieces(), { points: 4, burn: 'city', roads: true }];
     const parsed = parseDesign({ ...design, pieceRewards: list }, [design.categoryId]);
     expect(parsed.pieceRewards).toEqual(list);
     for (const bad of [
       { points: 4, burn: 'everything' },
       { points: 0, burn: 'city' },
-      { points: 4, burn: 'city', players: [1] },
       { points: 4, settlements: 1, cities: 1, roads: 1, relays: 99 },
     ])
       expect(() => parseDesign({ ...design, pieceRewards: [bad] }, [design.categoryId])).toThrow();
+  });
+
+  it('any layout can be deleted but the last; a version takes the main one’s place, keeping what it shared', () => {
+    const base = testDesign(['~ ~ ~ ~', ' ~ w6 s5 ~', '~ b8 w9 o4 ~', ' ~ ~ ~ ~'], { players: { min: 3, max: 4 } });
+    let design: BoardDesign = { ...base, pieceRewards: [pieces()], noStart: ['0,0,1'] };
+    design = addVersion(design, design);
+    design = addVersion(design, design);
+    design = editVersion(design, 0, d => ({ ...setRewards(d, [pieces({ points: 9 })]), victoryPoints: 14 }));
+    delete design.versions![1]!.noStart;
+    const promoted = removeVersion(design, null);
+    expect(promoted).toMatchObject({ id: base.id, players: { min: 5, max: 6 }, victoryPoints: 14 });
+    expect(promoted.pieceRewards?.[0]?.points).toBe(9);
+    expect(promoted.versions?.map(v => [v.players.min, v.noStart, v.pieceRewards?.[0]?.points])).toEqual([
+      [7, ['0,0,1'], 3],
+    ]);
+    expect(() => parseDesign(promoted, [base.categoryId])).not.toThrow();
+    const last = removeVersion(promoted, null);
+    expect(last.players).toEqual({ min: 7, max: 8 });
+    expect(last.versions).toBeUndefined();
+    expect(removeVersion(last, null)).toBe(last);
   });
 
   it('undoing the move that reached the points takes the catastrophe back', () => {

@@ -88,10 +88,9 @@ export function setSetupPieces(design: BoardDesign, pieces: BoardDesign['setupPi
   return pieces && pieces.join() !== DEFAULT_SETUP.join() ? { ...rest, setupPieces: pieces } : rest;
 }
 
-/** Set the piece rewards, dropping the field when there are none. */
-export function setRewards(design: BoardDesign, rewards: Milestone[]): BoardDesign {
-  const { pieceRewards: _p, ...rest } = design;
-  return rewards.length ? { ...rest, pieceRewards: rewards } : rest;
+/** Set the shown layout's milestones. */
+export function setRewards(design: BoardDesign, pieceRewards: Milestone[]): BoardDesign {
+  return { ...design, pieceRewards };
 }
 
 /** Swap a milestone with the nearest one before (-1) or after (1) it at the same points, which happen in list order. */

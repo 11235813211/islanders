@@ -1,4 +1,5 @@
 import { BUILD_COSTS } from '../../engine/core';
+import { shownDiscardLimit } from '../../settings';
 import { type GameAction, type ResourceBag, TILE_RESOURCES } from '../../types';
 import { COSTS, linkAction } from '../analysis';
 import type { TurnOptions } from '../types';
@@ -57,7 +58,7 @@ export function planStep(econ: Economy, { builds = 0, allowOffers = true }: Turn
 export function overLimitTrade(econ: Economy): GameAction | null {
   const { view } = econ;
   const cards = TILE_RESOURCES.reduce((n, r) => n + view.hand[r], 0);
-  if (cards <= view.settings.discardLimit) return null;
+  if (cards <= shownDiscardLimit(view)) return null;
   let best: GameAction | null = null;
   let top = -Infinity;
   for (const give of TILE_RESOURCES) {

@@ -63,10 +63,14 @@ export function parseName(body: unknown): string {
   return name;
 }
 
-/** The account's Christmas look setting: `{ christmas: boolean }`. */
-export function parseLook(body: unknown): boolean {
+/** The account's Christmas look: `christmas`, and (when its switch is used) the year whose December it is off for. */
+export function parseLook(body: unknown): { christmas: boolean; offYear?: number | null } {
   if (!record(body) || typeof body.christmas !== 'boolean') throw new ProtocolError('Say whether the look is on.');
-  return body.christmas;
+  const { christmas, offYear } = body;
+  if (offYear === undefined) return { christmas };
+  if (offYear !== null && !(Number.isInteger(offYear) && Number(offYear) >= 2026 && Number(offYear) <= 9999))
+    throw new ProtocolError('Invalid year.');
+  return { christmas, offYear: offYear as number | null };
 }
 
 /** A blank or missing name means "pick a guest name for me" (see shared/guest-names.ts). */

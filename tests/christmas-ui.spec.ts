@@ -69,6 +69,7 @@ test('Christmas fits a phone', async ({ page }) => {
 test('after a Christmas game, the rest of the site keeps the look until switched off', { tag: '@local' }, async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date(2026, 5, 10));
   await mountGame(page, santaTurn());
   await expect.poll(() => page.evaluate(() => localStorage.getItem('islanders.christmasLook'))).toBe('1');
   await page.goto('/');
@@ -80,6 +81,55 @@ test('after a Christmas game, the rest of the site keeps the look until switched
   await page.evaluate(() => localStorage.setItem('islanders.christmasLook', '0'));
   await page.reload();
   await expect(page.locator('html')).not.toHaveClass(/theme-christmas/);
+});
+
+test('in December the page is Christmas themed in every game until the account switch turns it off', async ({
+  page,
+}) => {
+  const html = page.locator('html');
+  const look = async (time: Date) => {
+    await page.clock.setFixedTime(time);
+    await page.reload();
+  };
+  await page.clock.setFixedTime(new Date(2026, 11, 2));
+  const plain = santaTurn();
+  plain.settings = { ...plain.settings, christmas: false, christmasCandy: false };
+  await mountGame(page, plain);
+  await expect(html).toHaveClass(/theme-christmas/);
+  await expectNoSpill(page.locator('.table-turn'));
+  await page.screenshot({ path: 'test-results/december-plain-game.png' });
+  // Having played a plain game doesn't turn it off.
+  await page.goto('/');
+  await expect(html).toHaveClass(/theme-christmas/);
+  await look(new Date(2027, 0, 1));
+  await expect(html).not.toHaveClass(/theme-christmas/);
+
+  await look(new Date(2026, 11, 2));
+  let saved: unknown;
+  await page.route('**/api/accounts/look', route => {
+    saved = route.request().postDataJSON();
+    return route.fulfill({ json: {} });
+  });
+  await page.route('**/api/accounts/me', route =>
+    route.fulfill({ json: { username: 'pat', rooms: [], hasRecoveryCode: true, christmasLook: false } }),
+  );
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'islanders-account',
+      JSON.stringify({ username: 'pat', displayName: 'Pat', token: 'a'.repeat(64), expiresAt: 4e12 }),
+    ),
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Account settings' }).click();
+  await page.getByRole('button', { name: /Christmas look on/ }).click();
+  await expect(html).not.toHaveClass(/theme-christmas/);
+  expect(saved).toEqual({ christmas: false, offYear: 2026 });
+  // It is for that December only.
+  await page.evaluate(() => localStorage.removeItem('islanders-account'));
+  await look(new Date(2026, 11, 3));
+  await expect(html).not.toHaveClass(/theme-christmas/);
+  await look(new Date(2027, 11, 1));
+  await expect(html).toHaveClass(/theme-christmas/);
 });
 
 test('Art style in the room settings: Christmas Candy brings Christmas and Santa, starts a candy game, and fits', async ({

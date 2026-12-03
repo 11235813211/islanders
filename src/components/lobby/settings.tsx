@@ -26,6 +26,7 @@ import { CARTOGRAPHERS_VARIANTS } from '../../../shared/cartographers';
 import {
   AUTO_ROLL_SECONDS,
   DECISION_SECONDS,
+  DISCARD_RISES_FROM,
   DISCOVERY_RULES,
   TRADE_SECONDS,
   VICTORY_POINT_RANGE,
@@ -312,6 +313,14 @@ export const CATEGORIES: Category[] = [
         hint: 'On a 7, anyone holding more than this discards half.',
         icon: <Shield size={20} />,
         control: { kind: 'select', options: [7, 8, 9, 10, 12].map(n => ({ value: n, label: `${n} cards` })) },
+      },
+      {
+        key: 'discardRises',
+        advanced: true,
+        label: 'Discard limit rises',
+        hint: `In games to ${DISCARD_RISES_FROM} or more points, the limit goes up to the leader’s visible points once they pass it.`,
+        icon: <Shield size={20} />,
+        control: { kind: 'toggle' },
       },
       {
         key: 'friendlyRobber',

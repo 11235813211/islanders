@@ -93,10 +93,9 @@ export type SetupPiece = 'settlement' | 'city';
 /** Pieces a reward may add. Ships need Seafarers, relays (lookouts) Cartographers, and the last two Cities & Knights. */
 export const PIECE_KINDS = ['settlements', 'cities', 'roads', 'ships', 'relays', 'walls', 'knights'] as const;
 
-/** What milestones share: the points they come at, and the player counts they are for (absent: all). */
+/** What milestones share: the points they come at. */
 interface MilestoneAt {
   points: number;
-  players?: number[];
 }
 
 /** Pieces added to a player's supply the first time their public points reach `points`. */
@@ -149,7 +148,7 @@ export interface RouteGoal {
 /** A board's special rules as the game plays them, carried on the built Board (absent parts: usual rules). */
 export interface BoardRules {
   setup?: SetupPiece[];
-  /** In the order they happen (milestonesFor). */
+  /** In the order they happen (milestonesInOrder). */
   rewards?: Milestone[];
   routes?: RouteZones[];
   routeGoal?: RouteGoal;
@@ -182,6 +181,7 @@ export const VERSION_FIELDS = [
   'noStart',
   'routes',
   'candyRoutes',
+  'pieceRewards',
 ] as const;
 export type BoardVersion = Pick<BoardDesign, (typeof VERSION_FIELDS)[number]>;
 
@@ -229,7 +229,10 @@ export interface BoardDesign {
   noStart?: CornerKey[];
   /** What each player places in each setup round (2–4 rounds). Absent: two settlements. */
   setupPieces?: SetupPiece[];
-  /** Extra pieces and catastrophes at some points, in order for the same points (see shared/maps/milestones.ts). */
+  /**
+   * Extra pieces and catastrophes at some points, in order for the same points (see maps/milestones.ts).
+   * Each version has its own (empty: none); boards saved before that share the main layout's.
+   */
   pieceRewards?: Milestone[];
   /** Routes players are held to (see RouteZones). Tile-based, so each version has its own. */
   routes?: RouteZones[];

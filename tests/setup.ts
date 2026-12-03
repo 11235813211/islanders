@@ -10,6 +10,7 @@ Object.assign(DEFAULT_SETTINGS, {
   turnSeconds: 120,
   friendlyRobber: true,
   discardLimit: 7,
+  discardRises: true,
   victoryPoints: 10,
   pieceRewards: [],
   pieceStyle: 'classic',

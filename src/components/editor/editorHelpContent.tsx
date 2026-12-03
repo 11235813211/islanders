@@ -228,7 +228,7 @@ export const EDITOR_HELP: EditorHelpTab[] = [
       {
         icon: <PackagePlus size={ICON} />,
         title: 'Extra pieces',
-        text: 'At the points you set, each player gets more settlements, cities, or roads. Raise points to win to match.',
+        text: 'At the points you set, each player gets more settlements, cities, or roads. Raise points to win to match. Each version has its own.',
       },
       {
         icon: <Flag size={ICON} />,
@@ -268,7 +268,7 @@ export const EDITOR_HELP: EditorHelpTab[] = [
       {
         icon: <Layers size={ICON} />,
         title: 'Versions',
-        text: 'The + beside the name copies this layout for other player counts. Each version has its own tab.',
+        text: 'The + beside the name copies this layout for other player counts. Each version has its own tab; its × deletes it, unless it is the last one.',
       },
       {
         icon: <LayoutGrid size={ICON} />,

@@ -236,6 +236,7 @@ export function AccountDialog({
   onDeleted,
   onRenamed,
   christmas,
+  december,
   setChristmas,
 }: {
   account: Account;
@@ -244,8 +245,9 @@ export function AccountDialog({
   onDeleted: () => void;
   /** The account's game name changed; the room in progress, if any, follows it. */
   onRenamed: (name: string) => void;
-  /** The Christmas look outside games (kept from the last game played; see useChristmasLook). */
+  /** The Christmas look's switch, and whether it is the December one (see useChristmasLook). */
   christmas: boolean;
+  december: boolean;
   setChristmas: (on: boolean) => void;
 }) {
   const [action, setAction] = useState<'code' | 'delete' | null>(account.hasRecoveryCode ? null : 'code');
@@ -293,7 +295,11 @@ export function AccountDialog({
           <TreePine size={20} />
           <span>
             <strong>Christmas look {christmas ? 'on' : 'off'}</strong>
-            <small>Outside games. Each game uses its room's setting.</small>
+            <small>
+              {december
+                ? "This December. Each game's tiles and cards use its room's setting."
+                : "Outside games. Each game uses its room's setting."}
+            </small>
           </span>
         </button>
         <button className={`account-action ${action === 'code' ? 'selected' : ''}`} onClick={() => setAction('code')}>
