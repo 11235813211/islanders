@@ -5,7 +5,7 @@ import { PLAYER_COLORS } from '../shared/colors';
 import { getView } from '../shared/engine';
 import { BUILTIN_BOARDS } from '../shared/maps';
 import { hexNumbers } from '../shared/rules';
-import { type GameState, PIECE_STYLES } from '../shared/types';
+import { type GameEvent, type GameState, PIECE_STYLES } from '../shared/types';
 import { Lookout, ROAD_INSET, Watchtower } from '../src/art';
 import { grant, seaLobby, seaSettled } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
@@ -402,5 +402,38 @@ test('Variant 1: the build bar and the admin lobby never spill @local', async ({
     await expectNoSpill(page.locator('.setup-players'));
     await expectNoSpill(page.locator('.theme-cartographers'));
     await page.screenshot({ path: `test-results/scouting-lobby-${width}.png`, fullPage: true });
+  }
+});
+
+test('snow falls on a paying lodestone tile in both Christmas looks, even for a lookout alone', async ({ page }) => {
+  for (const candy of [false, true]) {
+    const g = game();
+    g.settings.cartographersVariant = 1;
+    Object.assign(g.settings, { christmas: true, christmasCandy: candy, pieceStyle: 'gingerbread' });
+    const hex = g.board.hexes.find(h => h.terrain === 'lodestone' && h.number === 4)!;
+    // Only a lookout collects from it.
+    for (const v of hex.vertexIds) delete g.buildings[v];
+    const edge = g.board.edges.find(e => hex.vertexIds.includes(e.a) && hex.vertexIds.includes(e.b) && !g.roads[e.id])!;
+    g.roads[edge.id] = 'p0';
+    g.relays = [edge.id];
+    await page.goto('about:blank');
+    const room = await mountGame(page, g);
+    const tile = candy ? page.locator('[data-candy-terrain="lodestone"]') : page.locator('.terrain-lodestone > g');
+    await expect(tile.first()).toBeVisible();
+    await expect(page.locator('.xmas-active .xmas-flake')).toHaveCount(0);
+    room.update(now => {
+      const id = now.log.at(-1)!.id + 1;
+      const event: GameEvent = { kind: 'roll', playerId: 'p0', dice: [1, 3], gains: {} };
+      now.log.push({ id, text: 'Player 0 rolled 4.', turn: now.turn, event });
+    });
+    const snowing = candy
+      ? page.locator('[data-candy-terrain="lodestone"].xmas-active .xmas-flake')
+      : page.locator('.terrain-lodestone > .xmas-active .xmas-flake');
+    await expect(snowing.first()).toBeAttached();
+    const name = await snowing.first().evaluate(el => getComputedStyle(el).animationName);
+    expect(name).toBe('xmas-fall');
+    await page.waitForTimeout(2600);
+    await page.screenshot({ path: `test-results/lodestone-snow-${candy ? 'candy' : 'winter'}.png` });
+    expect(room.errors).toEqual([]);
   }
 });

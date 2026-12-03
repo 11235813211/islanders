@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { scoutRules } from '../../../shared/cartographers';
+import { scoutRules, stationHexes } from '../../../shared/cartographers';
 import { emptyBag } from '../../../shared/engine';
 import { payingNumbers } from '../../../shared/rules';
 import { paysChoice } from '../../../shared/seafaring';
@@ -22,12 +22,13 @@ const AFTER_DICE = 1.1;
 
 /** Tiles that paid this player on a roll of `total` (resource tiles of `resource`, or gold and volcanoes). */
 function sources(view: GameView, playerId: string, total: number | null, pays: (hex: Hex) => boolean): Hex[] {
+  const towers = stationHexes(view, playerId);
   return view.board.hexes.filter(
     hex =>
       total !== null &&
       payingNumbers(hex, hex.id === view.robber, scoutRules(view)).includes(total) &&
       pays(hex) &&
-      hex.vertexIds.some(v => view.buildings[v]?.playerId === playerId),
+      (hex.vertexIds.some(v => view.buildings[v]?.playerId === playerId) || towers.has(hex.id)),
   );
 }
 

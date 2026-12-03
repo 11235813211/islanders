@@ -39,6 +39,7 @@ Which published rules are in, which are room variations, and their tests: `docs/
 ## Tests (all tests and test tools live in `tests/`)
 
 - Never write throwaway test scripts elsewhere. Add or extend a file in `tests/` so the next person (or agent) can rerun it instead of rebuilding it. Shared setup goes in `tests/fixtures.ts`, `tests/ui-harness.ts`, `tests/server-helpers.ts`, or `tests/bot-harness.ts`.
+- What a roll pays is checked against a second calculator written from the rules alone (`tests/production-oracle.test.ts`: every built-in map, whole bot games). Change both when a payout rule changes.
 - `npm test`: rules, bots, and protocol unit tests (seconds). Run first after any `shared/` or `server/protocol.ts` change.
 - `npx playwright test tests/<file>.spec.ts`: browser and real-server tests (starts wrangler and Vite). Run the relevant file, not the whole suite, while iterating.
 - Tests that play whole games in real time are tagged `@slow` (`{ tag: '@slow' }`); `npm run test:e2e` skips them and CI runs them as a separate job (`npm run test:e2e:slow`).

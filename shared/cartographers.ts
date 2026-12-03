@@ -78,3 +78,15 @@ export const PATHS_PER_EDGE = 2;
 /** Whether this player's piece on an edge is a temporary path. */
 export const isPath = (state: { paths?: Record<string, string[]> }, playerId: string, edgeId: string): boolean =>
   !!state.paths?.[edgeId]?.includes(playerId);
+
+/** Tiles that relay stations, lookouts, or watchtowers (one player's, or anyone's) collect from. */
+export function stationHexes(
+  state: StationState & { relays: string[]; roads: Record<string, string> },
+  playerId?: string,
+): Set<string> {
+  const found = new Set<string>();
+  for (const edgeId of state.relays)
+    if (!playerId || state.roads[edgeId] === playerId)
+      for (const [hex] of stationShares(state, edgeId)) found.add(hex.id);
+  return found;
+}
