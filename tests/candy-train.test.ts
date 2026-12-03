@@ -16,7 +16,7 @@ import { candyGraph, parseCandyRoutes, railSideIsLand } from '../shared/maps/can
 import { newDesign, paint } from '../shared/maps/edit';
 import { designFor } from '../shared/maps/types';
 import { parseDesign } from '../shared/maps/validate';
-import { onRail, RAIL_OFFSET, railPath } from '../src/art/v21/christmas/rail-geometry';
+import { onRail, RAIL_OFFSET, railPath } from '../src/art/v31/christmas/rail-geometry';
 import { addVersion, editVersion, showVersion } from '../src/components/editor/versions';
 
 function design() {

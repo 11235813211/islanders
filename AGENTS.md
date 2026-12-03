@@ -33,7 +33,7 @@ Which published rules are in, which are room variations, and their tests: `docs/
 - New room setting: `GameSettings` field → default in `shared/default-settings.ts` (the one file for tuning new-room defaults) and the test baseline in `tests/setup.ts` → check in `shared/settings.ts` → one entry in `CATEGORIES` in `RoomLobby.tsx`.
 - New back-end number (same for every room, never in the lobby UI): a field in `TUNING` in `shared/default-settings.ts`, read from there.
 - New stored field: add it to the type, set it in `createGame`, and append a numbered step to `MIGRATIONS` in `engine/migrations.ts` (never edit an old step).
-- New art: `npm run art:new`, then edit the new `src/art/vN`.
+- New art: `npm run art:new`, then edit the new `src/art/vN` (real redesigns only; small tweaks go in the active version, see `src/art/README.md`).
 - New built-in map: one `map(...)` entry in `shared/maps/builtin.ts` (token grid). New terrain: `SEA_TERRAINS` in `shared/types.ts`, its rule in `shared/engine/production.ts`, a tile file in `src/art/vN/sea/`.
 
 ## Tests (all tests and test tools live in `tests/`)

@@ -35,9 +35,9 @@ export interface ArtPack {
   Road: (props: { from: { x: number; y: number }; to: { x: number; y: number }; color: string }) => ReactElement;
   /** Share of an edge left bare at each end of a road; road targets match it. Before v6: 0.19. */
   roadInset?: number;
-  /** A settlement or city. Versions before v5 draw one style and ignore `style`. */
+  /** A settlement or city. Versions before v6 draw one style and ignore `style`. */
   BuildingPiece: (props: { color: string; city: boolean; style?: PieceStyle }) => ReactElement;
-  /** A megacity: three buildings. Versions before v19 leave this out and borrow v19's. */
+  /** A megacity: three buildings. Versions before v20 leave this out and borrow v20's. */
   MegacityPiece?: (props: { color: string; style?: PieceStyle }) => ReactElement;
   Robber: () => ReactElement;
   /** Compass, boat, and gulls drawn over the sea, near the corners of `frame`. */
@@ -45,7 +45,7 @@ export interface ArtPack {
   ResourceIcon: (props: { resource: ClassicResource; size?: number }) => ReactElement;
   /** Large illustration in the middle of a resource card. */
   ResourceArt: (props: { resource: ClassicResource }) => ReactElement;
-  /** Cartographers art. Versions before v14 leave this out and borrow v14's. */
+  /** Cartographers art. Versions before v18 leave this out and borrow v18's. */
   cartographers?: CartographersArt;
   /** Sea-map tiles and pieces. Versions before v7 leave this out and borrow v7's. */
   sea?: SeaArt;
@@ -65,7 +65,7 @@ export interface ChristmasArt {
     /** The roll's id when this tile just paid out: it plays its motion once. */
     paid?: number;
   }) => ReactElement;
-  /** The lodestone moor in winter. Versions before v27 leave it out (the plain moor shows). */
+  /** The lodestone moor in winter. Versions before v31 leave it out (the plain moor shows). */
   WinterLodestoneTile?: (props: { uid: string; seed?: number; paid?: number }) => ReactElement;
   /** A winter tile's standing figures (the desert's polar bear), drawn above trains and pieces. Versions before v23 leave it out. */
   TileFigure?: (props: { terrain: BaseTerrain }) => ReactElement | null;
@@ -82,7 +82,7 @@ export interface ChristmasArt {
   /** Christmas Candy: a standard resource card's face and small icon. Versions before v23 leave these out. */
   CandyCardArt?: (props: { resource: ClassicResource }) => ReactElement;
   CandyIcon?: (props: { resource: ClassicResource; size?: number }) => ReactElement;
-  /** Christmas Candy: lodestone's card face and icon. Versions before v27 leave these out. */
+  /** Christmas Candy: lodestone's card face and icon. Versions before v31 leave these out. */
   RockCandyArt?: () => ReactElement;
   RockCandyIcon?: (props: { size?: number }) => ReactElement;
   /** The logo's mark: a decorated pine with a star, centered at the origin (about ±15 by -32..12). */
@@ -142,7 +142,7 @@ export interface CartographersArt {
   ResourceArt: () => ReactElement;
   /** A relay station on its edge. */
   Relay: (props: StationProps) => ReactElement;
-  /** Variant 1's lookout, watchtower, and temporary path. Versions before v25 borrow v25's. */
+  /** Variant 1's lookout, watchtower, and temporary path. Versions before v31 borrow v31's. */
   Lookout?: (props: StationProps) => ReactElement;
   Watchtower?: (props: StationProps) => ReactElement;
   /** `turn`: on an edge two players share, whether this one's dashes come first (0) or second (1). */
@@ -150,11 +150,11 @@ export interface CartographersArt {
   SurveyShip: (props: { from: { x: number; y: number }; to: { x: number; y: number }; color: string }) => ReactElement;
   /** A tile's charted numbers, beside its number token (drawn at the token's origin). */
   ExtraNumbers: (props: { numbers: number[] }) => ReactElement;
-  /** A survey ship's target marker, centered at the origin. Versions before v16 borrow v16's. */
+  /** A survey ship's target marker, centered at the origin. Versions before v18 borrow v18's. */
   SurveyTarget?: (props: { color: string }) => ReactElement;
-  /** The seam between a split tile's halves, drawn at the tile's center. Versions before v16 borrow v16's. */
+  /** The seam between a split tile's halves, drawn at the tile's center. Versions before v18 borrow v18's. */
   SplitSeam?: () => ReactElement;
-  /** Edge mist and cloud banks over a fog tile you peeked at. Versions before v16 borrow v16's. */
+  /** Edge mist and cloud banks over a fog tile you peeked at. Versions before v18 borrow v18's. */
   PeekVeil?: (props: { uid: string }) => ReactElement;
 }
 
@@ -185,6 +185,6 @@ export interface SeaArt {
   BonusChip: (props: { points: number }) => ReactElement;
   /** A jungle discovery, for hands and logs. */
   DiscoveryIcon: (props: { size?: number }) => ReactElement;
-  /** An unexplored fog tile. Versions before v12 leave this out and borrow v12's. */
+  /** An unexplored fog tile. Versions before v13 leave this out and borrow v13's. */
   FogTile?: (props: { uid: string }) => ReactElement;
 }

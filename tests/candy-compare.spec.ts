@@ -9,15 +9,15 @@ import { autoTrain } from '../shared/maps/auto-train';
 import type { BaseTerrain, ClassicResource, GameState } from '../shared/types';
 import { art as before } from '../src/art/v23';
 import { CandyTile as BeforeTile } from '../src/art/v23/christmas/candy-tiles';
-import { art as after } from '../src/art/v24';
-import { CandyTile as AfterTile } from '../src/art/v24/christmas/candy-tiles';
+import { art as after } from '../src/art/v31';
+import { CandyTile as AfterTile } from '../src/art/v31/christmas/candy-tiles';
 import { makeLobby, richGame, sequence, settled, TEST_NOW, twoTrainGame } from './fixtures';
 import { mountGame } from './ui-harness';
 
 // Compares two Christmas Candy art versions: the same busy 5-player game drawn with the active one and the
 // one before, and close-ups of both (test-results/candy-compare-*.png).
 // Run: npx playwright test tests/candy-compare.spec.ts
-const ACTIVE = 'v24';
+const ACTIVE = 'v31';
 const PREVIOUS = 'v23';
 const TILES: BaseTerrain[] = ['sheep', 'ore', 'brick', 'wood', 'wheat', 'desert'];
 const SEATS = ['red', 'blue', 'white', 'orange', 'green'] as const;
@@ -90,7 +90,9 @@ async function servePrevious(page: Page) {
   const stamps = new RegExp(`(/art/${PREVIOUS}/[^"?]+)\\?t=\\d+`, 'g');
   await page.route(new RegExp(`/src/art/(index\\.ts|${PREVIOUS}/)`), async route => {
     const text = await (await route.fetch()).text();
-    const body = text.replaceAll(`/art/${ACTIVE}/`, `/art/${PREVIOUS}/`).replace(stamps, '$1');
+    // The towers are newer than the previous version, so it borrows the active one's, as in the app.
+    const active = new RegExp(`/art/${ACTIVE}/(?!lookouts)`, 'g');
+    const body = text.replace(active, `/art/${PREVIOUS}/`).replace(stamps, '$1');
     await route.fulfill({ contentType: 'text/javascript', body });
   });
 }
@@ -220,7 +222,7 @@ test('a paying candy tile snows', async ({ page }) => {
   const tile = (terrain: BaseTerrain, i: number) =>
     h('g', { key: terrain, transform: `translate(${i * 120} 0)` }, h(AfterTile, { uid: 'pay', terrain, paid: 1 }));
   await page.setContent(svg('-60 -66 600 132', 1500, after, 'pay', ...TILES.slice(0, 5).map(tile)));
-  const css = readFileSync('src/art/v24/christmas/christmas.css', 'utf8');
+  const css = readFileSync('src/art/v31/christmas/christmas.css', 'utf8');
   await page.addStyleTag({ content: css });
   expect(await page.locator('.xmas-active .xmas-flake').count()).toBe(180);
   // Partway through the motion, which starts as the dice settle.

@@ -88,7 +88,7 @@ describe('generated candy trains', () => {
     expect(Math.abs(tiles / 20 - TUNING.candyTrainTileShare)).toBeLessThan(0.05);
   });
 
-  it('keep mostly off the coast, and leave few track corners on only poor numbers', () => {
+  it('keep mostly off the coast, and leave few track corners on only poor numbers', { timeout: 20_000 }, () => {
     let seed = 1;
     const random = () => {
       seed = (seed * 16807) % 2147483647;

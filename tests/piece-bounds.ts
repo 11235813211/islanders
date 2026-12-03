@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DesignedPiece, type PieceDesign } from '../src/art/v17/pieces/design';
+import { DesignedPiece, type PieceDesign } from '../src/art/v31/pieces/design';
 
 /** Drawn width and height of a piece in board units, measured from its rendered paths. */
 export function pieceBounds(design: PieceDesign, city: boolean, color = '#d42f2a') {

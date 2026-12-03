@@ -13,7 +13,7 @@ git show archive/survey-ships:shared/engine/cartographers.ts
 git log --all --grep="Remove survey ships"   # the commit to revert
 ```
 
-The drawings stay in `src/art/v14` to `v16` (`SurveyShip`, `SurveyTarget`), because art versions are
+The drawings stay in `src/art/v18` and later (`SurveyShip`, `SurveyTarget`), because art versions are
 kept as they were. The current game doesn't draw them.
 
 ## The rules they had

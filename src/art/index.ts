@@ -11,14 +11,13 @@ import {
   type Terrain,
 } from '../../shared/types';
 import { CandyTheme } from './candy-options';
-import type { CardColors, CartographersArt, ChristmasArt, KnightsArt, SeaArt, SeaTileKind } from './types';
+import type { ArtPack, CardColors, CartographersArt, ChristmasArt, KnightsArt, SeaArt, SeaTileKind } from './types';
 import { sea as fallbackSea } from './v7/sea';
-import { FogTile as FallbackFogTile } from './v12/sea/fog';
-import { cartographers as fallbackCartographers } from './v14/cartographers';
-import { cartographers as splitCartographers } from './v16/cartographers';
+import { FogTile as FallbackFogTile } from './v13/sea/fog';
+import { cartographers as fallbackCartographers, cartographers as splitCartographers } from './v18/cartographers';
 import { knights as fallbackKnights } from './v18/knights';
-import { MegacityPiece as fallbackMegacity } from './v19/pieces';
 import { art as christmasPack } from './v20';
+import { MegacityPiece as fallbackMegacity } from './v20/pieces';
 import { art } from './v31';
 import { CandyTile } from './v31/christmas/candy-tiles';
 import { Lookout as fallbackLookout, Path as fallbackPath, Watchtower as fallbackWatchtower } from './v31/lookouts';
@@ -34,28 +33,30 @@ export {
   type RailTrack,
   trainInFront,
 } from './v31/christmas/train';
-export const ART_VERSION = art.version;
-export const ROAD_INSET = art.roadInset ?? 0.19;
-export const { ArtDefs, SeaBackdrop, HexTile, NumberToken, Road, BuildingPiece, SeaDecorations } = art;
-/** Cartographers art: the active version's, or v14's for versions made before it. */
-export const CARTOGRAPHERS: CartographersArt =
-  (art as { cartographers?: CartographersArt }).cartographers ?? fallbackCartographers;
-/** Split seams and peek veils: the active version's, or v16's for versions made before them. */
+
+/** The active version as any version: parts older ones leave out are optional, so every kept version can be switched on. */
+const pack: ArtPack = art;
+export const ART_VERSION = pack.version;
+export const ROAD_INSET = pack.roadInset ?? 0.19;
+export const { ArtDefs, SeaBackdrop, HexTile, NumberToken, Road, BuildingPiece, SeaDecorations } = pack;
+/** Cartographers art: the active version's, or v18's for versions made before it. */
+export const CARTOGRAPHERS: CartographersArt = pack.cartographers ?? fallbackCartographers;
+/** Split seams and peek veils: the active version's, or v18's for versions made before them. */
 export const SplitSeam = CARTOGRAPHERS.SplitSeam ?? splitCartographers.SplitSeam!;
 export const PeekVeil = CARTOGRAPHERS.PeekVeil ?? splitCartographers.PeekVeil!;
-/** Cartographers Variant 1 pieces: the active version's, or v25's for versions made before them. */
+/** Cartographers Variant 1 pieces: the active version's, or v31's for versions made before them. */
 export const Lookout = CARTOGRAPHERS.Lookout ?? fallbackLookout;
 export const Watchtower = CARTOGRAPHERS.Watchtower ?? fallbackWatchtower;
 export const Path = CARTOGRAPHERS.Path ?? fallbackPath;
-/** Megacities: the active version's, or v19's for versions made before them. */
-export const MegacityPiece = (art as { MegacityPiece?: typeof fallbackMegacity }).MegacityPiece ?? fallbackMegacity;
+/** Megacities: the active version's, or v20's for versions made before them. */
+export const MegacityPiece = pack.MegacityPiece ?? fallbackMegacity;
 /** The Christmas look: the active version's, or v20's for versions made before it. */
-export const CHRISTMAS: ChristmasArt = (art as { christmas?: ChristmasArt }).christmas ?? christmasPack.christmas;
+export const CHRISTMAS: ChristmasArt = pack.christmas ?? christmasPack.christmas;
 /** True inside a room with the Christmas look: tiles and cards draw their winter versions. */
 export const ChristmasTheme = createContext(false);
 /** The robber: the Grinch in a room with the Christmas look, else the active version's. */
 export function Robber(): ReactElement {
-  return createElement(useContext(ChristmasTheme) ? CHRISTMAS.Robber : art.Robber);
+  return createElement(useContext(ChristmasTheme) ? CHRISTMAS.Robber : pack.Robber);
 }
 export { FiguresApart } from './figures';
 /**
@@ -69,7 +70,7 @@ export function TileFigure({ terrain }: { terrain: Terrain | 'land' }): ReactEle
   return createElement(CHRISTMAS.TileFigure, { terrain: terrain as BaseTerrain });
 }
 /** Cities & Knights art: the active version's, or v18's for versions made before it. */
-export const KNIGHTS: KnightsArt = (art as { knights?: KnightsArt }).knights ?? fallbackKnights;
+export const KNIGHTS: KnightsArt = pack.knights ?? fallbackKnights;
 export const CARD_COLORS: Record<Resource, CardColors> = {
   ...art.cardColors,
   lodestone: CARTOGRAPHERS.cardColors,
@@ -97,14 +98,14 @@ export function ResourceIcon({ resource, size }: { resource: Resource; size?: nu
   if (resource === 'lodestone')
     return createElement(candyLook ? ROCK_CANDY.icon : CARTOGRAPHERS.ResourceIcon, { size });
   if (isCommodity(resource)) return createElement(KNIGHTS.CommodityIcon, { commodity: resource, size });
-  return createElement(art.ResourceIcon, { resource, size });
+  return createElement(pack.ResourceIcon, { resource, size });
 }
 
 /** A harbor's piers and sign, its icon drawn as the room's look draws resources (candy in Candy rooms). */
-export function Harbor(props: Parameters<typeof art.Harbor>[0]): ReactElement {
+export function Harbor(props: Parameters<typeof pack.Harbor>[0]): ReactElement {
   const icon =
     props.resource === 'any' ? undefined : createElement(ResourceIcon, { resource: props.resource, size: 20 });
-  return createElement(art.Harbor, { ...props, icon });
+  return createElement(pack.Harbor, { ...props, icon });
 }
 
 /** The large illustration in the middle of a resource card. */
@@ -127,10 +128,10 @@ export function ResourceArt({ resource }: { resource: Resource }): ReactElement 
 function PlainResourceArt({ resource }: { resource: Resource }): ReactElement {
   if (resource === 'lodestone') return createElement(CARTOGRAPHERS.ResourceArt);
   if (isCommodity(resource)) return createElement(KNIGHTS.CommodityArt, { commodity: resource });
-  return createElement(art.ResourceArt, { resource });
+  return createElement(pack.ResourceArt, { resource });
 }
 /** Sea-map art: the active version's, or v7's for versions made before sea maps. */
-export const SEA: SeaArt = (art as { sea?: SeaArt }).sea ?? fallbackSea;
+export const SEA: SeaArt = pack.sea ?? fallbackSea;
 /** Name and map color of every terrain, plus `land` (unassigned land in the editor). */
 export const TERRAIN: Record<Terrain | 'land', { name: string; color: string }> = {
   ...art.terrain,
@@ -138,10 +139,10 @@ export const TERRAIN: Record<Terrain | 'land', { name: string; color: string }> 
   ...SEA.terrain,
   fog: { name: 'Fog · revealed when reached', color: '#eef3f5' },
 };
-/** Unexplored fog: the active version's, or v12's for versions made before fog. */
+/** Unexplored fog: the active version's, or v13's for versions made before fog. */
 const FogTile = SEA.FogTile ?? FallbackFogTile;
 
-const BASE_TERRAINS = new Set<string>(Object.keys(art.terrain));
+const BASE_TERRAINS = new Set<string>(Object.keys(pack.terrain));
 
 /** Any tile, base or sea-map, centered at the origin. */
 export function Tile({

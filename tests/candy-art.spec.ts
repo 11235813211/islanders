@@ -5,15 +5,12 @@ import { hexCenter, hexCorner } from '../shared/board';
 import { candyGraph } from '../shared/maps/candy-train';
 import { newDesign } from '../shared/maps/edit';
 import type { ClassicResource } from '../shared/types';
-import { CandyTile as BeforeTile } from '../src/art/v21/christmas/candy-tiles';
-import { art } from '../src/art/v22';
-import { CandyTile } from '../src/art/v22/christmas/candy-tiles';
-import { CandyRailways } from '../src/art/v22/christmas/train';
+import { CandyTile as BeforeTile } from '../src/art/v23/christmas/candy-tiles';
+import { art } from '../src/art/v31';
+import { CandyTile } from '../src/art/v31/christmas/candy-tiles';
+import { CandyRailways, designTracks } from '../src/art/v31/christmas/train';
 
 const RESOURCES: ClassicResource[] = ['sheep', 'ore', 'brick', 'wood', 'wheat'];
-
-/** The v21 options picked for each resource, to compare against v22's refinements. */
-const PICKED = { sheep: 'a', ore: 'a', brick: 'a', wood: 'b', wheat: 'b' } as const;
 
 /** One row of five tiles with number tokens, large enough to judge the composition. */
 function row(title: string, uid: string, tile: (terrain: ClassicResource) => ReturnType<typeof h>) {
@@ -37,14 +34,10 @@ function row(title: string, uid: string, tile: (terrain: ClassicResource) => Ret
   );
 }
 
-test('review the candy tiles against the v21 picks, and the raised train beside roads and buildings', async ({
-  page,
-}) => {
+test('review the candy tiles against v23, and the raised train beside roads and buildings', async ({ page }) => {
   const rows =
-    row('v22', 'review-new', terrain => h(CandyTile, { uid: 'review-new', terrain })) +
-    row('v21 picks', 'review-old', terrain =>
-      h(BeforeTile, { uid: 'review-old', terrain, style: PICKED[terrain as keyof typeof PICKED] }),
-    );
+    row('v31', 'review-new', terrain => h(CandyTile, { uid: 'review-new', terrain })) +
+    row('v23', 'review-old', terrain => h(BeforeTile, { uid: 'review-old', terrain }));
   const d = newDesign('blank', 'review', 'review', 'Train');
   d.tiles = [
     { q: 0, r: 0, kind: 'wheat' },
@@ -91,7 +84,7 @@ test('review the candy tiles against the v21 picks, and the raised train beside 
         ),
       ),
       ...spokes.map((road, i) => h(art.Road, { key: `spoke${i}`, ...road })),
-      h(CandyRailways, { design: d, paused: true, roads: [...routeRoads, ...spokes] }),
+      h(CandyRailways, { tracks: designTracks(d), layer: 'rails', roads: [...routeRoads, ...spokes] }),
     ),
   );
   await page.setViewportSize({ width: 1540, height: 1800 });
