@@ -45,6 +45,17 @@ function moundAt(path: RailSample[], end: boolean): RailPoint {
   return { x: x + dx * MOUND.back, y: y + dy * MOUND.back };
 }
 
+/** A mound settles this far off a piece standing just behind it, and its pole moves this far out along it. */
+const ASIDE = { mound: 5, pole: 11 };
+
+/** The mound moved a little off the pieces just above it on the screen, so it doesn't bury their feet. */
+function settled(m: RailPoint, pieces: RailPoint[]): RailPoint {
+  const near = pieces.find(p => p.y < m.y && Math.hypot(p.x - m.x, p.y - m.y) < MOUND.radius * 1.7);
+  if (!near) return m;
+  const away = Math.hypot(m.x - near.x, m.y - near.y) || 1;
+  return { x: m.x + ((m.x - near.x) / away) * ASIDE.mound, y: m.y + ((m.y - near.y) / away) * ASIDE.mound };
+}
+
 /** Boxes a sign must stay off: the tunnel mouth with the rails the train comes out on, and the flag. */
 export function keepClear(path: RailSample[], end: boolean): Box[] {
   const { x, y, dx, dy } = railEnd(path, end);
@@ -65,6 +76,14 @@ export function keepClear(path: RailSample[], end: boolean): Box[] {
     },
   ];
 }
+
+/** About the space a building, tower, or ship standing at `at` takes up. */
+export const pieceBox = (at: RailPoint): Box => ({
+  left: at.x - 14,
+  right: at.x + 14,
+  top: at.y - 22,
+  bottom: at.y + 6,
+});
 
 /** The space a sign standing at `spot` takes up. */
 export const signBox = (spot: RailPoint): Box => ({
@@ -190,16 +209,19 @@ export function Tunnel({
   end,
   color,
   flags = [color],
+  pieces = [],
 }: {
   path: RailSample[];
   end: boolean;
   color: string;
   /** One pennant per train using this tunnel, stacked on its pole; one in the arch's color by default. */
   flags?: string[];
+  /** Where pieces stand: the pennants fly to the side that covers less of them. */
+  pieces?: RailPoint[];
 }) {
   const { x, y, dx, dy } = railEnd(path, end);
   const face = { x: x + dx * 2.4, y: y + dy * 2.4 };
-  const m = moundAt(path, end);
+  const m = settled(moundAt(path, end), pieces);
   const { radius: r, rise: h } = MOUND;
   // Across the track, on the ground.
   const ux = -dy;
@@ -208,6 +230,23 @@ export function Tunnel({
   const deep = flags.length > 1 ? FLAG.deep * 0.75 : FLAG.deep;
   const long = flags.length > 1 ? FLAG.long * 0.8 : FLAG.long;
   const pole = FLAG.pole + (flags.length - 1) * deep;
+  /** How much of the pieces the pennants would cover, flying this way from a pole this far along the mound. */
+  const covered = (way: 1 | -1, out: number) => {
+    const top = m.y - h - pole;
+    const foot = m.x + way * out;
+    const reach = foot + way * long;
+    const flag = {
+      left: Math.min(foot, reach),
+      right: Math.max(foot, reach),
+      top,
+      bottom: top + flags.length * deep,
+    };
+    return pieces.reduce((sum, p) => sum + overlap(flag, pieceBox(p)), 0);
+  };
+  const stands = ([1, -1] as const).flatMap(way => [2, ASIDE.pole].map(out => ({ way, out })));
+  const { way, out } = stands.reduce((best, s) => (covered(s.way, s.out) < covered(best.way, best.out) ? s : best));
+  // Out along the mound its side is lower, so the pole reaches down to it.
+  const drop = out > 2 ? h * 0.45 : 0;
   const mound = `M${m.x - r},${m.y}C${m.x - r},${m.y - h * 1.3} ${m.x + r},${m.y - h * 1.3} ${m.x + r},${m.y}A${r} ${r * 0.55} 0 0 1 ${m.x - r},${m.y}Z`;
   return (
     <g className="candy-tunnel" data-color={color} pointerEvents="none">
@@ -226,12 +265,12 @@ export function Tunnel({
         strokeWidth="2.6"
       />
       {/* A flag in the tunnel's color on top, so a pair reads even where the arch faces away. */}
-      <path d={`M${m.x + 2},${m.y - h}v-${pole}`} stroke="#6b5a4a" strokeWidth="1.4" />
+      <path d={`M${m.x + way * out},${m.y - h + drop}v-${pole + drop}`} stroke="#6b5a4a" strokeWidth="1.4" />
       {flags.map((flag, i) => (
         <path
           key={flag}
           className="candy-flag"
-          d={`M${m.x + 2.6},${m.y - h - pole + i * deep}l${long} ${deep / 2}-${long} ${deep / 2}Z`}
+          d={`M${m.x + way * (out + 0.6)},${m.y - h - pole + i * deep}l${way * long} ${deep / 2} ${-way * long} ${deep / 2}Z`}
           fill={flag}
           stroke="#fff8e4"
           strokeWidth=".8"

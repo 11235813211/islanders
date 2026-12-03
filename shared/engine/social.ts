@@ -1,8 +1,8 @@
-import { copyData } from '../copy';
 import { cleanName, nameTaken } from '../settings';
 import type { GameAction, GameState, Proposal } from '../types';
 import { shiftCandyClocks } from './candy';
 import { addLog, cloneState, requireRule } from './core';
+import { takeBack, undoTarget } from './undo';
 
 const ACTIVE_PHASES = (state: GameState) => !['lobby', 'pick-board', 'finished'].includes(state.phase);
 export const PROPOSAL_MS = 45_000;
@@ -49,25 +49,13 @@ function resolveProposal(state: GameState, now: number): GameState {
     addLog(state, 'The players resumed the game.');
   }
   if (proposal.kind === 'undo') {
-    const undo = state.undo!;
-    const history = [...state.undoHistory];
-    const snapshot = copyData(undo.snapshot);
-    const restored: GameState = {
-      ...state,
-      ...snapshot,
-      // A name changed since that move stays changed.
-      players: snapshot.players.map(p => ({ ...p, name: state.players.find(q => q.id === p.id)?.name ?? p.name })),
-      version: state.version,
-      chat: state.chat,
-      spectators: state.spectators,
-      log: state.log,
-      undo: history.pop() ?? null,
-      undoHistory: history,
-      proposal: null,
-    };
-    shiftClocks(restored, now - undo.at);
-    addLog(restored, `The players undid: ${undo.description}`);
-    return restored;
+    const undone = takeBack(state, proposal.fromId, now, shiftClocks);
+    if (!undone) {
+      state.proposal = null;
+      return state;
+    }
+    addLog(undone.game, `The players undid: ${undone.description}`);
+    return undone.game;
   }
   state.proposal = null;
   return state;
@@ -126,8 +114,8 @@ export function socialAction(
       );
       if (action.kind === 'undo')
         requireRule(
-          next.undo && next.undo.actorId === playerId && next.pausedAt === null,
-          'You can request undo of your latest build, trade, or turn change.',
+          undoTarget(next, playerId) && next.pausedAt === null,
+          'You can ask to undo your latest move until something hidden is revealed or another player moves.',
         );
       if (action.kind === 'pause') requireRule(next.pausedAt === null, 'The game is already paused.');
       if (action.kind === 'resume') requireRule(next.pausedAt !== null, 'The game is not paused.');
@@ -150,7 +138,7 @@ export function socialAction(
         expiresAt: now + PROPOSAL_MS,
         description:
           action.kind === 'undo'
-            ? next.undo!.description
+            ? undoTarget(next, playerId)!.description
             : action.kind === 'pause'
               ? 'Pauses once another player agrees'
               : 'Resume the game',

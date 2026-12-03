@@ -14,6 +14,7 @@ import {
   END_TUNNEL,
   EndSign,
   keepClear,
+  pieceBox,
   type RailRoad,
   StartSign,
   signBox,
@@ -190,6 +191,8 @@ function Train({
   );
 }
 
+const NO_PIECES: RailPoint[] = [];
+
 /** Which part of the railways to draw: the track bed, the cars with tunnels and signs, or both. */
 export type RailLayer = 'all' | 'rails' | 'cars';
 
@@ -212,9 +215,19 @@ function trackPortals(paths: RailSample[][], train: number, marked: boolean): Po
 }
 
 /** The start and END signs of every track, each kept clear of every tunnel and of the signs placed before it. */
-function Stations({ tracks, paths, portals }: { tracks: RailTrack[]; paths: RailSample[][][]; portals: Portal[] }) {
+function Stations({
+  tracks,
+  paths,
+  portals,
+  pieces,
+}: {
+  tracks: RailTrack[];
+  paths: RailSample[][][];
+  portals: Portal[];
+  pieces: RailPoint[];
+}) {
   const marked = tracks.length > 1;
-  const avoid: Box[] = portals.flatMap(p => keepClear(p.path, p.end));
+  const avoid: Box[] = [...portals.flatMap(p => keepClear(p.path, p.end)), ...pieces.map(pieceBox)];
   const ends: RailPoint[] = [];
   return (
     <>
@@ -272,6 +285,7 @@ export function CandyRailways({
   parked = false,
   roads = [],
   layer = 'all',
+  pieces = NO_PIECES,
 }: {
   tracks: RailTrack[];
   paused?: boolean;
@@ -279,6 +293,8 @@ export function CandyRailways({
   roads?: RailRoad[];
   /** Boards with pieces draw the rails over roads, then the cars among the buildings (see trainInFront). */
   layer?: RailLayer;
+  /** Where buildings, towers, and ships stand: tunnel flags and signs keep off them. */
+  pieces?: RailPoint[];
 }) {
   const paths = useMemo(() => tracks.map(trackPaths), [tracks]);
   const [seconds, setSeconds] = useState(0);
@@ -319,9 +335,9 @@ export function CandyRailways({
         legs.length ? <Train key={i} track={tracks[i]!} paths={legs} seconds={seconds} parked={parked} /> : null,
       )}
       {portals.map((portal, i) => (
-        <Tunnel key={i} path={portal.path} end={portal.end} color={portal.color} flags={portal.flags} />
+        <Tunnel key={i} path={portal.path} end={portal.end} color={portal.color} flags={portal.flags} pieces={pieces} />
       ))}
-      <Stations tracks={tracks} paths={paths} portals={portals} />
+      <Stations tracks={tracks} paths={paths} portals={portals} pieces={pieces} />
     </g>
   );
   return (

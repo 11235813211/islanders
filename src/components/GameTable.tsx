@@ -38,6 +38,7 @@ import SetupOrder from './game/SetupOrder';
 import TablePanel, { type PanelTab } from './game/TablePanel';
 import TableToolbar from './game/TableToolbar';
 import { useTileTools } from './game/TileTools';
+import TimedOutNotice from './game/TimedOutNotice';
 import { TradeNotice } from './game/TradeNotice';
 import BarbarianTrack from './knights/BarbarianTrack';
 import ProgressHand from './knights/ProgressHand';
@@ -616,6 +617,7 @@ export default function GameTable({
       >
         <DecisionTimer view={view} now={clock} />
         <BarbarianTrack view={view} />
+        <TimedOutNotice view={live} busy={busy} send={send} />
         <ProposalNotice view={view} busy={busy} send={send} />
         <SetupOrder view={view} />
         <Milestones view={live} />

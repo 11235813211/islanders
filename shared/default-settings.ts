@@ -112,6 +112,8 @@ export const TUNING = {
   actionBonusSeconds: 20,
   // Seconds one player's Give time button adds to the clock of the player who is moving.
   giveTimeSeconds: 20,
+  // Least seconds left on the turn clock after taking back a move the clock ended.
+  undoSeconds: 20,
   // Trade offers one person may have open at once.
   maxOpenOffers: 3,
   // Maps one person may propose (or back) in the lobby at once.

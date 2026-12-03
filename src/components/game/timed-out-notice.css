@@ -1,0 +1,36 @@
+/* A move the clock made for you, with its Undo button (TimedOutNotice.tsx, inside .board-notices). */
+.timed-out-notice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid #d2543c;
+  border-radius: 9px;
+  background: #fffdf4f5;
+  box-shadow: 0 3px 15px #0d556e25;
+  color: #163c50;
+  font-size: 14px;
+}
+.timed-out-notice > span {
+  min-width: 0;
+}
+.timed-out-notice .button {
+  box-sizing: border-box;
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+/* The milestone badges sit at the left: leave them their column. */
+.board-notices:has(> .milestones) > .timed-out-notice {
+  max-width: calc(100% - 84px);
+}
+/* So does the short-choice countdown: the notice goes under it. */
+.board-notices:has(> .decision-timer) > .timed-out-notice {
+  margin-top: 44px;
+}
+.board-notices:has(> .decision-timer):has(> .milestones) > .timed-out-notice {
+  margin-top: 84px;
+}

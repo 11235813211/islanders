@@ -25,8 +25,9 @@ import { gameHelp } from '../help/helpContent';
 /** Why the undo button is or isn't available. */
 function undoTitle(view: GameView): string {
   const undo = view.undoAvailable;
-  if (!undo) return "Nothing to undo. Builds, trades and ending a turn can be undone; dice and card draws can't.";
-  if (undo.actorId !== view.selfId) return 'Only the player who made the last move can ask to undo it.';
+  if (!undo)
+    return 'Nothing to undo. Any move can be undone until something hidden comes out, such as a roll or a card.';
+  if (undo.actorId !== view.selfId) return 'Another player has moved since your last move.';
   return `Ask to undo: ${undo.description}`;
 }
 

@@ -1,5 +1,4 @@
 import { parseAction } from '../actions';
-import { copyData } from '../copy';
 import { CHOICE_SECONDS, TUNING } from '../default-settings';
 import type { BoardDesign } from '../maps/types';
 import { choiceMs, type ShortChoice, timedChoosers, timeFactor, updateAwards, victoryPoints } from '../rules';
@@ -24,6 +23,7 @@ import { reclaimSeat, seatHandlers } from './seats';
 import { socialAction } from './social';
 import { pruneTradeOffers, reproposeDeferred, tradeHandlers } from './trade';
 import { afterRobber, turnHandlers } from './turn';
+import { forgetUndo, recordUndo } from './undo';
 
 const HANDLERS: Handlers = {
   ...lobbyHandlers,
@@ -94,51 +94,6 @@ const ALWAYS = new Set<GameAction['type']>([
   'set-double-time',
   'play-again',
 ]);
-/** Moves players can vote to undo. */
-const REVERSIBLE = new Set<GameAction['type']>([
-  'place-settlement',
-  'place-road',
-  'place-ship',
-  'build-road',
-  'build-ship',
-  'move-ship',
-  'build-settlement',
-  'build-city',
-  'build-relay',
-  'build-megacity',
-  'burn',
-  'build-path',
-  'build-watchtower',
-  'trade',
-  'bank-trade',
-  'confirm-trade',
-  'accept-counter',
-  'end-turn',
-  'build-knight',
-  'activate-knight',
-  'promote-knight',
-  'move-knight',
-  'build-wall',
-  'improve-city',
-]);
-/** Moves that neither create nor clear undo history. */
-const PASSIVE = new Set<GameAction['type']>([
-  'offer-trade',
-  'accept-trade',
-  'decline-trade',
-  'cancel-trade',
-  'counter-trade',
-  // Another player asking to build after this turn, or giving time, mustn't take the active player's undo away.
-  'request-special-build',
-  'cancel-special-build',
-  'give-time',
-  'set-double-time',
-  // Thinking about a card before rolling isn't a move either.
-  'hold-roll',
-  'leave',
-  'transfer-host',
-]);
-
 /** Moves during the build phase or Road Building that give the turn more time (TUNING.actionBonusSeconds). */
 const TIME_BONUS = new Set<GameAction['type']>([
   'trade',
@@ -178,7 +133,7 @@ export function applyAction(
   rawAction: GameAction,
   random: () => number = Math.random,
   now = Date.now(),
-  context: { online?: string[]; design?: BoardDesign } = {},
+  context: { online?: string[]; design?: BoardDesign; timedOut?: boolean } = {},
 ): GameState {
   const action = parseAction(rawAction);
   const social = socialAction(state, playerId, action, now, context.online);
@@ -215,7 +170,7 @@ export function applyAction(
   };
   (HANDLERS[action.type] as (ctx: ActionContext, action: GameAction) => void)(ctx, action);
   if (after) afterWin(state, next, now);
-  else afterAction(state, next, playerId, action, now);
+  else afterAction(state, next, playerId, action, now, !!context.timedOut);
   return next;
 }
 
@@ -268,7 +223,14 @@ function afterWin(state: GameState, next: GameState, now: number): void {
 }
 
 /** Bookkeeping shared by every move: awards, winning, trade validity, clocks, and undo history. */
-function afterAction(state: GameState, next: GameState, playerId: string, action: GameAction, now: number): void {
+function afterAction(
+  state: GameState,
+  next: GameState,
+  playerId: string,
+  action: GameAction,
+  now: number,
+  timedOut: boolean,
+): void {
   if (next.phase === 'robber' && !legalMoves(next, getActivePlayerId(next)!).robberHexes.length) {
     afterRobber(next);
     addLog(next, 'No legal robber destination is available.');
@@ -355,48 +317,11 @@ function afterAction(state: GameState, next: GameState, playerId: string, action
     next.turnDeadline = null;
     next.turnHeldAt = null;
     next.rollDeadline = null;
-    next.undo = null;
-    next.undoHistory = [];
+    forgetUndo(next);
   }
   if (next.phase === 'finished' && state.phase !== 'finished') next.finishedAt = now;
 
-  if (!PASSIVE.has(action.type)) {
-    next.proposal = null;
-    // Revealing fog shows hidden tiles, so that move can't be taken back.
-    const revealed = next.board.hexes.some((h, i) => state.board.hexes[i]?.terrain === 'fog' && h.terrain !== 'fog');
-    // A starting pick is part of placing the settlement, so it can be taken back with it.
-    const startPick = action.type === 'choose-gold' && state.phase === 'setup-road';
-    if ((REVERSIBLE.has(action.type) || startPick) && next.phase !== 'finished' && !revealed) {
-      const {
-        undo: _undo,
-        undoHistory: _history,
-        proposal: _proposal,
-        board: _board,
-        roomId: _room,
-        inviteCode: _code,
-        boardPlayers: _boardPlayers,
-        hostId: _host,
-        version: _version,
-        chat: _chat,
-        log: _log,
-        spectators: _spectators,
-        settings: _settings,
-        setupOrder: _setup,
-        developmentDeck: _deck,
-        testMode: _test,
-        design: _design,
-        map: _map,
-        mapProposals: _proposals,
-        ...rest
-      } = state;
-      const snapshot = copyData(rest);
-      next.undoHistory = [...state.undoHistory, ...(state.undo ? [state.undo] : [])];
-      next.undo = { actorId: playerId, at: now, description: next.log.at(-1)?.text ?? action.type, snapshot };
-    } else {
-      next.undo = null;
-      next.undoHistory = [];
-    }
-  }
+  recordUndo(state, next, playerId, action, now, timedOut);
   next.updatedAt = now;
   next.version++;
 }

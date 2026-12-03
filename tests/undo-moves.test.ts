@@ -119,4 +119,14 @@ describe('undo after a setup step', () => {
     expect(botDueAt(g)).toBe(g.updatedAt + BOT_THINK_MS + UNDO_GRACE_MS);
     expect(getView(g, id).undoAvailable?.endsTurn).toBe(true);
   });
+
+  it('holds only the first bot move, not every one after it', () => {
+    let g = inSeatOrder(act(makeLobby(3), 'p0', { type: 'start' }));
+    for (const p of g.players.slice(1)) p.bot = 'beginner';
+    const id = getActivePlayerId(g)!;
+    g = act(g, id, { type: 'place-settlement', vertexId: getView(g, id).legal.settlements[0]! });
+    g = act(g, id, { type: 'place-road', edgeId: getView(g, id).legal.roads[0]! });
+    g = advanceTime(g, botDueAt(g)!, seeded());
+    expect(botDueAt(g)).toBe(g.updatedAt + BOT_THINK_MS);
+  });
 });

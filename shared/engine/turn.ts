@@ -56,7 +56,8 @@ export function stealResource(
   const player = state.players.find(p => p.id === actorId)!;
   const victim = state.players.find(p => p.id === victimId)!;
   const pool: Tradable[] = discoveryRule(state).stealable ? [...RESOURCES, 'discovery'] : [...RESOURCES];
-  let index = Math.floor(random() * pool.reduce((n, item) => n + holding(victim, item), 0));
+  state.stealDraws[victimId] ??= random();
+  let index = Math.floor(state.stealDraws[victimId] * pool.reduce((n, item) => n + holding(victim, item), 0));
   for (const resource of pool) {
     if (index < holding(victim, resource)) {
       const one = { ...emptyBag(), [resource]: 1 };

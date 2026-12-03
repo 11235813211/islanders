@@ -231,14 +231,11 @@ export default function Board({
     const ship = view.legal.ships.includes(edgeId) && mode !== 'road';
     return `${road && ship ? 'Build road or ship' : ship ? 'Build ship' : 'Build road'} at ${edgeId}`;
   };
-  const selectedPoint = selected
-    ? isEdgeKind(selected.kind)
-      ? (() => {
-          const [a, b] = edgeEnds(selected.id);
-          return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        })()
-      : vertices.get(selected.id)
-    : null;
+  const middle = (edgeId: string) => {
+    const [a, b] = edgeEnds(edgeId);
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  const selectedPoint = selected ? (isEdgeKind(selected.kind) ? middle(selected.id) : vertices.get(selected.id)) : null;
   const choices = selected?.choices ?? (selected ? [selected.kind] : []);
   const pickable =
     (tiles?.hexes.length ?? 0) + (spots ? spots.vertices.length + spots.edges.length + (spots.groups?.length ?? 0) : 0);
@@ -247,18 +244,38 @@ export default function Board({
   const tracks = boardTracks(view.board, view.candyLoad);
   // Buildings sorted back to front; the candy cars pass in front of those whose rails run below them.
   // Towers stand among them at the middle of their road.
+  /** Every ship, or the ones on one edge. */
+  const ships = (only?: string) => (
+    <ShipPieces
+      key={only}
+      view={view}
+      mode={mode}
+      disabled={disabled}
+      picked={moveFrom}
+      ends={edgeEnds}
+      color={color}
+      playerName={playerName}
+      onShip={onEdge}
+      only={only}
+      through={edgeTargets}
+    />
+  );
+  // With trains, ships stand among the pieces too: a tunnel at the coast is behind a ship below it.
+  const shipEdges = tracks.length ? [...new Set(allPieces(view, 'ship').map(([id]) => id))] : [];
   const standing: [string, { x: number; y: number }][] = [
+    ...shipEdges.map((id): [string, { x: number; y: number }] => [id, middle(id)]),
     ...Object.keys(view.buildings).map((id): [string, { x: number; y: number }] => [id, vertices.get(id)!]),
-    ...view.relays.map((id): [string, { x: number; y: number }] => {
-      const [a, b] = edgeEnds(id);
-      return [id, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }];
-    }),
+    ...view.relays.map((id): [string, { x: number; y: number }] => [id, middle(id)]),
   ].sort(([, a], [, b]) => a.y - b.y);
   const behindTrain = standing.filter(([, at]) => tracks.length > 0 && trainInFront(tracks, at));
   const inFront = standing.filter(entry => !behindTrain.includes(entry));
   /** One building at its corner, or one tower on its road. */
   const renderStanding = ([id]: [string, unknown]) =>
-    view.buildings[id] ? renderBuilding([id, view.buildings[id]]) : renderTower(id);
+    view.buildings[id]
+      ? renderBuilding([id, view.buildings[id]])
+      : view.relays.includes(id)
+        ? renderTower(id)
+        : ships(id);
   /** A lookout, watchtower, or relay station, over its road (drawn with the roads, under the rails). */
   const renderTower = (edgeId: string) => {
     const owner = view.roads[edgeId]!;
@@ -363,16 +380,7 @@ export default function Board({
             );
           })}
           {direct && !disabled && onChart && <ChartTaps view={view} onChart={onChart} />}
-          <ShipPieces
-            view={view}
-            mode={mode}
-            disabled={disabled}
-            picked={moveFrom}
-            ends={edgeEnds}
-            color={color}
-            playerName={playerName}
-            onShip={onEdge}
-          />
+          {!tracks.length && ships()}
           <CandyTrains tracks={tracks} roads={trainRoads()} layer="rails" />
           {view.board.hexes
             .filter(hex => hexTargets.has(hex.id))
@@ -422,7 +430,7 @@ export default function Board({
           })}
           <KnightWalls view={view} vertices={vertices} color={color} />
           {behindTrain.map(renderStanding)}
-          <CandyTrains tracks={tracks} layer="cars" />
+          <CandyTrains tracks={tracks} layer="cars" pieces={standing.map(([, at]) => at)} />
           {inFront.map(renderStanding)}
           <KnightPieces
             view={view}

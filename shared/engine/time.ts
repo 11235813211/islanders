@@ -12,8 +12,9 @@ import {
   type GameState,
 } from '../types';
 import { applyAction } from './apply';
-import { addLog, cloneState, GameError, getActivePlayerId, undoEndsTurn } from './core';
+import { addLog, cloneState, GameError, getActivePlayerId } from './core';
 import { reproposeDeferred } from './trade';
+import { forgetUndo, undoGrace } from './undo';
 import { getView } from './view';
 
 /** How long a bot "thinks" before each move, so people can follow along. */
@@ -70,9 +71,6 @@ export function pendingBotActor(state: GameState): string | null {
   return active && isBot(state, active) ? active : null;
 }
 
-/** True right after a person ended their turn, while they can still undo it. */
-const endTurnUndoable = (state: GameState) => undoEndsTurn(state) && !isBot(state, state.undo!.actorId);
-
 /** The active bot's own roll (or the icebergs and eruptions it set off) is the latest move. */
 const justRolled = (state: GameState, actor: string) =>
   getActivePlayerId(state) === actor && ['roll', 'iceberg', 'eruption'].includes(state.log.at(-1)?.event?.kind ?? '');
@@ -93,7 +91,7 @@ export function botDueAt(state: GameState): number | null {
     if (offer && !offer.to.every(id => hasAnswered(offer, id)))
       return Math.max(state.updatedAt + BOT_THINK_MS, Math.min(offer.createdAt + BOT_OFFER_WAIT_MS, offer.expiresAt));
   }
-  const grace = endTurnUndoable(state) ? UNDO_GRACE_MS : justRolled(state, actor) ? ROLL_SHOW_MS : 0;
+  const grace = undoGrace(state) ? UNDO_GRACE_MS : justRolled(state, actor) ? ROLL_SHOW_MS : 0;
   return state.updatedAt + BOT_THINK_MS + grace;
 }
 
@@ -253,7 +251,7 @@ function forced(state: GameState, id: string, action: GameAction, random: () => 
   if (!text || !player || player.bot) return applyAction(state, id, action, random, now);
   const noted = cloneState(state);
   addLog(noted, `A bot ${text} for ${player.name}.`, { kind: 'takeover', playerId: id, action: action.type });
-  return applyAction(noted, id, action, random, now);
+  return applyAction(noted, id, action, random, now, { timedOut: true });
 }
 
 /** Called by durable alarms; deadlines and bots never depend on an open browser. */
@@ -410,10 +408,8 @@ function finishTimedTurn(
 ): GameState {
   // A special builder who runs out of time just passes; nobody builds for them.
   if (state.phase === 'special-build') {
-    const next = applyAction(state, state.specialBuilder!, { type: 'end-turn' }, random, now);
-    next.undo = null;
-    next.undoHistory = [];
-    return next;
+    const id = state.specialBuilder!;
+    return applyAction(state, id, { type: 'end-turn' }, random, now, { timedOut: !isBot(state, id) });
   }
   let next = cloneState(state);
   let builds = 0;
@@ -457,9 +453,10 @@ function finishTimedTurn(
       builds++;
   }
   if (next.phase === 'build' && next.turn === turn)
-    next = applyAction(next, getActivePlayerId(next)!, { type: 'end-turn' }, random, now);
-  next.undo = null;
-  next.undoHistory = [];
+    next = applyAction(next, getActivePlayerId(next)!, { type: 'end-turn' }, random, now, {
+      timedOut: !active.bot,
+    });
+  if (active.bot) forgetUndo(next);
   next.proposal = null;
   return next;
 }

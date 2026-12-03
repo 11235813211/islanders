@@ -442,7 +442,9 @@ export interface UndoRecord {
   actorId: string;
   description: string;
   at: number;
-  snapshot: Omit<
+  /** The clock made this move for its player. */
+  timedOut?: true;
+  snapshot: { board?: Board } & Omit<
     GameState,
     | 'undo'
     | 'undoHistory'
@@ -467,6 +469,7 @@ export interface UndoRecord {
     | 'fog'
     | 'colorSwaps'
     | 'mapProposals'
+    | 'stealDraws'
   >;
 }
 /** A map someone put forward in the lobby, with everyone backing it (first is the proposer). */
@@ -622,6 +625,8 @@ export interface GameState {
   stats: Record<string, PlayerStats>;
   proposal: Proposal | null;
   undo: UndoRecord | null;
+  /** Random draws of steals that may yet be taken back, by victim, so a second try takes the same card. Hidden. */
+  stealDraws: Record<string, number>;
   undoHistory: UndoRecord[];
   chat: ChatMessage[];
 }
@@ -793,7 +798,7 @@ export interface GameView {
   pauseReason: 'vote' | 'idle' | null;
   proposal: Proposal | null;
   /** The latest move its actor may ask to undo. `endsTurn` when that move passed play on (a turn, special build, or setup step). */
-  undoAvailable: { actorId: string; description: string; endsTurn: boolean } | null;
+  undoAvailable: { actorId: string; description: string; endsTurn: boolean; timedOut: boolean } | null;
   chat: ChatMessage[];
   map: MapInfo | null;
   /** True on maps with sea tiles: ships, the pirate, and island bonuses are in play. */

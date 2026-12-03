@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { applyAction } from '../shared/engine';
+import { BUILTIN_BOARDS } from '../shared/maps';
+import { boardIndex, isLandVertex, isShipEdge } from '../shared/seafaring';
 import type { GameState } from '../shared/types';
-import { candyGame, sequence, TEST_NOW, twoTrainGame } from './fixtures';
+import { candyGame, seaSettled, sequence, TEST_NOW, twoTrainGame } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
 /** A Christmas Candy game where p0 rolled the train's 4 and p1 has taken the first card: p0 picks next. */
@@ -149,3 +151,79 @@ test.describe('two trains', () => {
     expect(game.errors).toEqual([]);
   });
 });
+
+test('a tunnel at the coast: the ship below it is drawn in front, and its flag flies clear of the house', async ({
+  page,
+}) => {
+  const g = candyCoast();
+  const room = await mountGame(page, g);
+  await expect(page.locator('.board-ship-piece')).toHaveCount(1);
+  // Ships stand after (over) the tunnels they are in front of.
+  const order = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.board-svg *')];
+    const ship = document.querySelector('.board-ship-piece')!;
+    const tunnels = [...document.querySelectorAll('.candy-tunnel')];
+    return { ship: all.indexOf(ship), tunnels: Math.max(...tunnels.map(t => all.indexOf(t))) };
+  });
+  expect(order.ship).toBeGreaterThan(order.tunnels);
+  // No pennant lies over the house at the end of the line.
+  const house = (await page.locator('.board-piece').first().boundingBox())!;
+  for (const flag of await page.locator('.candy-flag').all()) {
+    const f = (await flag.boundingBox())!;
+    const wide = Math.min(f.x + f.width, house.x + house.width) - Math.max(f.x, house.x);
+    const high = Math.min(f.y + f.height, house.y + house.height) - Math.max(f.y, house.y);
+    expect(Math.max(0, wide) * Math.max(0, high)).toBeLessThan(0.15 * house.width * house.height);
+  }
+  await page.locator('.board-svg').screenshot({ path: 'test-results/candy-coast.png' });
+  expect(room.errors).toEqual([]);
+});
+
+/** A track ending at a coast corner with p0's house on it and p0's ship on the edge below. */
+function candyCoast(): GameState {
+  const base = seaSettled(BUILTIN_BOARDS.find(b => b.id === 'compass-sea')!, 3);
+  const index = boardIndex(base.board);
+  const coast = (id: string) => index.edgeHexes.get(id)!.some(h => h.terrain === 'sea');
+  const at = (id: string) => index.vertex.get(id)!;
+  for (const end of base.board.vertices) {
+    const below = end.edgeIds.find(id => {
+      const e = index.edge.get(id)!;
+      const other = at(e.a === end.id ? e.b : e.a);
+      return coast(id) && isShipEdge(base.board, id) && Math.abs(other.x - end.x) < 1 && other.y > end.y;
+    });
+    const before = end.edgeIds
+      .map(id => index.edge.get(id)!)
+      .map(e => (e.a === end.id ? e.b : e.a))
+      .find(
+        v => at(v).x < end.x - 20 && at(v).y < end.y && at(v).hexIds.some(h => index.hex.get(h)!.terrain !== 'sea'),
+      );
+    if (!below || !before) continue;
+    const start = at(before)
+      .edgeIds.map(id => index.edge.get(id)!)
+      .map(e => (e.a === before ? e.b : e.a))
+      .find(v => v !== end.id && isLandVertex(base.board, v));
+    if (!start) continue;
+    const g = structuredClone(base);
+    Object.assign(g, { testMode: true, phase: 'build', rollDeadline: null, turnDeadline: Date.now() + 120_000 });
+    Object.assign(g.settings, { christmas: true, christmasCandy: true, pieceStyle: 'gingerbread' });
+    g.buildings = { [end.id]: { playerId: 'p0', kind: 'settlement' } };
+    g.roads = {};
+    g.ships = { [below]: 'p0' };
+    for (const side of [1, -1] as const) {
+      const trains = [{ vertexIds: [start, before, end.id], number: 5, side }];
+      if (side === 1 || !railSideIsLandAt(g, trains[0]!.vertexIds, 1)) g.board = { ...g.board, trains };
+    }
+    return g;
+  }
+  throw new Error('No coast corner fits.');
+}
+
+/** Whether rails on this side of the last edge run over land. */
+function railSideIsLandAt(g: GameState, corners: string[], side: 1 | -1): boolean {
+  const index = boardIndex(g.board);
+  const [a, b] = corners.slice(-2).map(id => index.vertex.get(id)!);
+  const spot = { x: (a!.x + b!.x) / 2 - (b!.y - a!.y) * 0.3 * side, y: (a!.y + b!.y) / 2 + (b!.x - a!.x) * 0.3 * side };
+  const near = [...g.board.hexes].sort(
+    (p, q) => Math.hypot(p.x - spot.x, p.y - spot.y) - Math.hypot(q.x - spot.x, q.y - spot.y),
+  )[0]!;
+  return near.terrain !== 'sea';
+}

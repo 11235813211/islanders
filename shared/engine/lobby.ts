@@ -157,6 +157,7 @@ export function createGame(
     stats: {},
     proposal: null,
     undo: null,
+    stealDraws: {},
     undoHistory: [],
     chat: [],
   };

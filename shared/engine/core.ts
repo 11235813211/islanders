@@ -277,21 +277,6 @@ export function getActivePlayerId(state: GameState): string | null {
   return state.players[state.turnIndex]?.id ?? null;
 }
 
-/**
- * True when the latest undoable move passed play to someone else: ending a turn or a special
- * build, or a starting road that finished its actor's setup step.
- */
-export function undoEndsTurn(state: GameState): boolean {
-  const snapshot = state.undo?.snapshot;
-  if (!snapshot) return false;
-  if (snapshot.phase === 'setup-road' || snapshot.phase === 'setup-settlement')
-    return snapshot.setupIndex !== state.setupIndex;
-  return (
-    (snapshot.phase === 'build' || snapshot.phase === 'special-build') &&
-    (snapshot.turn !== state.turn || snapshot.specialBuilder !== state.specialBuilder)
-  );
-}
-
 export const isHuman = (player: Player): boolean => !player.bot;
 export const humanPlayers = (state: GameState): Player[] => state.players.filter(isHuman);
 

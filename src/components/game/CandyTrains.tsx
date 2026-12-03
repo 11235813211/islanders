@@ -32,11 +32,14 @@ export default function CandyTrains({
   tracks,
   roads = [],
   layer,
+  pieces,
 }: {
   tracks: RailTrack[];
   roads?: RailRoad[];
   layer: 'rails' | 'cars';
+  /** Where pieces stand, for flags and signs to keep off. */
+  pieces?: { x: number; y: number }[];
 }) {
   if (!tracks.length) return null;
-  return <CandyRailways tracks={tracks} parked roads={roads} layer={layer} />;
+  return <CandyRailways tracks={tracks} parked roads={roads} layer={layer} pieces={pieces} />;
 }

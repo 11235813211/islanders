@@ -20,10 +20,10 @@ import {
   resourceCount,
   seaRules,
   specialCardOpen,
-  undoEndsTurn,
 } from './core';
 import { knightMoves } from './knights-legal';
 import { legalMoves } from './legal';
+import { undoEndsTurn, undoTarget } from './undo';
 
 /**
  * What the map has, or may draw from its random land: sea (so it needs Seafarers), volcanoes, and
@@ -63,6 +63,14 @@ function freezeBoard(board: GameView['board']): GameView['board'] {
 function publicStats(state: GameState, playerId: string): PlayerStats {
   const stats = state.stats[playerId] ?? emptyStats();
   return state.settings.trackDice || state.phase === 'finished' ? stats : { ...stats, rolls: {} };
+}
+
+/** The viewer's own move they may take back, else the latest one (whose it is says why they can't). */
+function undoFor(state: GameState, selfId: string): GameView['undoAvailable'] {
+  const record = undoTarget(state, selfId) ?? state.undo;
+  if (!record) return null;
+  const { actorId, description, timedOut } = record;
+  return { actorId, description, endsTurn: undoEndsTurn(state, record), timedOut: !!timedOut };
 }
 
 /** Explicit projection: internal state and opponents' hands never reach clients. */
@@ -199,13 +207,7 @@ export function getView(state: GameState, selfId: string): GameView {
     pausedAt: state.pausedAt,
     pauseReason: state.pauseReason,
     proposal: state.proposal,
-    undoAvailable: state.undo
-      ? {
-          actorId: state.undo.actorId,
-          description: state.undo.description,
-          endsTurn: undoEndsTurn(state),
-        }
-      : null,
+    undoAvailable: undoFor(state, selfId),
     chat: state.chat,
     settings: state.settings,
     rollDeadline: state.rollDeadline,

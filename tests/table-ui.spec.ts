@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { applyAction, getView, ownBoard } from '../shared/engine';
+import { advanceTime, applyAction, getView, ownBoard } from '../shared/engine';
 import { grant, richGame, seeded, settled, TEST_NOW } from './fixtures';
 import { expectNoSpill, mountGame } from './ui-harness';
 
@@ -550,5 +550,29 @@ test('after winning, View board lets the winner keep building; others only look'
   await page.screenshot({ path: 'test-results/after-win.png' });
   await page.getByRole('button', { name: 'Results' }).click();
   await expect(page.getByRole('dialog', { name: 'Game over' })).toBeVisible();
+  expect(room.errors).toEqual([]);
+});
+
+test('running out of time on a discard shows what was chosen, with Undo', async ({ page }) => {
+  const g = settled(3);
+  g.testMode = true;
+  grant(g, 'p0', { wood: 9 });
+  Object.assign(g, { phase: 'discard', pendingDiscards: { p0: 4 }, rollDeadline: null, discardDeadline: Date.now() });
+  const late = advanceTime(g, Date.now() + 10, seeded());
+  const room = await mountGame(page, late);
+  const notice = page.locator('.timed-out-notice');
+  await expect(notice).toContainText('You ran out of time.');
+  for (const width of [1600, 1280, 1024, 820, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoSpill(notice);
+    // The robber's countdown is up too: neither covers the other.
+    const [n, t] = [(await notice.boundingBox())!, (await page.locator('.decision-timer').boundingBox())!];
+    expect(t.x + t.width <= n.x || t.y + t.height <= n.y).toBe(true);
+    await page.screenshot({ path: `test-results/timed-out-${width}.png` });
+  }
+  await notice.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => room.state().phase).toBe('discard');
+  expect(room.state().pendingDiscards).toEqual({ p0: 4 });
+  await expect(notice).toHaveCount(0);
   expect(room.errors).toEqual([]);
 });

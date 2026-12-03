@@ -68,8 +68,8 @@ describe('charting on your turn', () => {
     const twice = act(once, 'p0', { type: 'chart-hex', hexId: lode.id });
     expect(hexNumbers(twice.board.hexes.find(h => h.id === lode.id)!)).toEqual([6, 2]);
     expect(twice.log.at(-1)?.event).toMatchObject({ kind: 'chart', playerId: 'p0', numbers: [6, 2] });
-    // The board isn't part of an undo, so a chart can't be taken back.
-    expect(twice.undo).toBeNull();
+    // Nothing random comes of it (Variant 2), so it can be taken back, the board with it.
+    expect(twice.undo?.snapshot.board).toBeDefined();
     expect(conserved(twice)).toBe(true);
   });
 

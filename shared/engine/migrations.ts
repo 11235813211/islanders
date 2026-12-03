@@ -329,6 +329,10 @@ const MIGRATIONS: Migration[] = [
     for (const s of states)
       if (Array.isArray(s?.paths)) s.paths = Object.fromEntries(s.paths.map((id: string) => [id, [s.roads[id]]]));
   },
+  // 46 → 47: steals the clock made can be taken back.
+  next => {
+    next.stealDraws ??= {};
+  },
 ];
 
 /** Give every resource bag found under `value` a lodestone count of 0 (a bag has wood and ore counts). */

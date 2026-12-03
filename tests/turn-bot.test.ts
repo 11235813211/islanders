@@ -135,7 +135,8 @@ describe('server-side turn completion', () => {
       expect(getActivePlayerId(g)).toBe('p1');
       expect(g.phase).toBe('roll');
       expect(g.pendingDiscards).toEqual({});
-      expect(g.undo).toBeNull();
+      // Their turn ended by the clock: they may still take that back.
+      expect(g.undo).toMatchObject({ actorId: 'p0', timedOut: true });
       expect(conserved(g)).toBe(true);
     },
   );
